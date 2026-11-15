@@ -41,9 +41,9 @@ export default function OnboardingProfilePage() {
   const [otpSent, setOtpSent] = useState<boolean>(false);
   const [otpError, setOtpError] = useState<string>("");
 
-  // Dynamic Form Fields state initialized with Advocate as default role
+  // Dynamic Form Fields state initialized fresh with no pre-selected role
   const [formData, setFormData] = useState<DynamicProfileFormData>({
-    role: "Advocate",
+    role: "",
     fullName: "",
     photoUrl: "",
     email: "",
@@ -53,16 +53,6 @@ export default function OnboardingProfilePage() {
     supportingDocuments: [],
     isEmailVerified: false,
     isPhoneVerified: false,
-    // Role specific defaults for Advocate
-    professionalTitle: "High Court Advocate",
-    stateBarCouncil: "",
-    barCouncilEnrollmentNumber: "",
-    enrollmentDate: "",
-    yearsOfPractice: "",
-    courtJurisdiction: "",
-    practiceAreas: [],
-    legalSpecializations: [],
-    educationLawDegree: "",
   });
 
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
