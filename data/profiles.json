@@ -1,0 +1,120 @@
+{
+  "version": "1.0",
+  "updatedAt": "2026-11-15T17:45:07.796Z",
+  "profiles": {
+    "current_user": {
+      "role": "Advocate",
+      "fullName": "LEEYA",
+      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+      "email": "vsurya2107@gmail.com",
+      "phone": "9876543198",
+      "location": "coimbatore,tamil nadu",
+      "bio": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "supportingDocuments": [
+        {
+          "name": "Advocate_Certificate.pdf",
+          "size": 1420000,
+          "type": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "15 Nov 2026"
+        }
+      ],
+      "isEmailVerified": false,
+      "isPhoneVerified": false,
+      "professionalTitle": "High Court Advocate",
+      "stateBarCouncil": "Bar Council of Karnataka",
+      "barCouncilEnrollmentNumber": "1234567",
+      "enrollmentDate": "2007-02-21",
+      "yearsOfPractice": "5",
+      "courtJurisdiction": "Madras High Court",
+      "practiceAreas": [
+        "Commercial Arbitration",
+        "White Collar Defense"
+      ],
+      "legalSpecializations": [
+        "Cross-Border M&A",
+        "Appellate Advocacy"
+      ],
+      "educationLawDegree": "b tech ",
+      "termsAccepted": false,
+      "privacyAccepted": false,
+      "updatedAt": "2026-11-15T17:45:07.796Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "surya.counsel@gmail.com": {
+      "role": "Advocate",
+      "fullName": "Surya V",
+      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300",
+      "email": "surya.counsel@gmail.com",
+      "phone": "9876543210",
+      "location": "Coimbatore, Tamil Nadu, India",
+      "bio": "Practicing Advocate with extensive litigation and appellate advisory experience across High Courts and National Company Law Tribunal.",
+      "supportingDocuments": [
+        {
+          "uploadedAt": "15 Nov 2026",
+          "type": "application/pdf",
+          "name": "Bar_Sanad_Certificate.pdf",
+          "size": 1204000
+        }
+      ],
+      "isEmailVerified": false,
+      "isPhoneVerified": false,
+      "professionalTitle": "High Court Advocate",
+      "stateBarCouncil": "Bar Council of Tamil Nadu & Puducherry",
+      "barCouncilEnrollmentNumber": "MS/1842/2016",
+      "enrollmentDate": "2016-04-12",
+      "yearsOfPractice": "8",
+      "courtJurisdiction": "Madras High Court",
+      "practiceAreas": [
+        "Corporate Law",
+        "Commercial Arbitration"
+      ],
+      "legalSpecializations": [
+        "Contract Negotiation",
+        "Appellate Advocacy"
+      ],
+      "educationLawDegree": "B.A. LL.B (Hons) - NLS Bangalore",
+      "updatedAt": "2026-11-15T08:26:52.395Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "vsurya2107@gmail.com": {
+      "role": "Advocate",
+      "fullName": "LEEYA",
+      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+      "email": "vsurya2107@gmail.com",
+      "phone": "9876543198",
+      "location": "coimbatore,tamil nadu",
+      "bio": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "supportingDocuments": [
+        {
+          "name": "Advocate_Certificate.pdf",
+          "size": 1420000,
+          "type": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "15 Nov 2026"
+        }
+      ],
+      "isEmailVerified": false,
+      "isPhoneVerified": false,
+      "professionalTitle": "High Court Advocate",
+      "stateBarCouncil": "Bar Council of Karnataka",
+      "barCouncilEnrollmentNumber": "1234567",
+      "enrollmentDate": "2007-02-21",
+      "yearsOfPractice": "5",
+      "courtJurisdiction": "Madras High Court",
+      "practiceAreas": [
+        "Commercial Arbitration",
+        "White Collar Defense"
+      ],
+      "legalSpecializations": [
+        "Cross-Border M&A",
+        "Appellate Advocacy"
+      ],
+      "educationLawDegree": "b tech ",
+      "termsAccepted": false,
+      "privacyAccepted": false,
+      "updatedAt": "2026-11-15T17:45:07.796Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    }
+  }
+}
