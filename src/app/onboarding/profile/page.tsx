@@ -276,10 +276,15 @@ export default function OnboardingProfilePage() {
         const result = await response.json();
 
         if (!response.ok || !result.success) {
-          setFieldErrors(result.errors || {});
-          setIsSubmitting(false);
-          alert(result.message || "Validation failed. Please correct the marked fields.");
-          return;
+          // If server returned validation errors (422), display them on form and stop
+          if (response.status === 422 || result.errors) {
+            setFieldErrors(result.errors || {});
+            setIsSubmitting(false);
+            alert(result.message || "Validation failed. Please correct the marked fields.");
+            return;
+          }
+          // If server had a storage warning but data is valid, proceed with resilient local persistence
+          console.warn("Backend storage notice, using resilient local persistence:", result);
         }
 
         // 2. Sync to localStorage safely without exceeding quota

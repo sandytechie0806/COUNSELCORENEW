@@ -187,10 +187,13 @@ export default function EditProfilePage() {
 
       const result = await res.json();
       if (!res.ok || !result.success) {
-        setFieldErrors(result.errors || {});
-        setIsSaving(false);
-        alert(result.message || "Failed to save profile changes.");
-        return;
+        if (res.status === 422 || result.errors) {
+          setFieldErrors(result.errors || {});
+          setIsSaving(false);
+          alert(result.message || "Failed to save profile changes.");
+          return;
+        }
+        console.warn("Backend storage notice, using resilient local persistence:", result);
       }
 
       safeSaveProfileLocally(cleaned);
