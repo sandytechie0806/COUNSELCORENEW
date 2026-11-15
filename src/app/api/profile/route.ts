@@ -38,26 +38,20 @@ export async function POST(request: Request) {
     const cleaned = cleanRoleSpecificData(rawData, role);
     const result = validateDynamicProfile(cleaned);
 
-    if (!result.isValid) {
-      return NextResponse.json(
-        {
-          success: false,
-          isValid: false,
-          errors: result.errors,
-          message: "Profile validation failed. Please fix marked errors before saving.",
-        },
-        { status: 422 }
-      );
-    }
-
-    // Persist to actual database
+    // Persist to actual database (supports partial updates and 100% verified submissions)
     const saved = await saveProfileToDb(cleaned);
 
     return NextResponse.json({
       success: true,
-      message: "Professional Profile successfully saved to database.",
+      message: result.isValid
+        ? "Professional Profile successfully verified and saved."
+        : "Professional profile progress successfully saved.",
       profile: saved,
       percentage: result.percentage,
+      completedCount: result.completedCount,
+      totalFieldCount: result.totalFieldCount,
+      isValid: result.isValid,
+      errors: result.errors,
     });
   } catch (error: any) {
     return NextResponse.json(

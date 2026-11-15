@@ -173,14 +173,29 @@ export default function EditProfilePage() {
     });
   };
 
-  // Save changes handler
+  // Save changes handler (saves progress across any tab without blocking)
   const handleSave = async () => {
     setAttemptedSave(true);
-    const latest = validateDynamicProfile(formData);
 
-    if (!latest.isValid) {
-      setFieldErrors(latest.errors);
-      alert("Please resolve the marked validation errors before saving.");
+    if (!formData.role) {
+      setFieldErrors({ role: "Please select your Professional Role." });
+      return;
+    }
+
+    // Validate basic formats on fields entered
+    const immediateErrors: ValidationErrors = {};
+    if (!formData.fullName?.trim()) {
+      immediateErrors.fullName = "Full Name is required.";
+    }
+    if (formData.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())) {
+      immediateErrors.email = "Please enter a valid email address.";
+    }
+    if (formData.phone && formData.phone.replace(/\D/g, "").length !== 10) {
+      immediateErrors.phone = "Mobile Number must be exactly 10 digits.";
+    }
+
+    if (Object.keys(immediateErrors).length > 0) {
+      setFieldErrors((prev) => ({ ...prev, ...immediateErrors }));
       return;
     }
 
@@ -196,12 +211,6 @@ export default function EditProfilePage() {
 
       const result = await res.json();
       if (!res.ok || !result.success) {
-        if (res.status === 422 || result.errors) {
-          setFieldErrors(result.errors || {});
-          setIsSaving(false);
-          alert(result.message || "Failed to save profile changes.");
-          return;
-        }
         console.warn("Backend storage notice, using resilient local persistence:", result);
       }
 
