@@ -219,14 +219,14 @@ export default function EditProfilePage() {
 
       setIsSaving(false);
       setShowSavedToast(true);
-      setTimeout(() => setShowSavedToast(false), 4000);
+      setTimeout(() => setShowSavedToast(false), 500);
     } catch (e) {
       setIsSaving(false);
       const cleaned = cleanRoleSpecificData(formData, formData.role);
       safeSaveProfileLocally(cleaned);
       window.dispatchEvent(new Event("counselcore_profile_updated"));
       setShowSavedToast(true);
-      setTimeout(() => setShowSavedToast(false), 4000);
+      setTimeout(() => setShowSavedToast(false), 500);
     }
   };
 
@@ -363,19 +363,13 @@ export default function EditProfilePage() {
         </div>
       </div>
 
-      {/* Toast Notification */}
+      {/* Clean Centered 0.5s "SAVED" Popup */}
       {showSavedToast && (
-        <div className="p-4 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-between text-emerald-800 text-sm font-bold shadow-sm animate-in fade-in">
-          <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-            <span>Profile and role-specific credentials saved successfully to database!</span>
+        <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none animate-in fade-in zoom-in-95 duration-150">
+          <div className="bg-slate-900/95 text-white px-7 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 backdrop-blur-md">
+            <CheckCircle2 className="w-5 h-5 text-emerald-400 stroke-[2.5]" />
+            <span className="text-sm font-black tracking-widest uppercase text-white">SAVED</span>
           </div>
-          <button
-            onClick={() => setShowSavedToast(false)}
-            className="text-xs text-emerald-600 hover:underline"
-          >
-            Dismiss
-          </button>
         </div>
       )}
 
