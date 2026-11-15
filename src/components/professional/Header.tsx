@@ -11,28 +11,56 @@ interface HeaderProps {
 
 export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSidebar }: HeaderProps) {
   const [showDropdown, setShowDropdown] = useState(false);
-  const [userProfile, setUserProfile] = useState({
-    fullName: "Surya V",
-    professionalTitle: "CA • Professional",
-    email: "surya.v@gmail.com",
-    photoUrl: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
+  const [userProfile, setUserProfile] = useState<{
+    fullName: string;
+    professionalTitle: string;
+    email: string;
+    photoUrl: string;
+  }>({
+    fullName: "",
+    professionalTitle: "",
+    email: "",
+    photoUrl: "",
   });
 
-  // Sync profile function
-  const loadProfile = () => {
+  // Sync profile function from localStorage and fallback to API
+  const loadProfile = async () => {
+    let parsed: any = null;
     try {
       const saved = localStorage.getItem("counselcore_user_profile");
       if (saved) {
-        const parsed = JSON.parse(saved);
-        setUserProfile({
-          fullName: parsed.fullName || "Surya V",
-          professionalTitle: parsed.professionalTitle || "CA • Professional",
-          email: parsed.email || "surya.v@gmail.com",
-          photoUrl: parsed.photoUrl || "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=120&auto=format&fit=crop&q=80",
-        });
+        parsed = JSON.parse(saved);
       }
     } catch (e) {
       // ignore
+    }
+
+    if (!parsed || !parsed.fullName) {
+      try {
+        const res = await fetch("/api/profile");
+        const json = await res.json();
+        if (json.success && json.profile && (json.profile.fullName || json.profile.role)) {
+          parsed = json.profile;
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    if (parsed && (parsed.fullName || parsed.role)) {
+      setUserProfile({
+        fullName: parsed.fullName || "Professional User",
+        professionalTitle: parsed.professionalTitle || parsed.role || "Professional",
+        email: parsed.email || "",
+        photoUrl: parsed.photoUrl || "",
+      });
+    } else {
+      setUserProfile({
+        fullName: "",
+        professionalTitle: "",
+        email: "",
+        photoUrl: "",
+      });
     }
   };
 
@@ -106,21 +134,25 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
             className="flex items-center gap-2 sm:gap-3 p-1 sm:pr-3 rounded-full hover:bg-slate-50 transition-colors"
           >
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-sm shadow-xs overflow-hidden border border-slate-200">
-              <img 
-                src={userProfile.photoUrl} 
-                alt={userProfile.fullName} 
-                className="w-full h-full object-cover"
-                onError={(e) => {
-                  (e.target as HTMLElement).style.display = "none";
-                }}
-              />
+              {userProfile.photoUrl ? (
+                <img 
+                  src={userProfile.photoUrl} 
+                  alt={userProfile.fullName || "User"} 
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    (e.target as HTMLElement).style.display = "none";
+                  }}
+                />
+              ) : (
+                <User className="w-4 h-4 text-white" />
+              )}
             </div>
             <div className="text-left hidden sm:block">
               <div className="text-sm font-bold text-slate-900 leading-tight">
-                {userProfile.fullName}
+                {userProfile.fullName || "My Profile"}
               </div>
               <div className="text-xs text-slate-500 font-medium truncate max-w-[140px]">
-                {userProfile.professionalTitle}
+                {userProfile.professionalTitle || "Professional Account"}
               </div>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400 ml-0.5 hidden sm:block" />

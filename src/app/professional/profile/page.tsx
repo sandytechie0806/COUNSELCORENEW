@@ -69,20 +69,29 @@ export default function EditProfilePage() {
   // Load existing profile data on mount from database API and fallback to localStorage
   useEffect(() => {
     async function fetchProfile() {
+      let profileToSet: DynamicProfileFormData | null = null;
+
+      // 1. Try server API first
       try {
         const res = await fetch("/api/profile");
         const json = await res.json();
-        if (json.success && json.profile) {
-          setFormData(json.profile);
-          return;
+        if (json.success && json.profile && (json.profile.fullName || json.profile.role)) {
+          profileToSet = json.profile;
         }
       } catch (err) {
-        // Fallback to localStorage
+        // Fallback
       }
 
-      const saved = safeLoadProfileLocally();
-      if (saved) {
-        setFormData(saved);
+      // 2. If server didn't have full data, check localStorage
+      if (!profileToSet || !profileToSet.fullName) {
+        const local = safeLoadProfileLocally();
+        if (local && (local.fullName || local.role)) {
+          profileToSet = local;
+        }
+      }
+
+      if (profileToSet) {
+        setFormData(profileToSet);
       }
     }
     fetchProfile();

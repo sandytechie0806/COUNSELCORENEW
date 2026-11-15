@@ -25,26 +25,45 @@ import {
 export default function ProfessionalDashboard() {
   const [profileData, setProfileData] = useState<any>(null);
   const [userProfile, setUserProfile] = useState({
-    fullName: "Surya V",
-    professionalTitle: "Chartered Accountant (CA)",
-    role: "Chartered Accountant (CA)",
-    location: "Coimbatore, Tamil Nadu",
+    fullName: "",
+    professionalTitle: "",
+    role: "",
+    location: "",
     photoUrl: "",
   });
 
-  const loadProfile = () => {
-    const parsed = safeLoadProfileLocally();
-    if (parsed) {
+  const loadProfile = async () => {
+    let parsed: any = safeLoadProfileLocally();
+    if (!parsed || !parsed.fullName) {
+      try {
+        const res = await fetch("/api/profile");
+        const json = await res.json();
+        if (json.success && json.profile && (json.profile.fullName || json.profile.role)) {
+          parsed = json.profile;
+        }
+      } catch (e) {
+        // ignore
+      }
+    }
+
+    if (parsed && (parsed.fullName || parsed.role)) {
       setProfileData(parsed);
       setUserProfile({
-        fullName: parsed.fullName || "Surya V",
-        professionalTitle: parsed.professionalTitle || parsed.role || "Chartered Accountant (CA)",
-        role: parsed.role || "Chartered Accountant (CA)",
-        location: parsed.location || "Coimbatore, Tamil Nadu",
+        fullName: parsed.fullName || "Professional User",
+        professionalTitle: parsed.professionalTitle || parsed.role || "Professional",
+        role: parsed.role || "Professional",
+        location: parsed.location || "Location not set",
         photoUrl: parsed.photoUrl || "",
       });
     } else {
       setProfileData(null);
+      setUserProfile({
+        fullName: "",
+        professionalTitle: "",
+        role: "",
+        location: "",
+        photoUrl: "",
+      });
     }
   };
 
