@@ -24,6 +24,7 @@ import {
   ValidationErrors,
   ProfessionalRole,
   validateProfilePhoto,
+  parseLocationString,
 } from "@/lib/validation";
 import { safeSaveProfileLocally, safeLoadProfileLocally } from "@/lib/storage";
 import RoleFieldsForm from "@/components/professional/RoleFieldsForm";
@@ -48,6 +49,9 @@ export default function EditProfilePage() {
     email: "",
     phone: "",
     location: "",
+    country: "India",
+    state: "",
+    city: "",
     bio: "",
     supportingDocuments: [],
     isEmailVerified: false,
@@ -91,7 +95,13 @@ export default function EditProfilePage() {
       }
 
       if (profileToSet) {
-        setFormData(profileToSet);
+        const parsed = parseLocationString(profileToSet.location || "");
+        setFormData({
+          ...profileToSet,
+          country: profileToSet.country || parsed.country || "India",
+          state: profileToSet.state || parsed.state || "",
+          city: profileToSet.city || parsed.city || "",
+        });
       }
     }
     fetchProfile();
@@ -128,6 +138,19 @@ export default function EditProfilePage() {
         return next;
       });
     }
+  };
+
+  const handleMultipleFieldsChange = (updates: Partial<DynamicProfileFormData>) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...updates,
+    }));
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      Object.keys(updates).forEach((k) => delete next[k]);
+      delete next.location;
+      return next;
+    });
   };
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -418,6 +441,7 @@ export default function EditProfilePage() {
           fieldErrors={fieldErrors}
           onChangeRole={handleRoleChange}
           onFieldChange={handleFieldChange}
+          onMultipleFieldsChange={handleMultipleFieldsChange}
           onPhotoUpload={handlePhotoUpload}
           onUsePresetPhoto={handleUsePresetPhoto}
           onOpenVerify={openVerificationModal}

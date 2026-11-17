@@ -1,44 +1,46 @@
 {
   "version": "1.0",
-  "updatedAt": "2026-11-15T17:45:07.796Z",
+  "updatedAt": "2026-11-17T15:53:38.469Z",
   "profiles": {
     "current_user": {
       "role": "Advocate",
-      "fullName": "LEEYA",
+      "fullName": "Adv. Surya V",
       "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
-      "email": "vsurya2107@gmail.com",
-      "phone": "9876543198",
-      "location": "coimbatore,tamil nadu",
-      "bio": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "email": "surya@counselcore.com",
+      "phone": "9876543210",
+      "location": "Coimbatore, Tamil Nadu, India",
+      "country": "India",
+      "state": "Tamil Nadu",
+      "city": "Coimbatore",
+      "bio": "Advocate with more than 10 years experience specializing in corporate law, commercial litigation, arbitration, contract review, regulatory compliance, and advisory.",
       "supportingDocuments": [
         {
-          "name": "Advocate_Certificate.pdf",
-          "size": 1420000,
+          "uploadedAt": "2026-11-17",
           "type": "application/pdf",
-          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
-          "uploadedAt": "15 Nov 2026"
+          "name": "BarCouncilCert.pdf",
+          "size": 1048576
         }
       ],
       "isEmailVerified": false,
       "isPhoneVerified": false,
       "professionalTitle": "High Court Advocate",
-      "stateBarCouncil": "Bar Council of Karnataka",
-      "barCouncilEnrollmentNumber": "1234567",
-      "enrollmentDate": "2007-02-21",
-      "yearsOfPractice": "5",
+      "stateBarCouncil": "Bar Council of Tamil Nadu & Puducherry",
+      "barCouncilEnrollmentNumber": "MS/1234/2016",
+      "enrollmentDate": "2016-05-15",
+      "yearsOfPractice": "10",
       "courtJurisdiction": "Madras High Court",
       "practiceAreas": [
-        "Commercial Arbitration",
-        "White Collar Defense"
+        "Corporate Law",
+        "Commercial Disputes"
       ],
       "legalSpecializations": [
-        "Cross-Border M&A",
-        "Appellate Advocacy"
+        "Contract Drafting",
+        "M&A"
       ],
-      "educationLawDegree": "b tech ",
+      "educationLawDegree": "LL.B., National Law School of India University",
       "termsAccepted": false,
       "privacyAccepted": false,
-      "updatedAt": "2026-11-15T17:45:07.796Z",
+      "updatedAt": "2026-11-17T15:53:38.469Z",
       "createdAt": "2026-11-15T08:26:52.395Z"
     },
     "surya.counsel@gmail.com": {
@@ -114,6 +116,87 @@
       "termsAccepted": false,
       "privacyAccepted": false,
       "updatedAt": "2026-11-15T17:45:07.796Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "sandytechie0806@gmail.com": {
+      "role": "Advocate",
+      "fullName": "asfaed",
+      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+      "email": "sandytechie0806@gmail.com",
+      "phone": "7987498768",
+      "location": "erode,g",
+      "bio": "hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+      "supportingDocuments": [
+        {
+          "name": "Advocate_Certificate.pdf",
+          "size": 1420000,
+          "type": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "17 Nov 2026"
+        }
+      ],
+      "isEmailVerified": false,
+      "isPhoneVerified": false,
+      "professionalTitle": "High Court Advocate",
+      "stateBarCouncil": "Bar Council of Delhi",
+      "barCouncilEnrollmentNumber": "65VJBHVLJG",
+      "enrollmentDate": "2004-05-23",
+      "yearsOfPractice": "5",
+      "courtJurisdiction": "Supreme Court of India",
+      "practiceAreas": [
+        "Commercial Arbitration",
+        "IP & Patent Disputes"
+      ],
+      "legalSpecializations": [
+        "Appellate Advocacy"
+      ],
+      "educationLawDegree": "ghhh",
+      "termsAccepted": true,
+      "privacyAccepted": true,
+      "termsAcceptedAt": "2026-11-17T15:07:51.606Z",
+      "termsVersion": "2026.1",
+      "updatedAt": "2026-11-17T15:07:51.606Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "surya@counselcore.com": {
+      "role": "Advocate",
+      "fullName": "Adv. Surya V",
+      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+      "email": "surya@counselcore.com",
+      "phone": "9876543210",
+      "location": "Coimbatore, Tamil Nadu, India",
+      "country": "India",
+      "state": "Tamil Nadu",
+      "city": "Coimbatore",
+      "bio": "Advocate with more than 10 years experience specializing in corporate law, commercial litigation, arbitration, contract review, regulatory compliance, and advisory.",
+      "supportingDocuments": [
+        {
+          "uploadedAt": "2026-11-17",
+          "type": "application/pdf",
+          "name": "BarCouncilCert.pdf",
+          "size": 1048576
+        }
+      ],
+      "isEmailVerified": false,
+      "isPhoneVerified": false,
+      "professionalTitle": "High Court Advocate",
+      "stateBarCouncil": "Bar Council of Tamil Nadu & Puducherry",
+      "barCouncilEnrollmentNumber": "MS/1234/2016",
+      "enrollmentDate": "2016-05-15",
+      "yearsOfPractice": "10",
+      "courtJurisdiction": "Madras High Court",
+      "practiceAreas": [
+        "Corporate Law",
+        "Commercial Disputes"
+      ],
+      "legalSpecializations": [
+        "Contract Drafting",
+        "M&A"
+      ],
+      "educationLawDegree": "LL.B., National Law School of India University",
+      "termsAccepted": false,
+      "privacyAccepted": false,
+      "updatedAt": "2026-11-17T15:53:38.469Z",
       "createdAt": "2026-11-15T08:26:52.395Z"
     }
   }

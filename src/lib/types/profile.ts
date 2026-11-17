@@ -88,6 +88,9 @@ export interface CommonProfileFields {
   email: string;
   phone: string;
   location: string;
+  country?: string;
+  state?: string;
+  city?: string;
   bio: string;
   supportingDocuments: SupportingDocument[];
   isEmailVerified?: boolean;

@@ -11,6 +11,15 @@ import {
 } from "./types/profile";
 
 export * from "./types/profile";
+export * from "./locationData";
+import {
+  COUNTRIES,
+  getStatesForCountry,
+  getCitiesForState,
+  isCityInState,
+  formatLocationString,
+  parseLocationString,
+} from "./locationData";
 
 export type ValidationErrors = Record<string, string>;
 export type FieldStatus = Record<string, boolean>;
@@ -89,19 +98,86 @@ export function validatePhone(phone: string): string | null {
 }
 
 /**
- * 5. Location / Office Location: City, State, Country.
+ * 5a. Country Validation
  */
-export function validateLocation(location: string): string | null {
-  const trimmed = (location || "").trim();
-  if (!trimmed) return "Location is required.";
-  if (trimmed.length < 4) {
-    return "Location must specify City, State, and Country.";
-  }
-  const parts = trimmed.split(/[,/]+/).map((p) => p.trim()).filter(Boolean);
-  if (parts.length < 2) {
-    return "Please specify City and State/Country (e.g. Mumbai, Maharashtra, India).";
+export function validateCountry(country: string): string | null {
+  const trimmed = (country || "").trim();
+  if (!trimmed) return "Country is required.";
+  if (trimmed.length < 2) return "Please select a valid Country.";
+  return null;
+}
+
+/**
+ * 5b. State / Union Territory Validation
+ */
+export function validateState(state: string, country: string = "India"): string | null {
+  const trimmed = (state || "").trim();
+  if (!trimmed) return "State / Union Territory is required.";
+  const validStates = getStatesForCountry(country);
+  if (validStates.length > 0) {
+    const isPresent = validStates.some((s) => s.toLowerCase() === trimmed.toLowerCase());
+    if (!isPresent) {
+      return `Please select a valid State / Territory for ${country}.`;
+    }
   }
   return null;
+}
+
+/**
+ * 5c. City / District Validation
+ * Verifies that the city is provided and is present within the selected state.
+ */
+export function validateCity(city: string, state: string, country: string = "India"): string | null {
+  const trimmedCity = (city || "").trim();
+  const trimmedState = (state || "").trim();
+
+  if (!trimmedState) {
+    return "Please select State first.";
+  }
+  if (!trimmedCity) {
+    return `City is required for ${trimmedState}.`;
+  }
+
+  const validCities = getCitiesForState(trimmedState, country);
+  if (validCities.length > 0) {
+    const isPresent = validCities.some((c) => c.toLowerCase() === trimmedCity.toLowerCase());
+    if (!isPresent) {
+      return `"${trimmedCity}" is not present in ${trimmedState}. Please select a valid city from the list.`;
+    }
+  } else if (trimmedCity.length < 2) {
+    return "Please enter a valid city name (minimum 2 characters).";
+  }
+
+  return null;
+}
+
+/**
+ * 5d. Location / Office Location: Unified validator across City, State, Country
+ */
+export function validateLocation(
+  location: string,
+  state?: string,
+  city?: string,
+  country?: string
+): string | null {
+  if (city !== undefined || state !== undefined || country !== undefined) {
+    const errC = validateCountry(country || "India");
+    if (errC) return errC;
+    const errS = validateState(state || "", country || "India");
+    if (errS) return errS;
+    const errCi = validateCity(city || "", state || "", country || "India");
+    if (errCi) return errCi;
+    return null;
+  }
+
+  const trimmed = (location || "").trim();
+  if (!trimmed) return "Office Location is required.";
+
+  const parsed = parseLocationString(trimmed);
+  if (!parsed.state || !parsed.city) {
+    return "Location must specify City, State, and Country.";
+  }
+  return validateCity(parsed.city, parsed.state, parsed.country);
 }
 
 /**
@@ -486,9 +562,35 @@ export function validateDynamicProfile(
   if (errPhone) errors.phone = errPhone;
   status.phone = !errPhone;
 
-  const errLoc = validateLocation(data.location || "");
+  // Office Location Validation (Country, State, City Cascading)
+  let countryVal = (data.country || "").trim();
+  let stateVal = (data.state || "").trim();
+  let cityVal = (data.city || "").trim();
+
+  if (!stateVal && !cityVal && data.location) {
+    const parsed = parseLocationString(data.location);
+    if (!countryVal) countryVal = parsed.country;
+    if (!stateVal) stateVal = parsed.state;
+    if (!cityVal) cityVal = parsed.city;
+  }
+
+  if (!countryVal) countryVal = "India";
+
+  const errCountry = validateCountry(countryVal);
+  if (errCountry) errors.country = errCountry;
+  status.country = !errCountry;
+
+  const errState = validateState(stateVal, countryVal);
+  if (errState) errors.state = errState;
+  status.state = !errState;
+
+  const errCity = validateCity(cityVal, stateVal, countryVal);
+  if (errCity) errors.city = errCity;
+  status.city = !errCity;
+
+  const errLoc = errCity || errState || errCountry || (!data.location?.trim() && !cityVal ? "Office Location is required." : null);
   if (errLoc) errors.location = errLoc;
-  status.location = !errLoc;
+  status.location = !errCountry && !errState && !errCity;
 
   const errBio = validateBio(data.bio || "");
   if (errBio) errors.bio = errBio;
@@ -756,13 +858,22 @@ export function cleanRoleSpecificData(
   targetRole: ProfessionalRole | ""
 ): DynamicProfileFormData {
   // Preserve common fields
+  const parsedFromLoc = parseLocationString(formData.location || "");
+  const countryClean = (formData.country || parsedFromLoc.country || "India").trim();
+  const stateClean = (formData.state || parsedFromLoc.state || "").trim();
+  const cityClean = (formData.city || parsedFromLoc.city || "").trim();
+  const locationClean = formatLocationString(cityClean, stateClean, countryClean) || (formData.location || "").trim();
+
   const cleaned: DynamicProfileFormData = {
     role: targetRole,
     fullName: (formData.fullName || "").trim(),
     photoUrl: (formData.photoUrl || "").trim(),
     email: (formData.email || "").trim().toLowerCase(),
     phone: (formData.phone || "").trim().replace(/\D/g, ""),
-    location: (formData.location || "").trim(),
+    location: locationClean,
+    country: countryClean,
+    state: stateClean,
+    city: cityClean,
     bio: (formData.bio || "").trim(),
     supportingDocuments: Array.isArray(formData.supportingDocuments) ? formData.supportingDocuments : [],
     isEmailVerified: Boolean(formData.isEmailVerified),
@@ -872,9 +983,26 @@ export function validateProfile(
   if (errPhone) errors.phone = errPhone;
   status.phone = !errPhone;
 
-  const errLocation = validateLocation(data.location || "");
+  const parsedLoc = parseLocationString(data.location || "");
+  const ctry = (data.country || parsedLoc.country || "India").trim();
+  const st = (data.state || parsedLoc.state || "").trim();
+  const ct = (data.city || parsedLoc.city || "").trim();
+
+  const errCountry = validateCountry(ctry);
+  if (errCountry) errors.country = errCountry;
+  status.country = !errCountry;
+
+  const errState = validateState(st, ctry);
+  if (errState) errors.state = errState;
+  status.state = !errState;
+
+  const errCity = validateCity(ct, st, ctry);
+  if (errCity) errors.city = errCity;
+  status.city = !errCity;
+
+  const errLocation = errCity || errState || errCountry || validateLocation(data.location || "");
   if (errLocation) errors.location = errLocation;
-  status.location = !errLocation;
+  status.location = !errCountry && !errState && !errCity;
 
   const errBio = validateBio(data.bio || "");
   if (errBio) errors.bio = errBio;

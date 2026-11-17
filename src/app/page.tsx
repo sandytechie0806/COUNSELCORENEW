@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -22,18 +22,116 @@ import {
   Lock,
   Menu,
   X,
+  Sparkles,
+  Check,
 } from "lucide-react";
+
+/**
+ * Modern spring-bounce scroll reveal component
+ * Bounces in smoothly as the user scrolls into view
+ */
+function ScrollReveal({
+  children,
+  delay = 0,
+  direction = "up",
+  className = "",
+}: {
+  children: React.ReactNode;
+  delay?: number;
+  direction?: "up" | "scale" | "left" | "right";
+  className?: string;
+}) {
+  const [isVisible, setIsVisible] = useState(false);
+  const domRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsVisible(true);
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      {
+        threshold: 0.12,
+        rootMargin: "0px 0px -40px 0px",
+      }
+    );
+
+    const current = domRef.current;
+    if (current) observer.observe(current);
+
+    return () => {
+      if (current) observer.unobserve(current);
+    };
+  }, []);
+
+  const getTransform = () => {
+    if (isVisible) return "translate-x-0 translate-y-0 scale-100 opacity-100";
+    switch (direction) {
+      case "scale":
+        return "scale-90 translate-y-8 opacity-0";
+      case "left":
+        return "-translate-x-10 translate-y-4 opacity-0";
+      case "right":
+        return "translate-x-10 translate-y-4 opacity-0";
+      case "up":
+      default:
+        return "translate-y-12 scale-[0.96] opacity-0";
+    }
+  };
+
+  return (
+    <div
+      ref={domRef}
+      style={{
+        transitionDelay: `${delay}ms`,
+        transitionDuration: "800ms",
+        transitionTimingFunction: "cubic-bezier(0.16, 1, 0.3, 1)",
+      }}
+      className={`transition-all will-change-[transform,opacity] ${getTransform()} ${className}`}
+    >
+      {children}
+    </div>
+  );
+}
 
 export default function LandingPage() {
   const [activeSection, setActiveSection] = useState<
     "home" | "features" | "solutions" | "resources" | "about"
   >("home");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isNavVisible, setIsNavVisible] = useState(true);
+  const [hasScrolled, setHasScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollPosition = window.scrollY + 200; // offset for sticky navbar
+    let lastScrollY = window.scrollY;
 
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      // Track if page has scrolled from the very top
+      setHasScrolled(currentScrollY > 20);
+
+      // Smart scroll direction detection:
+      // - Near top (< 50px): always show
+      // - Scrolling DOWN (current > last + 6): hide
+      // - Scrolling UP (current < last - 6): show
+      if (currentScrollY < 50) {
+        setIsNavVisible(true);
+      } else if (currentScrollY > lastScrollY + 6) {
+        setIsNavVisible(false);
+        setMobileMenuOpen(false); // close mobile menu on scroll down
+      } else if (currentScrollY < lastScrollY - 6) {
+        setIsNavVisible(true);
+      }
+
+      lastScrollY = currentScrollY;
+
+      // Section tracking for active pill highlight
+      const scrollPosition = currentScrollY + 220;
       const sections = [
         { id: "about", offsetTop: document.getElementById("about")?.offsetTop || Infinity },
         { id: "resources", offsetTop: document.getElementById("resources")?.offsetTop || Infinity },
@@ -68,194 +166,129 @@ export default function LandingPage() {
     }
   };
 
+  const navItems: { id: "home" | "features" | "solutions" | "resources" | "about"; label: string }[] = [
+    { id: "home", label: "Home" },
+    { id: "features", label: "Features" },
+    { id: "solutions", label: "Solutions" },
+    { id: "resources", label: "Resources" },
+    { id: "about", label: "About" },
+  ];
+
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
-      {/* Top Navbar */}
-      <header className="sticky top-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 z-50">
-        <div className="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-10 py-3.5 sm:py-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center select-none group shrink-0">
-            <span className="text-xl sm:text-2xl lg:text-[26px] font-black tracking-tight text-black">
+      {/* Floating Modern Pill Navbar (Translucent Frosted Glass / White Pill Theme) */}
+      <header
+        className={`fixed top-0 left-0 right-0 z-50 px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 transition-all duration-300 ease-in-out ${
+          isNavVisible
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-28 opacity-0 pointer-events-none"
+        }`}
+      >
+        <div className="max-w-[1240px] mx-auto flex items-center justify-between gap-3">
+          {/* Left Brand Badge */}
+          <Link
+            href="/"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick("home");
+            }}
+            className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
+          >
+            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-tr from-[#0055F6] via-blue-500 to-indigo-500 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
+              <Scale className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
+            </div>
+            <span className="text-sm sm:text-base font-black tracking-tight text-slate-900 pr-1">
               Counsel<span className="text-[#0055F6]">Core</span>
             </span>
           </Link>
 
-          {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8 text-[14.5px] font-medium text-slate-800">
-            <a
-              href="#"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("home");
-              }}
-              className={`relative py-1 transition-colors ${
-                activeSection === "home"
-                  ? "text-[#0055F6] font-semibold"
-                  : "text-slate-700 hover:text-[#0055F6]"
-              }`}
-            >
-              Home
-              {activeSection === "home" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0055F6] rounded-full transition-all" />
-              )}
-            </a>
-
-            <a
-              href="#features"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("features");
-              }}
-              className={`relative py-1 transition-colors ${
-                activeSection === "features"
-                  ? "text-[#0055F6] font-semibold"
-                  : "text-slate-700 hover:text-[#0055F6]"
-              }`}
-            >
-              Features
-              {activeSection === "features" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0055F6] rounded-full transition-all" />
-              )}
-            </a>
-
-            <a
-              href="#solutions"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("solutions");
-              }}
-              className={`relative py-1 transition-colors ${
-                activeSection === "solutions"
-                  ? "text-[#0055F6] font-semibold"
-                  : "text-slate-700 hover:text-[#0055F6]"
-              }`}
-            >
-              Solutions
-              {activeSection === "solutions" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0055F6] rounded-full transition-all" />
-              )}
-            </a>
-
-            <a
-              href="#resources"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("resources");
-              }}
-              className={`relative py-1 transition-colors ${
-                activeSection === "resources"
-                  ? "text-[#0055F6] font-semibold"
-                  : "text-slate-700 hover:text-[#0055F6]"
-              }`}
-            >
-              Resources
-              {activeSection === "resources" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0055F6] rounded-full transition-all" />
-              )}
-            </a>
-
-            <a
-              href="#about"
-              onClick={(e) => {
-                e.preventDefault();
-                handleNavClick("about");
-              }}
-              className={`relative py-1 transition-colors ${
-                activeSection === "about"
-                  ? "text-[#0055F6] font-semibold"
-                  : "text-slate-700 hover:text-[#0055F6]"
-              }`}
-            >
-              About
-              {activeSection === "about" && (
-                <span className="absolute bottom-0 left-0 right-0 h-[2.5px] bg-[#0055F6] rounded-full transition-all" />
-              )}
-            </a>
+          {/* Center White Translucent Capsule Pill (Desktop) */}
+          <nav className="hidden md:flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(item.id);
+                  }}
+                  className={`px-4 py-1.5 rounded-full text-xs sm:text-[13.5px] transition-all duration-200 select-none ${
+                    isActive
+                      ? "bg-white text-[#0055F6] font-bold shadow-xs border border-slate-200/90"
+                      : "text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/70"
+                  }`}
+                >
+                  {item.label}
+                </a>
+              );
+            })}
           </nav>
 
-          {/* Right CTA Buttons & Mobile Hamburger Button */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          {/* Right Action Pill Buttons */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/select-role"
-              className="px-3 sm:px-5 lg:px-6 py-1.5 sm:py-2 rounded-full border border-black text-black text-xs sm:text-[13.5px] font-semibold hover:bg-slate-50 transition-all shadow-none whitespace-nowrap"
+              className="hidden lg:inline-flex px-4 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 text-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-white hover:text-black transition-all shadow-md shadow-slate-900/5"
             >
               Log In
             </Link>
+
+            {/* Vibrant Pill CTA Button */}
             <Link
               href="/select-role"
-              className="px-3.5 sm:px-5 lg:px-6 py-1.5 sm:py-2 rounded-full bg-[#0055F6] text-white text-xs sm:text-[13.5px] font-semibold hover:bg-[#0047D4] transition-all flex items-center gap-1 sm:gap-1.5 shadow-sm shadow-blue-500/20 whitespace-nowrap"
+              className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[13.5px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 flex items-center gap-1.5 whitespace-nowrap"
             >
-              <span>Get Started</span> <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 shrink-0" />
+              <span>Get Started</span>
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 shrink-0" />
             </Link>
 
             {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-9 h-9 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 hover:bg-slate-100 transition-colors ml-0.5 shrink-0"
+              className="md:hidden w-9 h-9 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 flex items-center justify-center text-slate-800 hover:bg-white transition-colors shadow-md shadow-slate-900/5 ml-0.5 shrink-0"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
-              {mobileMenuOpen ? <X className="w-5 h-5 text-slate-900" /> : <Menu className="w-5 h-5 text-slate-900" />}
+              {mobileMenuOpen ? <X className="w-4 h-4 text-slate-900" /> : <Menu className="w-4 h-4 text-slate-900" />}
             </button>
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu Panel */}
+        {/* Mobile Dropdown Menu Panel (Translucent White Glass Theme) */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-100 bg-white/98 backdrop-blur-lg px-5 py-4 space-y-3 animate-in slide-in-from-top-2 duration-200 shadow-xl">
-            <div className="flex flex-col space-y-2 text-sm font-semibold text-slate-700">
-              <button
-                onClick={() => handleNavClick("home")}
-                className={`text-left px-3 py-2 rounded-xl transition-colors ${
-                  activeSection === "home" ? "bg-blue-50 text-[#0055F6] font-bold" : "hover:bg-slate-50"
-                }`}
-              >
-                Home
-              </button>
-              <button
-                onClick={() => handleNavClick("features")}
-                className={`text-left px-3 py-2 rounded-xl transition-colors ${
-                  activeSection === "features" ? "bg-blue-50 text-[#0055F6] font-bold" : "hover:bg-slate-50"
-                }`}
-              >
-                Features
-              </button>
-              <button
-                onClick={() => handleNavClick("solutions")}
-                className={`text-left px-3 py-2 rounded-xl transition-colors ${
-                  activeSection === "solutions" ? "bg-blue-50 text-[#0055F6] font-bold" : "hover:bg-slate-50"
-                }`}
-              >
-                Solutions
-              </button>
-              <button
-                onClick={() => handleNavClick("resources")}
-                className={`text-left px-3 py-2 rounded-xl transition-colors ${
-                  activeSection === "resources" ? "bg-blue-50 text-[#0055F6] font-bold" : "hover:bg-slate-50"
-                }`}
-              >
-                Resources
-              </button>
-              <button
-                onClick={() => handleNavClick("about")}
-                className={`text-left px-3 py-2 rounded-xl transition-colors ${
-                  activeSection === "about" ? "bg-blue-50 text-[#0055F6] font-bold" : "hover:bg-slate-50"
-                }`}
-              >
-                About
-              </button>
+          <div className="md:hidden max-w-[1240px] mx-auto mt-2.5 p-3.5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
+            <div className="flex flex-col space-y-1">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    onClick={() => handleNavClick(item.id)}
+                    className={`w-full text-left px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all ${
+                      isActive
+                        ? "bg-blue-50 text-[#0055F6] font-bold border border-blue-200/70"
+                        : "text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="pt-2 border-t border-slate-100 grid grid-cols-2 gap-2">
+            <div className="pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
               <Link
                 href="/select-role"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-full border border-black text-black text-center text-xs font-bold hover:bg-slate-50 transition-all"
+                className="w-full py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800 text-center text-xs font-semibold hover:bg-slate-100 transition-all"
               >
                 Log In
               </Link>
               <Link
                 href="/select-role"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-full bg-[#0055F6] text-white text-center text-xs font-bold hover:bg-[#0047D4] transition-all shadow-sm"
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center text-xs font-bold hover:brightness-110 transition-all shadow-sm"
               >
                 Get Started
               </Link>
@@ -264,10 +297,10 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Main Full-Width Edge-to-Edge Hero Section (No Boxed Card) */}
+      {/* Main Full-Width Edge-to-Edge Hero Section */}
       <main
         id="home"
-        className="relative w-full min-h-[520px] sm:min-h-[640px] lg:min-h-[760px] flex items-center overflow-hidden bg-white scroll-mt-20 border-b border-slate-100"
+        className="relative w-full min-h-[560px] sm:min-h-[660px] lg:min-h-[780px] pt-24 sm:pt-28 flex items-center overflow-hidden bg-white scroll-mt-24 border-b border-slate-100"
       >
         {/* Full-Screen 4K Master Background Image (Edge-to-Edge, Zero Pixel Drop) */}
         <div className="absolute inset-0 w-full h-full select-none pointer-events-none">
@@ -299,382 +332,475 @@ export default function LandingPage() {
         {/* Content Container (Left-Aligned over the frosted glass area) */}
         <div className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-20 flex flex-col justify-center items-start text-left">
           <div className="max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5">
-            <h1 className="text-3xl sm:text-5xl lg:text-[68px] font-black tracking-tight text-[#0055F6] uppercase leading-[1.08] break-words">
-              COUNSEL CORE
-            </h1>
+            <ScrollReveal delay={100} direction="up">
+              <h1 className="text-3xl sm:text-5xl lg:text-[68px] font-black tracking-tight text-[#0055F6] uppercase leading-[1.08] break-words">
+                COUNSEL CORE
+              </h1>
+            </ScrollReveal>
 
-            <p className="text-base sm:text-xl lg:text-2xl font-medium text-slate-800 leading-snug">
-              Connect legal professional and corporate
-            </p>
+            <ScrollReveal delay={200} direction="up">
+              <p className="text-base sm:text-xl lg:text-2xl font-medium text-slate-800 leading-snug">
+                Connect legal professional and corporate
+              </p>
+            </ScrollReveal>
 
-            <div className="w-36 sm:w-64 h-[2px] bg-slate-400/80 my-2.5 sm:my-5" />
+            <ScrollReveal delay={300} direction="up">
+              <div className="w-36 sm:w-64 h-[2px] bg-slate-400/80 my-2.5 sm:my-5" />
+            </ScrollReveal>
 
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
-              <Link
-                href="/select-role"
-                className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white/90 text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white transition-all shadow-xs active:scale-[0.98] uppercase tracking-wider text-center"
-              >
-                GET START
-              </Link>
+            <ScrollReveal delay={400} direction="up">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
+                <Link
+                  href="/select-role"
+                  className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white/90 text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white transition-all shadow-xs active:scale-[0.98] uppercase tracking-wider text-center"
+                >
+                  GET START
+                </Link>
 
-              <Link
-                href="/select-role"
-                className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[15px] hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/25 active:scale-[0.98] uppercase tracking-wider text-center"
-              >
-                SIGN UP
-              </Link>
-            </div>
+                <Link
+                  href="/select-role"
+                  className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[15px] hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/25 active:scale-[0.98] uppercase tracking-wider text-center"
+                >
+                  SIGN UP
+                </Link>
+              </div>
+            </ScrollReveal>
           </div>
         </div>
       </main>
 
       {/* 1. FEATURES SECTION */}
-      <section id="features" className="w-full bg-white py-20 px-6 scroll-mt-20">
+      <section id="features" className="w-full bg-white py-20 px-6 scroll-mt-24">
         <div className="max-w-[1200px] mx-auto">
           {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
-              Core Capabilities
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1">
-              Everything You Need in One Unified Hub
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-2.5 font-medium leading-relaxed">
-              Purpose-built to connect enterprises with verified corporate counsel, chartered accountants, and compliance specialists.
-            </p>
-          </div>
+          <ScrollReveal delay={100} direction="up">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
+                Core Capabilities
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1">
+                Everything You Need in One Unified Hub
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base mt-2.5 font-medium leading-relaxed">
+                Purpose-built to connect enterprises with verified corporate counsel, chartered accountants, and compliance specialists.
+              </p>
+            </div>
+          </ScrollReveal>
 
-          {/* 4 Feature Cards Grid */}
+          {/* 4 Feature Cards Grid with Staggered Bounce Entrance */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {/* Feature 1 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <ShieldCheck className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
-                  100% Verified Counsel
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Every legal advisor & CA passes strict Bar Council and ICAI credentials verification.
-                </p>
+            <ScrollReveal delay={100} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <ShieldCheck className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                    100% Verified Counsel
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Every legal advisor & CA passes strict Bar Council and ICAI credentials verification.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
+                  Zero Risk Guarantee
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
-                Zero Risk Guarantee
-              </div>
-            </div>
+            </ScrollReveal>
 
             {/* Feature 2 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <Briefcase className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
-                  Direct Engagements
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Connect straight with corporate decision-makers without third-party agency cuts.
-                </p>
+            <ScrollReveal delay={200} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <Briefcase className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                    Direct Engagements
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Connect straight with corporate decision-makers without third-party agency cuts.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
+                  Instant Matching
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
-                Instant Matching
-              </div>
-            </div>
+            </ScrollReveal>
 
             {/* Feature 3 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <CreditCard className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
-                  Milestone Escrow
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Funds released only upon deliverables approval. Fully GST-compliant invoices included.
-                </p>
+            <ScrollReveal delay={300} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <CreditCard className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                    Milestone Escrow
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Funds released only upon deliverables approval. Fully GST-compliant invoices included.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
+                  100% Payment Security
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
-                100% Payment Security
-              </div>
-            </div>
+            </ScrollReveal>
 
             {/* Feature 4 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <FolderKanban className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <h3 className="text-base font-bold text-slate-900 leading-snug">
-                  Collaborative Room
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Contract redlining, audit trail, version history, and real-time review in private data rooms.
-                </p>
+            <ScrollReveal delay={400} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <FolderKanban className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <h3 className="text-base font-bold text-slate-900 leading-snug">
+                    Collaborative Room
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Contract redlining, audit trail, version history, and real-time review in private data rooms.
+                  </p>
+                </div>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
+                  Encrypted Workrooms
+                </div>
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
-                Encrypted Workrooms
-              </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
-      {/* 2. SOLUTIONS SECTION */}
-      <section id="solutions" className="w-full bg-[#FAFCFF] py-20 px-6 border-t border-slate-100 scroll-mt-20">
-        <div className="max-w-[1200px] mx-auto">
+      {/* 2. SOLUTIONS SECTION - Crisp, Catchy & Modern Professional Format */}
+      <section id="solutions" className="w-full bg-[#FAFCFF] py-20 sm:py-24 px-5 sm:px-8 border-t border-slate-100 scroll-mt-24 relative">
+        <div className="max-w-[1220px] mx-auto">
           {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
-              Tailored Solutions
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1">
-              One Network. Built for Both Sides.
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-2.5 font-medium leading-relaxed">
-              Designed specifically to serve enterprise corporate teams and certified legal/financial professionals.
-            </p>
-          </div>
+          <ScrollReveal delay={100} direction="up">
+            <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 border border-blue-200/60 text-[#0055F6] text-[11px] font-bold uppercase tracking-wider mb-3 shadow-2xs">
+                <Sparkles className="w-3.5 h-3.5 text-[#0055F6]" />
+                <span>Tailored Solutions</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl lg:text-[42px] font-black text-slate-900 tracking-tight leading-tight">
+                One Network. Built for Both Sides.
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base mt-3 font-medium leading-relaxed">
+                Designed specifically to serve enterprise corporate teams and certified legal/financial professionals.
+              </p>
+            </div>
+          </ScrollReveal>
 
           {/* Dual Solutions Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-stretch">
-            {/* Corporate Side */}
-            <div className="bg-white rounded-2xl p-8 sm:p-10 border border-slate-200/90 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-all">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  For Corporates & Enterprises
-                </span>
-                <h3 className="text-2xl font-black text-slate-900 leading-tight">
-                  Instant Legal Capacity Without Full-Time Overhead
-                </h3>
-                <p className="text-sm text-slate-600 mt-3 font-medium leading-relaxed">
-                  Hire top corporate attorneys, chartered accountants, and compliance officers on demand for contracts, filings, M&A, and regulatory audits.
-                </p>
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+            {/* Card 1: Corporate Side */}
+            <ScrollReveal delay={150} direction="left">
+              <div className="h-full group relative bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
+                {/* Subtle Top Accent Glow Line */}
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0055F6] via-blue-400 to-[#0055F6] opacity-80 group-hover:opacity-100 transition-opacity" />
 
-                <ul className="mt-6 space-y-3">
-                  {[
-                    "Pre-vetted specialists in Corporate Law, MCA, GST & SEBI",
-                    "Rapid 24–48 hour turnaround for contract reviews",
-                    "Milestone-based escrow with zero surprise retainers",
-                  ].map((item, idx) => (
-                    <li key={idx} className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-800">
-                      <CheckCircle2 className="w-4 h-4 text-[#0055F6] shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+                <div>
+                  {/* Header Icon + Role Pill */}
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/90 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-105 group-hover:bg-[#0055F6] group-hover:text-white transition-all duration-300">
+                      <Building2 className="w-6 h-6" strokeWidth={1.9} />
+                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
+                      For Corporates & Enterprises
+                    </span>
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="text-2xl sm:text-[26px] font-black text-slate-900 leading-tight tracking-tight group-hover:text-[#0055F6] transition-colors">
+                    Instant Legal Capacity Without Full-Time Overhead
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-slate-600 text-sm sm:text-[14.5px] mt-3 font-medium leading-relaxed">
+                    Hire top corporate attorneys, chartered accountants, and compliance officers on demand for contracts, filings, M&A, and regulatory audits.
+                  </p>
+
+                  {/* Crisp Deliverables List */}
+                  <div className="mt-6 space-y-3">
+                    {[
+                      "Pre-vetted specialists in Corporate Law, MCA, GST & SEBI",
+                      "Rapid 24–48 hour turnaround for contract reviews",
+                      "Milestone-based escrow with zero surprise retainers",
+                    ].map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/70 border border-slate-100 group-hover:bg-blue-50/30 group-hover:border-blue-100/70 transition-all duration-200"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-blue-100/80 text-[#0055F6] flex items-center justify-center shrink-0 shadow-2xs">
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </div>
+                        <span className="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug">
+                          {item}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Card Footer with Reassurance Badge */}
+                <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <Link
+                    href="/select-role"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/20 active:scale-95 group-hover:shadow-lg group-hover:shadow-blue-500/30"
+                  >
+                    <span>Hire Corporate Counsel</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                  <span className="text-xs font-semibold text-slate-400 text-center sm:text-right">
+                    ⚡ 24–48 hr Turnaround
+                  </span>
+                </div>
               </div>
+            </ScrollReveal>
 
-              <div className="mt-8 pt-6 border-t border-slate-100">
-                <Link
-                  href="/corporate"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-sm"
-                >
-                  Hire Corporate Counsel <ArrowRight className="w-4 h-4" />
-                </Link>
+            {/* Card 2: Legal Professional Side */}
+            <ScrollReveal delay={250} direction="right">
+              <div className="h-full group relative bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
+                {/* Subtle Top Accent Glow Line */}
+                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity" />
+
+                <div>
+                  {/* Header Icon + Role Pill */}
+                  <div className="flex items-center justify-between mb-5">
+                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/90 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-105 group-hover:bg-[#0055F6] group-hover:text-white transition-all duration-300">
+                      <Briefcase className="w-6 h-6" strokeWidth={1.9} />
+                    </div>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
+                      For Legal & Financial Professionals
+                    </span>
+                  </div>
+
+                  {/* Title */}
+                  <h3 className="text-2xl sm:text-[26px] font-black text-slate-900 leading-tight tracking-tight group-hover:text-[#0055F6] transition-colors">
+                    High-Value Retainers & Direct Enterprise Deals
+                  </h3>
+
+                  {/* Description */}
+                  <p className="text-slate-600 text-sm sm:text-[14.5px] mt-3 font-medium leading-relaxed">
+                    Monetize your expertise. Receive direct retainers from funded startups and enterprises with zero business development hassle.
+                  </p>
+
+                  {/* Crisp Deliverables List */}
+                  <div className="mt-6 space-y-3">
+                    {[
+                      "Direct invites matching your exact practice and experience",
+                      "Guaranteed escrow payouts deposited directly to bank",
+                      "100% verified profile badge to win high-budget engagements",
+                    ].map((item, idx) => (
+                      <div
+                        key={idx}
+                        className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/70 border border-slate-100 group-hover:bg-blue-50/30 group-hover:border-blue-100/70 transition-all duration-200"
+                      >
+                        <div className="w-5 h-5 rounded-full bg-blue-100/80 text-[#0055F6] flex items-center justify-center shrink-0 shadow-2xs">
+                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                        </div>
+                        <span className="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug">
+                          {item}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Card Footer with Reassurance Badge */}
+                <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <Link
+                    href="/onboarding/profile"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/20 active:scale-95 group-hover:shadow-lg group-hover:shadow-blue-500/30"
+                  >
+                    <span>Join as Verified Counsel</span>
+                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                  </Link>
+                  <span className="text-xs font-semibold text-slate-400 text-center sm:text-right">
+                    🛡️ 100% Escrow Secured
+                  </span>
+                </div>
               </div>
-            </div>
-
-            {/* Legal Professional Side */}
-            <div className="bg-white rounded-2xl p-8 sm:p-10 border border-slate-200/90 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-all">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  For Legal & Financial Professionals
-                </span>
-                <h3 className="text-2xl font-black text-slate-900 leading-tight">
-                  High-Value Retainers & Direct Enterprise Deals
-                </h3>
-                <p className="text-sm text-slate-600 mt-3 font-medium leading-relaxed">
-                  Monetize your expertise. Receive direct retainers from funded startups and enterprises with zero business development hassle.
-                </p>
-
-                <ul className="mt-6 space-y-3">
-                  {[
-                    "Direct invites matching your exact practice and experience",
-                    "Guaranteed escrow payouts deposited directly to bank",
-                    "100% verified profile badge to win high-budget engagements",
-                  ].map((item, idx) => (
-                    <li key={idx} className="flex items-center gap-2.5 text-xs sm:text-sm font-semibold text-slate-800">
-                      <CheckCircle2 className="w-4 h-4 text-[#0055F6] shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-8 pt-6 border-t border-slate-100">
-                <Link
-                  href="/onboarding/profile"
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-sm"
-                >
-                  Join as Verified Counsel <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* 3. RESOURCES SECTION */}
-      <section id="resources" className="w-full bg-white py-20 px-6 border-t border-slate-100 scroll-mt-20">
+      <section id="resources" className="w-full bg-white py-20 px-6 border-t border-slate-100 scroll-mt-24">
         <div className="max-w-[1200px] mx-auto">
           {/* Section Header */}
-          <div className="text-center max-w-2xl mx-auto mb-14">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
-              Knowledge Base & Tools
-            </p>
-            <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1">
-              Essential Corporate Legal Resources
-            </h2>
-            <p className="text-slate-600 text-sm sm:text-base mt-2.5 font-medium leading-relaxed">
-              Curated playbooks, standard legal templates, and industry billing rate benchmarks.
-            </p>
-          </div>
+          <ScrollReveal delay={100} direction="up">
+            <div className="text-center max-w-2xl mx-auto mb-14">
+              <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
+                Knowledge Base & Tools
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1">
+                Essential Corporate Legal Resources
+              </h2>
+              <p className="text-slate-600 text-sm sm:text-base mt-2.5 font-medium leading-relaxed">
+                Curated playbooks, standard legal templates, and industry billing rate benchmarks.
+              </p>
+            </div>
+          </ScrollReveal>
 
           {/* 3 Resources Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Resource 1 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <FileText className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  Standard Templates
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                  Corporate Contract Vault
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Pre-vetted NDA, Master Service Agreement (MSA), Vendor Contracts, and SaaS SLA templates.
-                </p>
+            <ScrollReveal delay={100} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <FileText className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
+                    Standard Templates
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                    Corporate Contract Vault
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Pre-vetted NDA, Master Service Agreement (MSA), Vendor Contracts, and SaaS SLA templates.
+                  </p>
+                </div>
+                <div className="mt-8 pt-4 border-t border-slate-100">
+                  <Link
+                    href="/onboarding/profile"
+                    className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
+                  >
+                    Access Vault <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </Link>
+                </div>
               </div>
-              <div className="mt-8 pt-4 border-t border-slate-100">
-                <Link
-                  href="/onboarding/profile"
-                  className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
-                >
-                  Access Vault <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Link>
-              </div>
-            </div>
+            </ScrollReveal>
 
             {/* Resource 2 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <Scale className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  Regulatory Compliance
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                  Annual Compliance Checklist
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Quarterly MCA, ROC annual returns, GST reconciliation, and statutory filing calendars.
-                </p>
+            <ScrollReveal delay={200} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <Scale className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
+                    Regulatory Compliance
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                    Annual Compliance Checklist
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Quarterly MCA, ROC annual returns, GST reconciliation, and statutory filing calendars.
+                  </p>
+                </div>
+                <div className="mt-8 pt-4 border-t border-slate-100">
+                  <Link
+                    href="/onboarding/profile"
+                    className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
+                  >
+                    Download Checklist <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </Link>
+                </div>
               </div>
-              <div className="mt-8 pt-4 border-t border-slate-100">
-                <Link
-                  href="/onboarding/profile"
-                  className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
-                >
-                  Download Checklist <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Link>
-              </div>
-            </div>
+            </ScrollReveal>
 
             {/* Resource 3 */}
-            <div className="bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
-              <div>
-                <BarChart3 className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  Industry Benchmarks
-                </span>
-                <h3 className="text-lg font-bold text-slate-900 leading-snug">
-                  Legal Retainer Rate Card 2026
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
-                  Average hourly and monthly billing index across Tier 1 and Tier 2 cities for Corporate Counsel.
-                </p>
+            <ScrollReveal delay={300} direction="scale">
+              <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between">
+                <div>
+                  <BarChart3 className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
+                    Industry Benchmarks
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900 leading-snug">
+                    Legal Retainer Rate Card 2026
+                  </h3>
+                  <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
+                    Average hourly and monthly billing index across Tier 1 and Tier 2 cities for Corporate Counsel.
+                  </p>
+                </div>
+                <div className="mt-8 pt-4 border-t border-slate-100">
+                  <Link
+                    href="/onboarding/profile"
+                    className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
+                  >
+                    Explore Rates <ArrowRight className="w-3.5 h-3.5 ml-1" />
+                  </Link>
+                </div>
               </div>
-              <div className="mt-8 pt-4 border-t border-slate-100">
-                <Link
-                  href="/onboarding/profile"
-                  className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
-                >
-                  Explore Rates <ArrowRight className="w-3.5 h-3.5 ml-1" />
-                </Link>
-              </div>
-            </div>
+            </ScrollReveal>
           </div>
         </div>
       </section>
 
       {/* 4. ABOUT SECTION */}
-      <section id="about" className="w-full bg-[#FAFCFF] py-20 px-6 border-t border-slate-100 scroll-mt-20">
+      <section id="about" className="w-full bg-[#FAFCFF] py-20 px-6 border-t border-slate-100 scroll-mt-24">
         <div className="max-w-[1200px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
             {/* Left Content Column (7 cols) */}
             <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
-                  Our Mission
-                </p>
-                <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1 leading-tight">
-                  Reinventing How Businesses and Legal Minds Connect
-                </h2>
-                <p className="text-slate-600 text-sm sm:text-base mt-4 font-medium leading-relaxed">
-                  CounselCore was created to solve a persistent corporate bottleneck: hiring trusted, pre-vetted legal and financial counsel quickly without excessive agency markups or weeks of delays.
-                </p>
-                <p className="text-slate-600 text-sm sm:text-base mt-3 font-medium leading-relaxed">
-                  We bridge verified independent chartered accountants, corporate attorneys, and compliance specialists directly with scaling enterprises through milestones and transparent workspaces.
-                </p>
-              </div>
+              <ScrollReveal delay={100} direction="up">
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
+                    Our Mission
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight mt-1 leading-tight">
+                    Reinventing How Businesses and Legal Minds Connect
+                  </h2>
+                  <p className="text-slate-600 text-sm sm:text-base mt-4 font-medium leading-relaxed">
+                    CounselCore was created to solve a persistent corporate bottleneck: hiring trusted, pre-vetted legal and financial counsel quickly without excessive agency markups or weeks of delays.
+                  </p>
+                  <p className="text-slate-600 text-sm sm:text-base mt-3 font-medium leading-relaxed">
+                    We bridge verified independent chartered accountants, corporate attorneys, and compliance specialists directly with scaling enterprises through milestones and transparent workspaces.
+                  </p>
+                </div>
+              </ScrollReveal>
 
-              {/* 3 Metrics Cards (Responsive 1-col on small mobile, 3-col on tablet/desktop) */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
-                  <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">100%</div>
-                  <div className="text-xs font-semibold text-slate-600 mt-1">Verified Credentials</div>
+              {/* 3 Metrics Cards */}
+              <ScrollReveal delay={200} direction="scale">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
+                  <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
+                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">100%</div>
+                    <div className="text-xs font-semibold text-slate-600 mt-1">Verified Credentials</div>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
+                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">24 hrs</div>
+                    <div className="text-xs font-semibold text-slate-600 mt-1">Average Turnaround</div>
+                  </div>
+                  <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
+                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">₹4.5Cr+</div>
+                    <div className="text-xs font-semibold text-slate-600 mt-1">Escrow Secured</div>
+                  </div>
                 </div>
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
-                  <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">24 hrs</div>
-                  <div className="text-xs font-semibold text-slate-600 mt-1">Average Turnaround</div>
-                </div>
-                <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
-                  <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">₹4.5Cr+</div>
-                  <div className="text-xs font-semibold text-slate-600 mt-1">Escrow Secured</div>
-                </div>
-              </div>
+              </ScrollReveal>
             </div>
 
-            {/* Right Security & Trust Card (5 cols) - Pure White, Clean Border */}
-            <div className="lg:col-span-5 bg-white rounded-2xl p-6 sm:p-8 lg:p-10 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
-              <div>
-                <Lock className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
-                  Enterprise Security
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
-                  Confidentiality, Integrity & Compliance
-                </h3>
-                <p className="text-sm text-slate-600 mt-3 leading-relaxed font-medium">
-                  Digitally executed mutual NDAs are established before project initiation. Documents and data rooms adhere to ISO 27001 data protection standards.
-                </p>
+            {/* Right Security & Trust Card (5 cols) */}
+            <div className="lg:col-span-5">
+              <ScrollReveal delay={250} direction="right">
+                <div className="h-full bg-white rounded-2xl p-6 sm:p-8 lg:p-10 border border-slate-200/90 shadow-2xs flex flex-col justify-between">
+                  <div>
+                    <Lock className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block mb-2">
+                      Enterprise Security
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
+                      Confidentiality, Integrity & Compliance
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-3 leading-relaxed font-medium">
+                      Digitally executed mutual NDAs are established before project initiation. Documents and data rooms adhere to ISO 27001 data protection standards.
+                    </p>
 
-                <ul className="mt-6 space-y-2.5">
-                  {[
-                    "Mutual NDAs signed before sensitive data sharing",
-                    "End-to-end encrypted contract redlining rooms",
-                    "Audit logs for all compliance milestone reviews",
-                  ].map((item, idx) => (
-                    <li key={idx} className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                      <CheckCircle2 className="w-4 h-4 text-[#0055F6] shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
+                    <ul className="mt-6 space-y-2.5">
+                      {[
+                        "Mutual NDAs signed before sensitive data sharing",
+                        "End-to-end encrypted contract redlining rooms",
+                        "Audit logs for all compliance milestone reviews",
+                      ].map((item, idx) => (
+                        <li key={idx} className="flex items-center gap-2 text-xs font-semibold text-slate-700">
+                          <CheckCircle2 className="w-4 h-4 text-[#0055F6] shrink-0" />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
 
-              <div className="mt-8 pt-6 border-t border-slate-100">
-                <Link
-                  href="/select-role"
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-sm hover:bg-[#0047D4] transition-all shadow-sm"
-                >
-                  Get Started with CounselCore <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
+                  <div className="mt-8 pt-6 border-t border-slate-100">
+                    <Link
+                      href="/select-role"
+                      className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-sm hover:bg-[#0047D4] transition-all shadow-sm"
+                    >
+                      Get Started with CounselCore <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </div>
+              </ScrollReveal>
             </div>
           </div>
         </div>

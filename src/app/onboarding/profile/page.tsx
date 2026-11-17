@@ -49,6 +49,9 @@ export default function OnboardingProfilePage() {
     email: "",
     phone: "",
     location: "",
+    country: "India",
+    state: "",
+    city: "",
     bio: "",
     supportingDocuments: [],
     isEmailVerified: false,
@@ -90,6 +93,21 @@ export default function OnboardingProfilePage() {
         return next;
       });
     }
+  };
+
+  const handleMultipleFieldsChange = (updates: Partial<DynamicProfileFormData>) => {
+    setFormData((prev) => ({
+      ...prev,
+      ...updates,
+    }));
+    setFieldErrors((prev) => {
+      const next = { ...prev };
+      Object.keys(updates).forEach((k) => {
+        delete next[k];
+      });
+      delete next.location;
+      return next;
+    });
   };
 
   // Photo Upload Handler with strict MIME and Size validation
@@ -147,6 +165,9 @@ export default function OnboardingProfilePage() {
       if (!status.photoUrl) newErrors.photoUrl = latestValidation.errors.photoUrl || "Profile Photo is required.";
       if (!status.email) newErrors.email = latestValidation.errors.email || "Email Address is required.";
       if (!status.phone) newErrors.phone = latestValidation.errors.phone || "Phone Number is required.";
+      if (!status.country) newErrors.country = latestValidation.errors.country || "Country is required.";
+      if (!status.state) newErrors.state = latestValidation.errors.state || "State is required.";
+      if (!status.city) newErrors.city = latestValidation.errors.city || "City is required.";
       if (!status.location) newErrors.location = latestValidation.errors.location || "Office Location is required.";
 
       setFieldErrors((prev) => ({ ...prev, ...newErrors }));
@@ -524,6 +545,7 @@ export default function OnboardingProfilePage() {
           fieldErrors={fieldErrors}
           onChangeRole={handleRoleChange}
           onFieldChange={handleFieldChange}
+          onMultipleFieldsChange={handleMultipleFieldsChange}
           onPhotoUpload={handlePhotoUpload}
           onUsePresetPhoto={handleUsePresetPhoto}
           onOpenVerify={openVerificationModal}
@@ -543,6 +565,21 @@ export default function OnboardingProfilePage() {
           ) : (
             <Link
               href="/select-role"
+              onClick={() => {
+                if (typeof window !== "undefined") {
+                  try {
+                    const raw = localStorage.getItem("counselcore_profile");
+                    if (raw) {
+                      const parsed = JSON.parse(raw);
+                      parsed.role = "";
+                      localStorage.setItem("counselcore_profile", JSON.stringify(parsed));
+                    }
+                    window.dispatchEvent(new Event("counselcore_profile_updated"));
+                  } catch (e) {
+                    // ignore
+                  }
+                }
+              }}
               className="px-4 sm:px-6 py-3 rounded-2xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 shrink-0"
             >
               <ArrowLeft className="w-4 h-4" />

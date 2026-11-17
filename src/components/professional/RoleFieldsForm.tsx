@@ -1,12 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   DynamicProfileFormData,
   ValidationErrors,
   STATE_BAR_COUNCILS,
   COURT_JURISDICTIONS,
   ProfessionalRole,
+  COUNTRIES,
+  getStatesForCountry,
+  getCitiesForState,
+  isCityInState,
+  formatLocationString,
+  parseLocationString,
 } from "@/lib/validation";
 import SearchableRoleSelect from "./SearchableRoleSelect";
 import SearchableSelect from "./SearchableSelect";
@@ -36,6 +42,7 @@ interface RoleFieldsFormProps {
   fieldErrors: ValidationErrors;
   onChangeRole: (newRole: ProfessionalRole) => void;
   onFieldChange: (field: string, value: any) => void;
+  onMultipleFieldsChange?: (updates: Partial<DynamicProfileFormData>) => void;
   onPhotoUpload: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onUsePresetPhoto: () => void;
   onOpenVerify: (type: "email" | "phone") => void;
@@ -47,11 +54,112 @@ export default function RoleFieldsForm({
   fieldErrors,
   onChangeRole,
   onFieldChange,
+  onMultipleFieldsChange,
   onPhotoUpload,
   onUsePresetPhoto,
   onOpenVerify,
 }: RoleFieldsFormProps) {
   const role = formData.role;
+
+  // Location Cascading State (Country -> State -> City)
+  const parsedLoc = useMemo(() => parseLocationString(formData.location || ""), [formData.location]);
+  const currentCountry = formData.country || parsedLoc.country || "India";
+  const currentState = formData.state || parsedLoc.state || "";
+  const currentCity = formData.city || parsedLoc.city || "";
+
+  // Available states for selected country
+  const availableStates = useMemo(() => getStatesForCountry(currentCountry), [currentCountry]);
+
+  // Available cities for selected state
+  const availableCities = useMemo(
+    () => getCitiesForState(currentState, currentCountry),
+    [currentState, currentCountry]
+  );
+
+  // Manual city entry mode (for custom towns or when not in predefined list)
+  const [isCustomCityMode, setIsCustomCityMode] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (currentCity && availableCities.length > 0 && !availableCities.includes(currentCity)) {
+      setIsCustomCityMode(true);
+    }
+  }, [currentCity, availableCities]);
+
+  const handleCountrySelect = (newCountry: string) => {
+    const updates: Partial<DynamicProfileFormData> = {
+      country: newCountry,
+      state: "",
+      city: "",
+      location: formatLocationString("", "", newCountry),
+    };
+    setIsCustomCityMode(false);
+    if (onMultipleFieldsChange) {
+      onMultipleFieldsChange(updates);
+    } else {
+      onFieldChange("country", newCountry);
+      onFieldChange("state", "");
+      onFieldChange("city", "");
+      onFieldChange("location", updates.location);
+    }
+  };
+
+  const handleStateSelect = (newState: string) => {
+    const cityStillValid = isCityInState(currentCity, newState, currentCountry);
+    const updatedCity = cityStillValid ? currentCity : "";
+    if (!cityStillValid) {
+      setIsCustomCityMode(false);
+    }
+
+    const updates: Partial<DynamicProfileFormData> = {
+      country: currentCountry,
+      state: newState,
+      city: updatedCity,
+      location: formatLocationString(updatedCity, newState, currentCountry),
+    };
+
+    if (onMultipleFieldsChange) {
+      onMultipleFieldsChange(updates);
+    } else {
+      onFieldChange("state", newState);
+      onFieldChange("city", updatedCity);
+      onFieldChange("location", updates.location);
+    }
+  };
+
+  const handleCitySelect = (newCity: string) => {
+    if (newCity === "Other (Enter city manually)") {
+      setIsCustomCityMode(true);
+      return;
+    }
+    const updates: Partial<DynamicProfileFormData> = {
+      country: currentCountry,
+      state: currentState,
+      city: newCity,
+      location: formatLocationString(newCity, currentState, currentCountry),
+    };
+    setIsCustomCityMode(false);
+    if (onMultipleFieldsChange) {
+      onMultipleFieldsChange(updates);
+    } else {
+      onFieldChange("city", newCity);
+      onFieldChange("location", updates.location);
+    }
+  };
+
+  const handleCustomCityChange = (customCity: string) => {
+    const updates: Partial<DynamicProfileFormData> = {
+      country: currentCountry,
+      state: currentState,
+      city: customCity,
+      location: formatLocationString(customCity, currentState, currentCountry),
+    };
+    if (onMultipleFieldsChange) {
+      onMultipleFieldsChange(updates);
+    } else {
+      onFieldChange("city", customCity);
+      onFieldChange("location", updates.location);
+    }
+  };
 
   // Dynamic Role-Specific Placeholders for Full Name
   const getNamePlaceholder = (r: ProfessionalRole | "") => {
@@ -239,28 +347,135 @@ export default function RoleFieldsForm({
             )}
           </div>
 
-          {/* 5. Office Location */}
-          <div className="w-full md:col-span-2">
-            <label className="block text-sm font-bold text-slate-800 mb-1.5">
-              Office Location (City, State, Country) <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={formData.location}
-                onChange={(e) => onFieldChange("location", e.target.value)}
-                placeholder="e.g. Coimbatore, Tamil Nadu, India"
-                className={`w-full pl-10 pr-4 py-3 bg-white rounded-2xl border text-sm focus:outline-none transition-all ${
-                  fieldErrors.location
-                    ? "border-red-400 ring-2 ring-red-100 bg-red-50/10"
-                    : "border-slate-200 focus:border-[#0055F6] focus:ring-4 focus:ring-[#0055F6]/10"
-                }`}
-              />
+          {/* 5. Cascading Office Location: Country, State, City */}
+          <div className="w-full md:col-span-2 space-y-2 pt-1">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <label className="block text-sm font-bold text-slate-800">
+                Office Location <span className="text-red-500">*</span>
+              </label>
+              {currentCity && currentState && (
+                <span className="text-xs font-semibold text-[#0055F6] bg-blue-50 px-3 py-1 rounded-full border border-blue-100 flex items-center gap-1.5 w-fit">
+                  <MapPin className="w-3.5 h-3.5 text-[#0055F6]" />
+                  <span>
+                    {currentCity}, {currentState}, {currentCountry}
+                  </span>
+                </span>
+              )}
             </div>
-            {fieldErrors.location && (
-              <p className="text-xs text-red-500 mt-1 font-medium">{fieldErrors.location}</p>
-            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-4 items-start">
+              {/* Box 1: Country */}
+              <div>
+                <SearchableSelect
+                  label="Country"
+                  required
+                  options={COUNTRIES}
+                  value={currentCountry}
+                  onChange={handleCountrySelect}
+                  placeholder="Select Country..."
+                  error={fieldErrors.country}
+                />
+              </div>
+
+              {/* Box 2: State / Union Territory */}
+              <div>
+                <SearchableSelect
+                  label="State / Union Territory"
+                  required
+                  options={availableStates}
+                  value={currentState}
+                  onChange={handleStateSelect}
+                  placeholder={currentCountry ? "Select State / UT..." : "Select Country first"}
+                  error={fieldErrors.state}
+                />
+              </div>
+
+              {/* Box 3: City / District */}
+              <div>
+                {!isCustomCityMode ? (
+                  <div className="space-y-1">
+                    <SearchableSelect
+                      label="City / District"
+                      required
+                      options={
+                        availableCities.length > 0
+                          ? [...availableCities, "Other (Enter city manually)"]
+                          : []
+                      }
+                      value={currentCity}
+                      onChange={(selected) => {
+                        if (selected === "Other (Enter city manually)") {
+                          setIsCustomCityMode(true);
+                        } else {
+                          handleCitySelect(selected);
+                        }
+                      }}
+                      placeholder={
+                        currentState
+                          ? `Select City in ${currentState}...`
+                          : "Select State first"
+                      }
+                      error={
+                        fieldErrors.city ||
+                        (fieldErrors.location && !fieldErrors.country && !fieldErrors.state
+                          ? fieldErrors.location
+                          : undefined)
+                      }
+                    />
+                    {currentState && availableCities.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setIsCustomCityMode(true)}
+                        className="text-[11px] font-semibold text-[#0055F6] hover:underline pl-1"
+                      >
+                        Can't find your city? Enter manually
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="block text-sm font-bold text-slate-800">
+                        City / District <span className="text-red-500">*</span>
+                      </label>
+                      {availableCities.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setIsCustomCityMode(false)}
+                          className="text-xs font-semibold text-[#0055F6] hover:underline"
+                        >
+                          Choose from list
+                        </button>
+                      )}
+                    </div>
+                    <div className="relative">
+                      <MapPin className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                      <input
+                        type="text"
+                        value={currentCity}
+                        onChange={(e) => handleCustomCityChange(e.target.value)}
+                        placeholder={
+                          currentState
+                            ? `Enter city in ${currentState}`
+                            : "Select state first"
+                        }
+                        disabled={!currentState}
+                        className={`w-full pl-10 pr-4 py-3 bg-white rounded-2xl border text-sm focus:outline-none transition-all ${
+                          fieldErrors.city || fieldErrors.location
+                            ? "border-red-400 ring-2 ring-red-100 bg-red-50/10"
+                            : "border-slate-200 focus:border-[#0055F6] focus:ring-4 focus:ring-[#0055F6]/10"
+                        } ${!currentState ? "opacity-60 cursor-not-allowed bg-slate-50" : ""}`}
+                      />
+                    </div>
+                    {(fieldErrors.city || fieldErrors.location) && (
+                      <p className="text-xs text-red-500 mt-1 font-medium">
+                        {fieldErrors.city || fieldErrors.location}
+                      </p>
+                    )}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
 
