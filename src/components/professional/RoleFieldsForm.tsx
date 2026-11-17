@@ -63,9 +63,23 @@ export default function RoleFieldsForm({
 
   // Location Cascading State (Country -> State -> City)
   const parsedLoc = useMemo(() => parseLocationString(formData.location || ""), [formData.location]);
-  const currentCountry = formData.country || parsedLoc.country || "India";
-  const currentState = formData.state || parsedLoc.state || "";
-  const currentCity = formData.city || parsedLoc.city || "";
+
+  // Use explicit formData field values when present; don't fall back to parsedLoc if explicitly empty
+  const currentCountry = (typeof formData.country === "string" && formData.country.trim())
+    ? formData.country
+    : (parsedLoc.country || "India");
+
+  const currentState = (typeof formData.state === "string" && formData.state.trim())
+    ? formData.state
+    : (parsedLoc.state || "");
+
+  // If formData.city is explicitly set (even as ""), respect it. Also ensure city != state.
+  const rawCity = typeof formData.city === "string"
+    ? formData.city
+    : (parsedLoc.city || "");
+  const currentCity = (rawCity && currentState && rawCity.trim().toLowerCase() === currentState.trim().toLowerCase())
+    ? ""
+    : rawCity;
 
   // Available states for selected country
   const availableStates = useMemo(() => getStatesForCountry(currentCountry), [currentCountry]);
@@ -80,19 +94,28 @@ export default function RoleFieldsForm({
   const [isCustomCityMode, setIsCustomCityMode] = useState<boolean>(false);
 
   useEffect(() => {
-    if (currentCity && availableCities.length > 0 && !availableCities.includes(currentCity)) {
+    // Only enable custom mode if city is non-empty, NOT identical to state, and not in the list
+    if (
+      currentCity &&
+      currentState &&
+      currentCity.trim().toLowerCase() !== currentState.trim().toLowerCase() &&
+      availableCities.length > 0 &&
+      !availableCities.includes(currentCity)
+    ) {
       setIsCustomCityMode(true);
+    } else if (!currentCity) {
+      setIsCustomCityMode(false);
     }
-  }, [currentCity, availableCities]);
+  }, [currentCity, currentState, availableCities]);
 
   const handleCountrySelect = (newCountry: string) => {
+    setIsCustomCityMode(false);
     const updates: Partial<DynamicProfileFormData> = {
       country: newCountry,
       state: "",
       city: "",
       location: formatLocationString("", "", newCountry),
     };
-    setIsCustomCityMode(false);
     if (onMultipleFieldsChange) {
       onMultipleFieldsChange(updates);
     } else {
@@ -104,24 +127,21 @@ export default function RoleFieldsForm({
   };
 
   const handleStateSelect = (newState: string) => {
-    const cityStillValid = isCityInState(currentCity, newState, currentCountry);
-    const updatedCity = cityStillValid ? currentCity : "";
-    if (!cityStillValid) {
-      setIsCustomCityMode(false);
-    }
+    // When state changes, always reset city to empty so the user can choose City/District themselves!
+    setIsCustomCityMode(false);
 
     const updates: Partial<DynamicProfileFormData> = {
       country: currentCountry,
       state: newState,
-      city: updatedCity,
-      location: formatLocationString(updatedCity, newState, currentCountry),
+      city: "",
+      location: formatLocationString("", newState, currentCountry),
     };
 
     if (onMultipleFieldsChange) {
       onMultipleFieldsChange(updates);
     } else {
       onFieldChange("state", newState);
-      onFieldChange("city", updatedCity);
+      onFieldChange("city", "");
       onFieldChange("location", updates.location);
     }
   };

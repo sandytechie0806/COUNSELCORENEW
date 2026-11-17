@@ -697,6 +697,7 @@ export function formatLocationString(city?: string, state?: string, country?: st
 /**
  * Parses a combined location string into constituent parts:
  * e.g. "Coimbatore, Tamil Nadu, India" -> { city: "Coimbatore", state: "Tamil Nadu", country: "India" }
+ * e.g. "California, United States" -> { city: "", state: "California", country: "United States" }
  */
 export function parseLocationString(location: string = ""): {
   country: string;
@@ -711,19 +712,52 @@ export function parseLocationString(location: string = ""): {
   const parts = trimmed.split(/[,/]+/).map((p) => p.trim()).filter(Boolean);
 
   if (parts.length === 1) {
-    // Could be a city or state
+    // Check if it's a known country
+    const matchedCountry = COUNTRIES.find((c) => c.toLowerCase() === parts[0].toLowerCase());
+    if (matchedCountry) {
+      return { country: matchedCountry, state: "", city: "" };
+    }
+    // Check if it's a known state
+    for (const [countryName, states] of Object.entries(STATES_BY_COUNTRY)) {
+      const matchedState = states.find((s) => s.toLowerCase() === parts[0].toLowerCase());
+      if (matchedState) {
+        return { country: countryName, state: matchedState, city: "" };
+      }
+    }
+    // Default to city in India
     return { country: "India", state: "", city: parts[0] };
   }
 
   if (parts.length === 2) {
-    // e.g. "Chennai, Tamil Nadu"
+    // Check if the 2nd part is a known country (e.g. "California, United States" or "Tamil Nadu, India")
+    const matchedCountry = COUNTRIES.find((c) => c.toLowerCase() === parts[1].toLowerCase());
+    if (matchedCountry) {
+      const statesOfCountry = STATES_BY_COUNTRY[matchedCountry] || [];
+      const matchedState = statesOfCountry.find((s) => s.toLowerCase() === parts[0].toLowerCase());
+      if (matchedState) {
+        // e.g. "California, United States" -> state: "California", city: ""
+        return { country: matchedCountry, state: matchedState, city: "" };
+      }
+      // Or e.g. "Coimbatore, India" -> city: "Coimbatore", state: ""
+      return { country: matchedCountry, state: "", city: parts[0] };
+    }
+
+    // Check if 2nd part is a known state in India (e.g. "Coimbatore, Tamil Nadu")
+    const indiaStates = STATES_BY_COUNTRY["India"] || [];
+    const matchedIndiaState = indiaStates.find((s) => s.toLowerCase() === parts[1].toLowerCase());
+    if (matchedIndiaState) {
+      return { country: "India", state: matchedIndiaState, city: parts[0] };
+    }
+
     return { country: "India", state: parts[1], city: parts[0] };
   }
 
   // 3 or more parts: e.g. "Coimbatore, Tamil Nadu, India"
-  const country = parts[parts.length - 1];
-  const state = parts[parts.length - 2];
+  const lastPart = parts[parts.length - 1];
+  const secondLastPart = parts[parts.length - 2];
+  const matchedCountry = COUNTRIES.find((c) => c.toLowerCase() === lastPart.toLowerCase()) || lastPart;
+  const state = secondLastPart;
   const city = parts.slice(0, parts.length - 2).join(", ");
 
-  return { country, state, city };
+  return { country: matchedCountry, state, city };
 }
