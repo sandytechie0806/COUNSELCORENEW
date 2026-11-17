@@ -332,14 +332,14 @@ export default function LandingPage() {
         <div className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
           <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
             <ScrollReveal delay={100} direction="up" className="w-full">
-              <h1 className="text-3xl sm:text-5xl lg:text-[68px] font-black tracking-tight text-[#0055F6] uppercase leading-[1.08] break-words">
-                COUNSEL CORE
+              <h1 className="text-3xl sm:text-5xl lg:text-[60px] font-black tracking-tight text-slate-900 leading-[1.1] break-words">
+                Connecting Modern Enterprises with <span className="text-[#0055F6]">Verified Counsel</span>
               </h1>
             </ScrollReveal>
 
             <ScrollReveal delay={200} direction="up" className="w-full">
-              <p className="text-base sm:text-xl lg:text-2xl font-medium text-slate-800 leading-snug">
-                Connect legal professional and corporate
+              <p className="text-base sm:text-xl lg:text-2xl font-medium text-slate-700 leading-snug">
+                On-demand corporate attorneys, chartered accountants, and compliance specialists.
               </p>
             </ScrollReveal>
 
@@ -394,14 +394,14 @@ export default function LandingPage() {
                 <div>
                   <ShieldCheck className="w-6 h-6 text-[#0055F6] mb-4" strokeWidth={1.8} />
                   <h3 className="text-base font-bold text-slate-900 leading-snug">
-                    100% Verified Counsel
+                    Verified Legal & Financial Counsel
                   </h3>
                   <p className="text-xs sm:text-sm text-slate-600 mt-2 font-medium leading-relaxed">
                     Every legal advisor & CA passes strict Bar Council and ICAI credentials verification.
                   </p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
-                  Zero Risk Guarantee
+                  Pre-Vetted Specialists
                 </div>
               </div>
             </ScrollReveal>
@@ -437,7 +437,7 @@ export default function LandingPage() {
                   </p>
                 </div>
                 <div className="mt-6 pt-4 border-t border-slate-100 flex items-center text-xs font-semibold text-[#0055F6]">
-                  100% Payment Security
+                  Milestone Escrow Protection
                 </div>
               </div>
             </ScrollReveal>
@@ -495,7 +495,7 @@ export default function LandingPage() {
                     <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/90 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-105 group-hover:bg-[#0055F6] group-hover:text-white transition-all duration-300">
                       <Building2 className="w-6 h-6" strokeWidth={1.9} />
                     </div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
                       For Corporates & Enterprises
                     </span>
                   </div>
@@ -541,7 +541,7 @@ export default function LandingPage() {
                     <span>Hire Corporate Counsel</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
-                  <span className="text-xs font-semibold text-slate-400 text-center sm:text-right">
+                  <span className="text-xs font-semibold text-slate-500 text-center sm:text-right">
                     24–48 hr Turnaround
                   </span>
                 </div>
@@ -560,7 +560,7 @@ export default function LandingPage() {
                     <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/90 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-105 group-hover:bg-[#0055F6] group-hover:text-white transition-all duration-300">
                       <Briefcase className="w-6 h-6" strokeWidth={1.9} />
                     </div>
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
+                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
                       For Legal & Financial Professionals
                     </span>
                   </div>
@@ -580,7 +580,7 @@ export default function LandingPage() {
                     {[
                       "Direct invites matching your exact practice and experience",
                       "Guaranteed escrow payouts deposited directly to bank",
-                      "100% verified profile badge to win high-budget engagements",
+                      "Pre-verified institutional badge to win high-budget engagements",
                     ].map((item, idx) => (
                       <div
                         key={idx}
@@ -606,8 +606,8 @@ export default function LandingPage() {
                     <span>Join as Verified Counsel</span>
                     <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </Link>
-                  <span className="text-xs font-semibold text-slate-400 text-center sm:text-right">
-                    100% Escrow Secured
+                  <span className="text-xs font-semibold text-slate-500 text-center sm:text-right">
+                    Milestone Escrow Protected
                   </span>
                 </div>
               </div>
@@ -744,16 +744,16 @@ export default function LandingPage() {
               <ScrollReveal delay={200} direction="scale">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 pt-2">
                   <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
-                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">100%</div>
-                    <div className="text-xs font-semibold text-slate-600 mt-1">Verified Credentials</div>
+                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">Pre-Vetted</div>
+                    <div className="text-xs font-semibold text-slate-600 mt-1">Bar & ICAI Verified</div>
                   </div>
                   <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
                     <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">24 hrs</div>
                     <div className="text-xs font-semibold text-slate-600 mt-1">Average Turnaround</div>
                   </div>
                   <div className="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs text-center">
-                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">₹4.5Cr+</div>
-                    <div className="text-xs font-semibold text-slate-600 mt-1">Escrow Secured</div>
+                    <div className="text-2xl sm:text-3xl font-black text-[#0055F6]">₹1.5Cr+</div>
+                    <div className="text-xs font-semibold text-slate-600 mt-1">Escrow Managed</div>
                   </div>
                 </div>
               </ScrollReveal>

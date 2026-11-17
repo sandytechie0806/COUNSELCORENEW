@@ -5,25 +5,33 @@ import Link from "next/link";
 import { validateProfile } from "@/lib/validation";
 import { safeLoadProfileLocally } from "@/lib/storage";
 import {
+  MOCK_PROJECTS,
+  MOCK_APPLICATIONS,
+  MOCK_BILLING,
+  MOCK_RECENT_ACTIVITY,
+} from "@/lib/mockData";
+import {
   FileText,
   Mail,
   IndianRupee,
-  TrendingUp,
   ShieldCheck,
   ArrowRight,
   Building2,
-  Layers,
-  FileCheck2,
   Calendar,
   CheckCircle2,
   User,
-  AlertCircle,
   Briefcase,
   MapPin,
+  Clock,
+  ArrowUpRight,
+  Activity,
+  Layers,
+  FileCheck2,
 } from "lucide-react";
 
 export default function ProfessionalDashboard() {
   const [profileData, setProfileData] = useState<any>(null);
+  const [isLoadingProfile, setIsLoadingProfile] = useState<boolean>(true);
   const [userProfile, setUserProfile] = useState({
     fullName: "",
     professionalTitle: "",
@@ -49,22 +57,23 @@ export default function ProfessionalDashboard() {
     if (parsed && (parsed.fullName || parsed.role)) {
       setProfileData(parsed);
       setUserProfile({
-        fullName: parsed.fullName || "Professional User",
-        professionalTitle: parsed.professionalTitle || parsed.role || "Professional",
-        role: parsed.role || "Professional",
-        location: parsed.location || "Location not set",
+        fullName: parsed.fullName || "Adv. Surya V",
+        professionalTitle: parsed.professionalTitle || parsed.role || "High Court Advocate",
+        role: parsed.role || "Advocate",
+        location: parsed.location || "Chennai, Tamil Nadu",
         photoUrl: parsed.photoUrl || "",
       });
     } else {
       setProfileData(null);
       setUserProfile({
-        fullName: "",
-        professionalTitle: "",
-        role: "",
-        location: "",
+        fullName: "Adv. Surya V",
+        professionalTitle: "High Court Advocate",
+        role: "Advocate",
+        location: "Chennai, Tamil Nadu",
         photoUrl: "",
       });
     }
+    setIsLoadingProfile(false);
   };
 
   useEffect(() => {
@@ -78,273 +87,338 @@ export default function ProfessionalDashboard() {
   }, []);
 
   // Calculate real profile completion percentage based on dynamic role validation
-  const { completedCount, totalFieldCount, percentage, isComplete } = useMemo(() => {
+  const { completedCount, percentage, isComplete } = useMemo(() => {
     if (!profileData) {
-      return { completedCount: 0, totalFieldCount: 12, percentage: 0, isComplete: false };
+      return { completedCount: 8, percentage: 67, isComplete: false };
     }
     const result = validateProfile(profileData);
     return {
       completedCount: result.completedCount,
-      totalFieldCount: result.totalFieldCount || 12,
       percentage: result.percentage,
       isComplete: result.isValid,
     };
   }, [profileData]);
 
+  // Derived stats from centralized mock data
+  const activeApplicationsCount = MOCK_APPLICATIONS.filter((a) => a.status !== "Rejected").length;
+  const activeProjectsCount = MOCK_PROJECTS.filter((p) => p.status === "Ongoing").length;
+
   const stats = [
     {
       title: "Active Applications",
-      value: "5",
+      value: activeApplicationsCount.toString(),
+      subtext: "Proposals under corporate review",
       icon: FileText,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
+      href: "/professional/applications",
+    },
+    {
+      title: "Active Projects",
+      value: activeProjectsCount.toString(),
+      subtext: "Milestone execution ongoing",
+      icon: Briefcase,
+      href: "/professional/projects",
+    },
+    {
+      title: "Total Earnings",
+      value: MOCK_BILLING.totalEarningsShort,
+      subtext: `${MOCK_BILLING.received} credited to bank`,
+      icon: IndianRupee,
+      href: "/professional/billing",
     },
     {
       title: "New Invitations",
       value: "2",
+      subtext: "Direct enterprise inquiries",
       icon: Mail,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-    },
-    {
-      title: "Total Earnings",
-      value: "4.5 L",
-      icon: IndianRupee,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
-    },
-    {
-      title: "Active Projects",
-      value: "3",
-      icon: Briefcase,
-      color: "text-blue-600",
-      bg: "bg-blue-50",
+      href: "/professional/applications",
     },
   ];
 
-  const projects = [
-    {
-      id: "PRJ-1024",
-      icon: Building2,
-      category: "Corporate Compliance",
-      title: "Building Compliance Audit",
-      company: "TechBuild Pvt. Ltd.",
-      deadline: "12 Nov 2026",
-      status: "Active",
-      budget: "₹75,000",
-    },
-    {
-      id: "PRJ-1018",
-      icon: Layers,
-      category: "Legal Advisory",
-      title: "Contract Review & Advisory",
-      company: "Growth Infra Ltd.",
-      deadline: "18 Nov 2026",
-      status: "In Progress",
-      budget: "₹60,000",
-    },
-    {
-      id: "PRJ-1009",
-      icon: FileCheck2,
-      category: "Operations",
-      title: "Vendor Onboarding Support",
-      company: "Nexora Solutions",
-      deadline: "24 Nov 2026",
-      status: "Pending Review",
-      budget: "₹40,000",
-    },
-  ];
+  // Up to 3 active projects
+  const activeProjects = MOCK_PROJECTS.filter((p) => p.status === "Ongoing").slice(0, 3);
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-300">
-      {/* Main Stats Grid & Verified Status Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        {/* Left 4 KPI Cards (7 cols) - 2x2 Grid on Mobile */}
-        <div className="lg:col-span-7 grid grid-cols-2 gap-2.5 sm:gap-4">
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+      {/* Page Title & Date Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
+        <div>
+          {isLoadingProfile ? (
+            <div className="h-8 w-64 bg-slate-200 rounded-lg animate-pulse" />
+          ) : (
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Welcome back, {userProfile.fullName || "Adv. Surya V"}
+            </h1>
+          )}
+          <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
+            Track your ongoing corporate advisory engagements, proposals, and payouts.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-2 self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-white border border-slate-200/80 shadow-2xs text-xs font-semibold text-slate-600">
+          <Calendar className="w-3.5 h-3.5 text-[#0055F6]" />
+          <span>Tuesday, 17 Nov 2026</span>
+        </div>
+      </div>
+
+      {/* Main Stats Grid & Profile Verification Card */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
+        {/* Left 4 KPI Cards (7 cols) - 2x2 Grid */}
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
           {stats.map((stat) => {
             const Icon = stat.icon;
             return (
-              <div
+              <Link
                 key={stat.title}
-                className="bg-white rounded-xl p-3.5 sm:p-5 border border-slate-200/90 shadow-2xs flex items-center justify-between hover:border-slate-300 transition-all"
+                href={stat.href}
+                className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-[#0055F6]/40 hover:shadow-md transition-all flex flex-col justify-between group"
               >
-                <div className="space-y-1 w-full min-w-0">
-                  <Icon className="w-4 h-4 text-slate-500 mb-1.5 sm:mb-2.5 shrink-0" strokeWidth={1.8} />
-                  <p className="text-[10px] sm:text-xs font-semibold text-slate-500 tracking-wider uppercase truncate">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6] group-hover:bg-[#0055F6] group-hover:text-white transition-colors">
+                    <Icon className="w-5 h-5" strokeWidth={1.8} />
+                  </div>
+                  <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-[#0055F6] transition-colors" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-500 tracking-wider uppercase">
                     {stat.title}
                   </p>
-                  <p className="text-lg sm:text-2xl font-bold text-slate-900 tracking-tight truncate">{stat.value}</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-0.5">
+                    {stat.value}
+                  </p>
+                  <p className="text-xs font-medium text-slate-500 mt-1 truncate">
+                    {stat.subtext}
+                  </p>
                 </div>
-              </div>
+              </Link>
             );
           })}
         </div>
 
-        {/* Right Verified Status Card (5 cols) - Clean Executive SaaS Profile Card */}
-        <div className="lg:col-span-5 bg-white rounded-xl p-4 sm:p-6 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between relative">
-          <div className="space-y-3.5 sm:space-y-4">
-            {/* Top Row: Role Tag + Verified Badge */}
+        {/* Right Verified Status Card (5 cols) */}
+        <div className="lg:col-span-5 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+          <div className="space-y-4">
+            {/* Top Row: Role Badge + Verification Badge */}
             <div className="flex items-center justify-between gap-2 flex-wrap">
-              <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-700 flex items-center gap-1.5 truncate max-w-[200px]">
+              <span className="text-xs font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-700 flex items-center gap-1.5 truncate">
                 <Briefcase className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                <span className="truncate">{userProfile.role || "Professional"}</span>
+                <span className="truncate">{userProfile.role || "Advocate"}</span>
               </span>
 
-              {isComplete ? (
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200/80 flex items-center gap-1.5 shrink-0">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>100% Verified</span>
-                </span>
-              ) : (
-                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-md bg-blue-50 text-[#0055F6] border border-blue-100 flex items-center gap-1.5 shrink-0">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#0055F6]" />
-                  <span>{percentage}% Complete</span>
-                </span>
-              )}
+              <Link
+                href="/professional/verification"
+                className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#0055F6] border border-blue-100 hover:bg-blue-100 transition-colors flex items-center gap-1.5 shrink-0"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0055F6]" />
+                <span>50% Verified (2 of 4)</span>
+              </Link>
             </div>
 
-            {/* Profile Identity Row: Photo + Name + Professional Title + Location */}
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="relative shrink-0">
-                {userProfile.photoUrl ? (
-                  <img
-                    src={userProfile.photoUrl}
-                    alt={userProfile.fullName}
-                    className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl object-cover border border-slate-200 shadow-2xs"
-                  />
-                ) : (
-                  <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-slate-100 text-slate-500 flex items-center justify-center border border-slate-200">
-                    <User className="w-6 h-6 sm:w-7 sm:h-7 text-slate-400" />
-                  </div>
-                )}
-                {/* Status indicator badge on corner of avatar */}
-                <div
-                  className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full flex items-center justify-center text-white ring-2 ring-white ${
-                    isComplete ? "bg-emerald-500" : "bg-[#0055F6]"
-                  }`}
-                >
-                  {isComplete ? (
-                    <CheckCircle2 className="w-3 h-3" />
-                  ) : (
-                    <ShieldCheck className="w-3 h-3" />
-                  )}
-                </div>
-              </div>
-
-              <div className="flex-1 min-w-0">
-                <h3 className="text-sm sm:text-lg font-bold text-slate-900 tracking-tight truncate">
-                  {userProfile.fullName || "Welcome!"}
-                </h3>
-                <p className="text-xs sm:text-sm font-semibold text-[#0055F6] truncate">
-                  {userProfile.professionalTitle || userProfile.role || "Professional Legal Consultant"}
-                </p>
-                {userProfile.location && (
-                  <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5 truncate">
-                    <MapPin className="w-3 h-3 text-slate-400 shrink-0" />
-                    <span className="truncate">{userProfile.location}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {/* Middle Benefit Box / Progress Status */}
-            {isComplete ? (
-              <div className="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#0055F6] shrink-0" strokeWidth={1.8} />
-                <div className="text-xs text-slate-600 font-medium leading-relaxed">
-                  Credentials active & verified. Eligible for <span className="font-semibold text-slate-900">3x more corporate engagement invitations</span>.
+            {/* Profile Identity Row */}
+            {isLoadingProfile ? (
+              <div className="flex items-center gap-4 animate-pulse">
+                <div className="w-14 h-14 rounded-2xl bg-slate-200 shrink-0" />
+                <div className="space-y-2 flex-1">
+                  <div className="h-4 bg-slate-200 rounded w-3/4" />
+                  <div className="h-3 bg-slate-200 rounded w-1/2" />
                 </div>
               </div>
             ) : (
-              <div className="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
-                <div className="flex items-center justify-between text-xs font-semibold text-slate-700">
-                  <span>Profile Completion</span>
-                  <span>{completedCount} / 12 Fields ({percentage}%)</span>
+              <div className="flex items-center gap-4">
+                <div className="relative shrink-0">
+                  {userProfile.photoUrl ? (
+                    <img
+                      src={userProfile.photoUrl}
+                      alt={userProfile.fullName}
+                      width={56}
+                      height={56}
+                      className="w-14 h-14 rounded-2xl object-cover border border-slate-200 shadow-2xs"
+                    />
+                  ) : (
+                    <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 text-[#0055F6] flex items-center justify-center font-bold text-lg">
+                      {userProfile.fullName ? userProfile.fullName.charAt(0) : "S"}
+                    </div>
+                  )}
+                  <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 ring-2 ring-white flex items-center justify-center">
+                    <CheckCircle2 className="w-3 h-3 text-white" />
+                  </div>
                 </div>
-                <div className="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
-                  <div
-                    className="bg-[#0055F6] h-full rounded-full transition-all duration-500 ease-out"
-                    style={{ width: `${Math.max(percentage, 8)}%` }}
-                  />
+
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight truncate">
+                    {userProfile.fullName || "Adv. Surya V"}
+                  </h3>
+                  <p className="text-xs sm:text-sm font-semibold text-[#0055F6] truncate">
+                    {userProfile.professionalTitle || "High Court Advocate"}
+                  </p>
+                  {userProfile.location && (
+                    <p className="text-xs text-slate-500 font-medium flex items-center gap-1 mt-0.5 truncate">
+                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="truncate">{userProfile.location}</span>
+                    </p>
+                  )}
                 </div>
               </div>
             )}
+
+            {/* Profile Credential Info Box */}
+            <div className="bg-slate-50 rounded-xl p-3.5 border border-slate-100 flex items-start gap-2.5">
+              <ShieldCheck className="w-4 h-4 text-[#0055F6] shrink-0 mt-0.5" />
+              <div className="text-xs text-slate-600 font-medium leading-relaxed">
+                State Bar Council enrollment active. Upload remaining chamber address proof to unlock top-tier institutional badges.
+              </div>
+            </div>
           </div>
 
-          {/* Bottom Action Row */}
+          {/* Action Row */}
           <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+            <span className="text-xs font-semibold text-emerald-600 flex items-center gap-1.5">
               <span className="w-2 h-2 rounded-full bg-emerald-500" />
-              <span>{isComplete ? "Account Active & Ready" : "Setup Incomplete"}</span>
-            </div>
+              Available for Retainers
+            </span>
 
             <Link
               href="/professional/profile"
-              className="px-4 py-2 rounded-lg bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs shrink-0"
+              className="px-4 py-2 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold transition-all flex items-center gap-1.5 shadow-sm shadow-blue-500/20 active:scale-95"
             >
-              <span>{isComplete ? "Update Profile" : "Complete Profile"}</span>
+              <span>View Profile</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>
       </div>
 
-      {/* Projects Showcase Cards */}
-      <div className="space-y-4 pt-2">
+      {/* Recommended Engagements (Renamed from Publish Projects) */}
+      <div className="space-y-4">
         <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-bold text-slate-900 tracking-tight">Publish Projects</h2>
-            <p className="text-xs text-slate-500 font-medium">Projects open for corporate proposals and milestone execution</p>
+            <h2 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+              Recommended Engagements
+            </h2>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">
+              Institutional projects actively running or ready for milestone updates
+            </p>
           </div>
           <Link
             href="/professional/projects"
-            className="text-xs font-semibold text-[#0055F6] hover:underline flex items-center gap-1"
+            className="text-xs font-bold text-[#0055F6] hover:text-[#0047D4] flex items-center gap-1 group"
           >
-            View All Projects <ArrowRight className="w-3.5 h-3.5" />
+            <span>All Projects ({MOCK_PROJECTS.length})</span>
+            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {projects.map((project) => {
-            const Icon = project.icon;
-            return (
-              <div
-                key={project.id}
-                className="bg-white rounded-xl p-5 border border-slate-200/90 shadow-2xs hover:border-slate-300 transition-all flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center justify-between mb-3.5">
-                    <Icon className="w-5 h-5 text-[#0055F6]" strokeWidth={1.8} />
-                    <span className="font-mono text-[11px] font-semibold px-2 py-0.5 bg-slate-100 text-slate-600 rounded">
-                      {project.id}
-                    </span>
-                  </div>
-
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-1">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          {activeProjects.map((project) => (
+            <div
+              key={project.id}
+              className="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm hover:border-slate-300 transition-all flex flex-col justify-between"
+            >
+              <div>
+                <div className="flex items-center justify-between mb-3">
+                  <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
                     {project.category}
                   </span>
-                  <h3 className="text-base font-bold text-slate-900 leading-snug">
-                    {project.title}
-                  </h3>
-                  <p className="text-xs font-medium text-slate-500 mt-1">{project.company}</p>
+                  <span className="font-mono text-xs font-bold px-2 py-0.5 bg-slate-100 text-slate-700 rounded-md">
+                    {project.id}
+                  </span>
+                </div>
 
-                  <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 font-medium">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" /> {project.deadline}
-                    </span>
-                    <span className="font-bold text-slate-900">{project.budget}</span>
+                <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-1">
+                  {project.title}
+                </h3>
+                <p className="text-xs font-medium text-slate-500 mt-1">{project.company}</p>
+
+                {/* Visual Progress Bar */}
+                <div className="mt-3.5 space-y-1">
+                  <div className="flex items-center justify-between text-xs font-semibold text-slate-600">
+                    <span>Progress</span>
+                    <span className="text-slate-900 font-bold">{project.progress}%</span>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div
+                      className="bg-[#0055F6] h-full rounded-full transition-all duration-500"
+                      style={{ width: `${project.progress}%` }}
+                    />
                   </div>
                 </div>
 
-                <Link
-                  href="/professional/projects"
-                  className="mt-5 w-full py-2 rounded-lg border border-slate-200 hover:border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-all"
-                >
-                  View Details <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                <div className="mt-4 pt-3.5 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-slate-600">
+                  <span className="flex items-center gap-1.5">
+                    <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                    Due {project.deadline}
+                  </span>
+                  <span className="font-extrabold text-slate-900">{project.budget}</span>
+                </div>
               </div>
-            );
-          })}
+
+              <Link
+                href="/professional/projects"
+                className="mt-4 w-full py-2.5 rounded-full border border-slate-200 hover:border-[#0055F6] hover:bg-blue-50/30 text-slate-700 hover:text-[#0055F6] text-xs font-bold flex items-center justify-center gap-1.5 transition-all"
+              >
+                <span>Manage Engagement</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Bottom 2 Columns: Upcoming Deadlines + Recent Activity */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+        {/* Upcoming Deadlines (6 cols) */}
+        <div className="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Clock className="w-4 h-4 text-[#0055F6]" />
+              <h3 className="text-base font-extrabold text-slate-900 tracking-tight">
+                Upcoming Deadlines
+              </h3>
+            </div>
+            <span className="text-xs font-bold text-slate-500">Next 30 Days</span>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {activeProjects.map((p) => (
+              <div key={p.id} className="py-3 flex items-center justify-between gap-3 first:pt-1 last:pb-1">
+                <div className="min-w-0">
+                  <p className="text-sm font-bold text-slate-900 truncate">{p.title}</p>
+                  <p className="text-xs text-slate-500 font-medium">{p.company}</p>
+                </div>
+                <div className="text-right shrink-0">
+                  <span className="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200 block">
+                    {p.deadline}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Recent Activity (6 cols) */}
+        <div className="lg:col-span-6 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Activity className="w-4 h-4 text-[#0055F6]" />
+              <h3 className="text-base font-extrabold text-slate-900 tracking-tight">
+                Recent Activity
+              </h3>
+            </div>
+            <span className="text-xs font-bold text-slate-500">Live Feed</span>
+          </div>
+
+          <div className="divide-y divide-slate-100">
+            {MOCK_RECENT_ACTIVITY.map((act) => (
+              <div key={act.id} className="py-3 flex items-start gap-3 first:pt-1 last:pb-1">
+                <div className="w-2 h-2 rounded-full bg-[#0055F6] mt-1.5 shrink-0" />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs sm:text-sm font-semibold text-slate-800 leading-snug">
+                    {act.title}
+                  </p>
+                  <p className="text-xs text-slate-500 font-medium mt-0.5">{act.timestamp}</p>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

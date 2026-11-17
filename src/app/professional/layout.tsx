@@ -60,7 +60,7 @@ export default function ProfessionalLayout({
 
   if (isCheckingCompliance) {
     return (
-      <div className="h-screen w-screen bg-[#F8FAFD] flex items-center justify-center">
+      <div className="h-[100dvh] min-h-[100dvh] w-screen bg-[#F8FAFD] flex items-center justify-center">
         <div className="flex flex-col items-center gap-3 text-slate-500">
           <Loader2 className="w-8 h-8 animate-spin text-[#0055F6]" />
           <span className="text-sm font-semibold">Verifying account compliance...</span>
@@ -74,7 +74,7 @@ export default function ProfessionalLayout({
   }
 
   return (
-    <div className="h-screen w-full overflow-hidden bg-[#F8FAFD] flex antialiased relative">
+    <div className="h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-[#F8FAFD] flex antialiased relative">
       {/* Collapsible Sidebar */}
       <ProfessionalSidebar
         isOpen={isSidebarOpen}

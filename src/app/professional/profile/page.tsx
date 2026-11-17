@@ -28,9 +28,12 @@ import {
 } from "@/lib/validation";
 import { safeSaveProfileLocally, safeLoadProfileLocally } from "@/lib/storage";
 import RoleFieldsForm from "@/components/professional/RoleFieldsForm";
+import { useToast } from "@/components/common/Toast";
+import Modal from "@/components/common/Modal";
 
 export default function EditProfilePage() {
   const router = useRouter();
+  const { showToast } = useToast();
   const [currentTab, setCurrentTab] = useState<number>(1);
   const [showSavedToast, setShowSavedToast] = useState<boolean>(false);
   const [isSaving, setIsSaving] = useState<boolean>(false);
@@ -241,15 +244,13 @@ export default function EditProfilePage() {
       window.dispatchEvent(new Event("counselcore_profile_updated"));
 
       setIsSaving(false);
-      setShowSavedToast(true);
-      setTimeout(() => setShowSavedToast(false), 500);
+      showToast("Profile credentials saved successfully!");
     } catch (e) {
       setIsSaving(false);
       const cleaned = cleanRoleSpecificData(formData, formData.role);
       safeSaveProfileLocally(cleaned);
       window.dispatchEvent(new Event("counselcore_profile_updated"));
-      setShowSavedToast(true);
-      setTimeout(() => setShowSavedToast(false), 500);
+      showToast("Profile credentials saved locally!");
     }
   };
 
@@ -275,9 +276,9 @@ export default function EditProfilePage() {
   };
 
   return (
-    <div className="space-y-8 animate-in fade-in max-w-5xl mx-auto pb-16">
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in max-w-5xl mx-auto pb-16">
       {/* Top Header Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 w-full md:w-auto">
           {/* Circular Progress Gauge */}
           <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
@@ -333,11 +334,11 @@ export default function EditProfilePage() {
 
           <div className="text-center sm:text-left space-y-1">
             <div className="flex items-center justify-center sm:justify-start gap-2.5 flex-wrap">
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+              <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
                 {formData.fullName || "Edit Professional Profile"}
               </h1>
               <span
-                className={`text-xs font-semibold px-2.5 py-0.5 rounded-md border flex items-center gap-1.5 ${
+                className={`text-xs font-semibold px-3 py-1 rounded-full border flex items-center gap-1.5 ${
                   percentage === 100
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                     : "bg-blue-50 text-[#0055F6] border-blue-200"
@@ -351,7 +352,7 @@ export default function EditProfilePage() {
                 {percentage}% Verified
               </span>
             </div>
-            <p className="text-sm font-semibold text-slate-500">
+            <p className="text-xs sm:text-sm font-semibold text-slate-500">
               {formData.role} • {completedCount} of {totalFieldCount} fields completed
             </p>
           </div>
@@ -361,7 +362,7 @@ export default function EditProfilePage() {
         <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-stretch sm:justify-end">
           <Link
             href="/professional/dashboard"
-            className="flex-1 sm:flex-initial text-center px-4 sm:px-5 py-2.5 rounded-2xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition-all"
+            className="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-full border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition-all"
           >
             Cancel
           </Link>
@@ -369,7 +370,7 @@ export default function EditProfilePage() {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 disabled:opacity-50"
+            className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {isSaving ? (
               <>
@@ -386,18 +387,61 @@ export default function EditProfilePage() {
         </div>
       </div>
 
-      {/* Clean Centered 0.5s "SAVED" Popup */}
-      {showSavedToast && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center pointer-events-none animate-in fade-in zoom-in-95 duration-150">
-          <div className="bg-slate-900/95 text-white px-7 py-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 backdrop-blur-md">
-            <CheckCircle2 className="w-5 h-5 text-emerald-400 stroke-[2.5]" />
-            <span className="text-sm font-black tracking-widest uppercase text-white">SAVED</span>
+      {/* Live Preview Card: How Corporates See You */}
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-4">
+        <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div className="flex items-center gap-2">
+            <User className="w-4 h-4 text-[#0055F6]" />
+            <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              How Corporates See Your Profile
+            </span>
+          </div>
+          <span className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+            Enterprise Client View
+          </span>
+        </div>
+
+        <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+          <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-[#0055F6] font-bold text-xl">
+            {formData.photoUrl ? (
+              <img src={formData.photoUrl} alt="Preview" className="w-full h-full object-cover" />
+            ) : (
+              formData.fullName?.charAt(0) || "P"
+            )}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
+                {formData.fullName || "Your Full Name"}
+              </h3>
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0055F6] border border-blue-100">
+                {formData.role}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm font-semibold text-[#0055F6]">
+              {formData.professionalTitle || "Corporate Legal Consultant"}
+            </p>
+            <p className="text-xs text-slate-500 font-medium mt-0.5">
+              {formData.city ? `${formData.city}, ${formData.state || "India"}` : formData.location || "Location not set"}
+              {formData.barCouncilEnrollmentNumber && ` • Reg: ${formData.barCouncilEnrollmentNumber}`}
+              {formData.icaiMembershipNumber && ` • ICAI: ${formData.icaiMembershipNumber}`}
+            </p>
           </div>
         </div>
-      )}
+
+        {formData.practiceAreas && formData.practiceAreas.length > 0 && (
+          <div className="flex flex-wrap gap-1.5 pt-2 border-t border-slate-100">
+            {formData.practiceAreas.slice(0, 5).map((area) => (
+              <span key={area} className="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">
+                {area}
+              </span>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Tabs (Responsive Horizontal Scrollable on Mobile) */}
-      <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+      <div className="bg-white rounded-2xl p-5 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
         <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap pb-px">
           <button
             type="button"
@@ -453,7 +497,7 @@ export default function EditProfilePage() {
             <button
               type="button"
               onClick={() => setCurrentTab(currentTab - 1)}
-              className="px-5 py-2.5 rounded-2xl border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5"
+              className="px-5 py-2.5 rounded-full border border-slate-200 text-slate-700 font-bold text-xs flex items-center gap-1.5 hover:bg-slate-50 transition-all"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               <span>Previous Tab</span>
@@ -466,7 +510,7 @@ export default function EditProfilePage() {
             <button
               type="button"
               onClick={() => setCurrentTab(currentTab + 1)}
-              className="px-6 py-2.5 rounded-2xl bg-[#0055F6] text-white font-bold text-xs flex items-center gap-1.5"
+              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-blue-500/25 active:scale-95"
             >
               <span>Next Tab</span>
               <ArrowRight className="w-3.5 h-3.5" />
@@ -476,7 +520,7 @@ export default function EditProfilePage() {
               type="button"
               onClick={handleSave}
               disabled={isSaving}
-              className="px-6 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-500/20"
+              className="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95 transition-all"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Changes</span>

@@ -138,6 +138,8 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
                 <img 
                   src={userProfile.photoUrl} 
                   alt={userProfile.fullName || "User"} 
+                  width={40}
+                  height={40}
                   className="w-full h-full object-cover"
                   onError={(e) => {
                     (e.target as HTMLElement).style.display = "none";

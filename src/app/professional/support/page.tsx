@@ -12,8 +12,10 @@ import {
   Send,
   CheckCircle2,
 } from "lucide-react";
+import { useToast } from "@/components/common/Toast";
 
 export default function ProfessionalSupportPage() {
+  const { showToast } = useToast();
   const [ticketSubject, setTicketSubject] = useState("");
   const [ticketCategory, setTicketCategory] = useState("Verification");
   const [ticketMessage, setTicketMessage] = useState("");
@@ -44,6 +46,7 @@ export default function ProfessionalSupportPage() {
     e.preventDefault();
     if (!ticketSubject || !ticketMessage) return;
     setSubmitted(true);
+    showToast("Support ticket submitted! Reference: #CC-SUP-8492");
     setTimeout(() => {
       setTicketSubject("");
       setTicketMessage("");
@@ -52,24 +55,24 @@ export default function ProfessionalSupportPage() {
   };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Support Center
         </h1>
-        <p className="text-slate-500 font-medium text-base mt-1">
+        <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
           Need help with verification, agreements, or payouts? We&apos;re here for you.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
         {/* Left Side: Create a Ticket */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-7 sm:p-8 border border-slate-200/90 shadow-2xs">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
             <MessageSquare className="w-5 h-5 text-[#0055F6]" />
-            <h2 className="text-xl font-bold text-slate-900">Submit a Support Ticket</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900">Submit a Support Ticket</h2>
           </div>
-          <p className="text-sm font-medium text-slate-500 mb-6">
+          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-6">
             Our dedicated expert support team responds within 2 hours.
           </p>
 

@@ -7,160 +7,165 @@ import {
   Clock,
   Landmark,
   Edit3,
-  ArrowDownToLine,
   Calendar,
-  X,
   CreditCard,
+  ArrowDownToLine,
+  ShieldCheck,
 } from "lucide-react";
+import { MOCK_BILLING } from "@/lib/mockData";
+import { useToast } from "@/components/common/Toast";
+import Modal from "@/components/common/Modal";
 
 export default function ProfessionalBillingPage() {
+  const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<"transactions" | "payouts">("transactions");
   const [showManageBank, setShowManageBank] = useState(false);
+
   const [bankDetails, setBankDetails] = useState({
-    bankName: "HDFC Bank",
-    accountNumber: "•••• 4321",
-    ifsc: "HDFC0001234",
-    accountHolder: "Surya V",
+    bankName: MOCK_BILLING.bankDetails.bankName,
+    accountNumber: MOCK_BILLING.bankDetails.accountNumber,
+    ifsc: MOCK_BILLING.bankDetails.ifsc,
+    accountHolder: MOCK_BILLING.bankDetails.accountHolder,
   });
 
-  const transactions = [
-    {
-      id: "TXN-9021",
-      project: "Annual Audit & Compliance",
-      amount: "₹50,000",
-      status: "Paid",
-      date: "02 Nov 2026",
-      method: "Razorpay Escrow Transfer",
-    },
-    {
-      id: "TXN-8842",
-      project: "GST Filing & Advisory",
-      amount: "₹25,000",
-      status: "Paid",
-      date: "28 Oct 2026",
-      method: "NEFT Bank Transfer",
-    },
-    {
-      id: "TXN-9114",
-      project: "Financial Statement Preparation",
-      amount: "₹25,000",
-      status: "Pending",
-      date: "05 Nov 2026",
-      method: "Milestone Release Awaiting Approval",
-    },
-  ];
+  const [editForm, setEditForm] = useState({ ...bankDetails });
 
-  const payouts = [
-    {
-      id: "PAY-301",
-      amount: "₹75,000",
-      payoutDate: "03 Nov 2026",
-      destination: "HDFC Bank •••• 4321",
-      status: "Credited",
-    },
-    {
-      id: "PAY-289",
-      amount: "₹25,000",
-      payoutDate: "15 Oct 2026",
-      destination: "HDFC Bank •••• 4321",
-      status: "Credited",
-    },
-  ];
+  const handleOpenBankModal = () => {
+    setEditForm({ ...bankDetails });
+    setShowManageBank(true);
+  };
+
+  const handleSaveBank = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editForm.accountHolder || !editForm.bankName || !editForm.accountNumber || !editForm.ifsc) {
+      showToast("Please fill in all bank account fields", "error");
+      return;
+    }
+    setBankDetails({ ...editForm });
+    setShowManageBank(false);
+    showToast("Bank payout account updated successfully!");
+  };
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Title & Subtext matching Page 22 */}
+    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+      {/* Title & Subtext */}
       <div>
-        <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Earnings & Payments
         </h1>
-        <p className="text-slate-500 font-medium text-base mt-1">
-          Track your earnings, payments and withdrawal details.
+        <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
+          Review your institutional retainer earnings, milestone escrow releases, and bank payouts.
         </p>
       </div>
 
-      {/* 3 Top KPI Cards matching Page 22 (Responsive grid) */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-6">
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] text-center">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2">
+      {/* 3 Top KPI Cards (Reconciled with Mock Data) */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm text-center">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
             Total Earnings
           </p>
-          <p className="text-2xl sm:text-3xl font-black text-slate-900">₹1,25,000</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            {MOCK_BILLING.totalEarnings}
+          </p>
+          <p className="text-xs text-slate-500 font-medium mt-1">
+            Across 3 enterprise engagements
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] text-center">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2">
-            Received
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm text-center">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+            Received Payouts
           </p>
-          <p className="text-2xl sm:text-3xl font-black text-emerald-600">₹1,00,000</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-emerald-600 tracking-tight">
+            {MOCK_BILLING.received}
+          </p>
+          <p className="text-xs text-slate-500 font-medium mt-1">
+            Transferred directly to bank
+          </p>
         </div>
 
-        <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] text-center">
-          <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5 sm:mb-2">
-            Pending
+        <div className="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm text-center">
+          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">
+            In Milestone Escrow
           </p>
-          <p className="text-2xl sm:text-3xl font-black text-amber-500">₹25,000</p>
+          <p className="text-2xl sm:text-3xl font-extrabold text-[#0055F6] tracking-tight">
+            {MOCK_BILLING.pending}
+          </p>
+          <p className="text-xs text-slate-500 font-medium mt-1">
+            Awaiting final client milestone signoff
+          </p>
         </div>
       </div>
 
-      {/* Main Content Area: Tabs + Table matching Page 22 */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] space-y-5 sm:space-y-6">
-        {/* Sub Tabs: Transactions / Payouts */}
-        <div className="flex gap-2">
-          <button
-            onClick={() => setActiveTab("transactions")}
-            className={`px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
-              activeTab === "transactions"
-                ? "bg-[#0055F6] text-white shadow-md shadow-blue-500/25"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Transactions
-          </button>
-          <button
-            onClick={() => setActiveTab("payouts")}
-            className={`px-5 sm:px-6 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
-              activeTab === "payouts"
-                ? "bg-[#0055F6] text-white shadow-md shadow-blue-500/25"
-                : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-            }`}
-          >
-            Payouts
-          </button>
+      {/* Main Table Card */}
+      <div className="bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-sm space-y-6">
+        {/* Toggle Tabs */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+          <div className="flex gap-2">
+            <button
+              onClick={() => setActiveTab("transactions")}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
+                activeTab === "transactions"
+                  ? "bg-[#0055F6] text-white shadow-md shadow-blue-500/25"
+                  : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Transactions ({MOCK_BILLING.transactions.length})
+            </button>
+            <button
+              onClick={() => setActiveTab("payouts")}
+              className={`px-5 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
+                activeTab === "payouts"
+                  ? "bg-[#0055F6] text-white shadow-md shadow-blue-500/25"
+                  : "bg-slate-50 text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              Bank Payouts ({MOCK_BILLING.payouts.length})
+            </button>
+          </div>
+
+          <div className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <ShieldCheck className="w-4 h-4 text-[#0055F6]" />
+            <span>Escrow Protected by Razorpay Institutional</span>
+          </div>
         </div>
 
         {/* Tab 1: Transactions Table */}
         {activeTab === "transactions" && (
           <div className="overflow-x-auto -mx-2 sm:mx-0">
-            <table className="w-full min-w-[540px] text-left text-sm">
+            <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="pb-4 font-bold">Project / Agreement</th>
-                  <th className="pb-4 font-bold">Amount</th>
-                  <th className="pb-4 font-bold">Status</th>
-                  <th className="pb-4 font-bold">Date</th>
+                <tr className="border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="pb-3.5">Invoice ID</th>
+                  <th className="pb-3.5">Engagement Project</th>
+                  <th className="pb-3.5">Amount</th>
+                  <th className="pb-3.5">Status</th>
+                  <th className="pb-3.5">Release Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {transactions.map((tx) => (
-                  <tr key={tx.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-4 pr-4">
-                      <p className="font-bold text-slate-900">{tx.project}</p>
-                      <p className="text-xs text-slate-400 font-semibold">{tx.method}</p>
+                {MOCK_BILLING.transactions.map((txn) => (
+                  <tr key={txn.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-4 font-bold text-slate-900 font-mono text-xs">
+                      {txn.id}
                     </td>
-                    <td className="py-4 font-bold text-slate-900">{tx.amount}</td>
                     <td className="py-4">
-                      {tx.status === "Paid" ? (
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">
+                      <p className="font-bold text-slate-900 truncate max-w-xs">{txn.project}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">{txn.method}</p>
+                    </td>
+                    <td className="py-4 font-extrabold text-slate-900">{txn.amount}</td>
+                    <td className="py-4">
+                      {txn.status === "Paid" ? (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                           <CheckCircle2 className="w-3.5 h-3.5" /> Paid
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-600 border border-amber-100">
-                          <Clock className="w-3.5 h-3.5" /> Pending
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-blue-50 text-[#0055F6] border border-blue-100">
+                          <Clock className="w-3.5 h-3.5" /> In Escrow
                         </span>
                       )}
                     </td>
-                    <td className="py-4 text-xs font-semibold text-slate-500">{tx.date}</td>
+                    <td className="py-4 text-xs font-semibold text-slate-500">{txn.date}</td>
                   </tr>
                 ))}
               </tbody>
@@ -168,27 +173,29 @@ export default function ProfessionalBillingPage() {
           </div>
         )}
 
-        {/* Tab 2: Payouts */}
+        {/* Tab 2: Payouts Table */}
         {activeTab === "payouts" && (
           <div className="overflow-x-auto -mx-2 sm:mx-0">
-            <table className="w-full min-w-[540px] text-left text-sm">
+            <table className="w-full min-w-[600px] text-left text-xs sm:text-sm">
               <thead>
-                <tr className="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                  <th className="pb-4 font-bold">Payout Reference</th>
-                  <th className="pb-4 font-bold">Amount</th>
-                  <th className="pb-4 font-bold">Destination</th>
-                  <th className="pb-4 font-bold">Status</th>
-                  <th className="pb-4 font-bold">Date</th>
+                <tr className="border-b border-slate-100 text-xs font-bold text-slate-500 uppercase tracking-wider">
+                  <th className="pb-3.5">Payout Reference</th>
+                  <th className="pb-3.5">Amount</th>
+                  <th className="pb-3.5">Destination</th>
+                  <th className="pb-3.5">Status</th>
+                  <th className="pb-3.5">Transfer Date</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 font-medium">
-                {payouts.map((pay) => (
+                {MOCK_BILLING.payouts.map((pay) => (
                   <tr key={pay.id} className="hover:bg-slate-50/70 transition-colors">
-                    <td className="py-4 font-bold text-slate-900">{pay.id}</td>
-                    <td className="py-4 font-black text-slate-900">{pay.amount}</td>
-                    <td className="py-4 text-slate-600 text-xs font-semibold">{pay.destination}</td>
+                    <td className="py-4 font-bold text-slate-900 font-mono text-xs">{pay.id}</td>
+                    <td className="py-4 font-extrabold text-slate-900">{pay.amount}</td>
+                    <td className="py-4 text-slate-600 text-xs font-semibold">
+                      {pay.destination}
+                    </td>
                     <td className="py-4">
-                      <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         <CheckCircle2 className="w-3.5 h-3.5" /> {pay.status}
                       </span>
                     </td>
@@ -201,100 +208,103 @@ export default function ProfessionalBillingPage() {
         )}
       </div>
 
-      {/* Payment Method Card matching Page 22 bottom */}
-      <div className="bg-white rounded-2xl sm:rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 sm:gap-4">
-          <Landmark className="w-7 h-7 text-[#0055F6] shrink-0" strokeWidth={1.8} />
+      {/* Payment Method / Connected Bank Card */}
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6] shrink-0">
+            <Landmark className="w-6 h-6" strokeWidth={1.8} />
+          </div>
           <div className="min-w-0">
-            <h3 className="text-sm sm:text-base font-bold text-slate-900">Payment Method</h3>
+            <h3 className="text-sm sm:text-base font-bold text-slate-900">
+              Direct Payout Account
+            </h3>
             <p className="text-xs sm:text-sm font-semibold text-slate-500 truncate">
-              {bankDetails.bankName} • {bankDetails.accountNumber}
+              {bankDetails.bankName} • {bankDetails.accountNumber} ({bankDetails.accountHolder})
             </p>
           </div>
         </div>
 
         <button
-          onClick={() => setShowManageBank(true)}
-          className="w-full sm:w-auto px-5 sm:px-6 py-2.5 rounded-full border border-slate-200 hover:border-blue-500 text-slate-700 hover:text-[#0055F6] text-xs font-bold transition-all flex items-center justify-center gap-2 shrink-0"
+          onClick={handleOpenBankModal}
+          className="w-full sm:w-auto px-6 py-2.5 rounded-full border border-slate-200 hover:border-[#0055F6] text-slate-700 hover:text-[#0055F6] text-xs font-bold transition-all flex items-center justify-center gap-2 shrink-0 hover:bg-blue-50/40"
         >
-          <Edit3 className="w-3.5 h-3.5" /> Manage
+          <Edit3 className="w-3.5 h-3.5" />
+          <span>Manage Account</span>
         </button>
       </div>
 
-      {/* Manage Bank Modal */}
-      {showManageBank && (
-        <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl border border-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <h3 className="font-bold text-slate-900">Manage Bank Payout Account</h3>
-              <button
-                onClick={() => setShowManageBank(false)}
-                className="text-slate-400 hover:text-slate-600"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-bold text-slate-600 mb-1 block">Account Holder Name</label>
-                <input
-                  type="text"
-                  value={bankDetails.accountHolder}
-                  onChange={(e) => setBankDetails({ ...bankDetails, accountHolder: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#0055F6] outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600 mb-1 block">Bank Name</label>
-                <input
-                  type="text"
-                  value={bankDetails.bankName}
-                  onChange={(e) => setBankDetails({ ...bankDetails, bankName: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#0055F6] outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600 mb-1 block">Account Number</label>
-                <input
-                  type="text"
-                  value={bankDetails.accountNumber}
-                  onChange={(e) => setBankDetails({ ...bankDetails, accountNumber: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#0055F6] outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-bold text-slate-600 mb-1 block">IFSC Code</label>
-                <input
-                  type="text"
-                  value={bankDetails.ifsc}
-                  onChange={(e) => setBankDetails({ ...bankDetails, ifsc: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-[#0055F6] outline-none"
-                />
-              </div>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-3">
-              <button
-                onClick={() => setShowManageBank(false)}
-                className="px-5 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600"
-              >
-                Cancel
-              </button>
-              <button
-                onClick={() => setShowManageBank(false)}
-                className="px-6 py-2 rounded-full bg-[#0055F6] text-white text-xs font-bold shadow-md shadow-blue-500/20"
-              >
-                Save Account
-              </button>
-            </div>
+      {/* Manage Bank Modal with Accessible Modal Component */}
+      <Modal
+        isOpen={showManageBank}
+        onClose={() => setShowManageBank(false)}
+        title="Manage Bank Payout Account"
+        subtitle="Funds from approved milestones are automatically credited here."
+        maxWidth="max-w-md"
+      >
+        <form onSubmit={handleSaveBank} className="space-y-4">
+          <div>
+            <label className="text-xs font-bold text-slate-700 mb-1.5 block">
+              Account Holder Name
+            </label>
+            <input
+              type="text"
+              required
+              value={editForm.accountHolder}
+              onChange={(e) => setEditForm({ ...editForm, accountHolder: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0055F6] outline-none"
+            />
           </div>
-        </div>
-      )}
+
+          <div>
+            <label className="text-xs font-bold text-slate-700 mb-1.5 block">Bank Name</label>
+            <input
+              type="text"
+              required
+              value={editForm.bankName}
+              onChange={(e) => setEditForm({ ...editForm, bankName: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0055F6] outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-700 mb-1.5 block">Account Number</label>
+            <input
+              type="text"
+              required
+              value={editForm.accountNumber}
+              onChange={(e) => setEditForm({ ...editForm, accountNumber: e.target.value })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0055F6] outline-none font-mono"
+            />
+          </div>
+
+          <div>
+            <label className="text-xs font-bold text-slate-700 mb-1.5 block">IFSC Code</label>
+            <input
+              type="text"
+              required
+              value={editForm.ifsc}
+              onChange={(e) => setEditForm({ ...editForm, ifsc: e.target.value.toUpperCase() })}
+              className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-800 focus:ring-2 focus:ring-[#0055F6] outline-none font-mono uppercase"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setShowManageBank(false)}
+              className="px-5 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 transition-all"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              className="px-6 py-2.5 rounded-full bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/20 active:scale-95"
+            >
+              Save Account
+            </button>
+          </div>
+        </form>
+      </Modal>
     </div>
   );
 }
-
