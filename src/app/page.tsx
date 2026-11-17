@@ -309,7 +309,7 @@ export default function LandingPage() {
             fill
             priority
             unoptimized
-            className="object-cover object-right sm:object-center"
+            className="object-cover object-right sm:object-center opacity-80"
           />
 
           {/* Desktop Angled Frosted Polygon Overlay - Matches Reference Design */}
