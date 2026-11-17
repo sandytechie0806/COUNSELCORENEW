@@ -328,27 +328,27 @@ export default function LandingPage() {
           <div className="sm:hidden absolute inset-0 bg-white/70 backdrop-blur-[1px]" />
         </div>
 
-        {/* Content Container (Left-Aligned over the frosted glass area) */}
-        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-20 flex flex-col justify-center items-start text-left">
-          <div className="max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5">
-            <ScrollReveal delay={100} direction="up">
+        {/* Content Container (Centered on Mobile, Left-Aligned on Desktop over frosted glass area) */}
+        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
+          <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
+            <ScrollReveal delay={100} direction="up" className="w-full">
               <h1 className="text-3xl sm:text-5xl lg:text-[68px] font-black tracking-tight text-[#0055F6] uppercase leading-[1.08] break-words">
                 COUNSEL CORE
               </h1>
             </ScrollReveal>
 
-            <ScrollReveal delay={200} direction="up">
+            <ScrollReveal delay={200} direction="up" className="w-full">
               <p className="text-base sm:text-xl lg:text-2xl font-medium text-slate-800 leading-snug">
                 Connect legal professional and corporate
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={300} direction="up">
+            <ScrollReveal delay={300} direction="up" className="w-full flex justify-center sm:justify-start">
               <div className="w-36 sm:w-64 h-[2px] bg-slate-400/80 my-2.5 sm:my-5" />
             </ScrollReveal>
 
-            <ScrollReveal delay={400} direction="up">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
+            <ScrollReveal delay={400} direction="up" className="w-full">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center sm:justify-start gap-3 sm:gap-4 pt-1 sm:pt-2 w-full max-w-sm sm:max-w-none mx-auto sm:mx-0 sm:w-auto">
                 <Link
                   href="/select-role"
                   className="w-full sm:w-auto px-8 sm:px-10 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white hover:border-[#0055F6] hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/35 hover:scale-[1.03] active:scale-95 transition-all duration-300 ease-out uppercase tracking-wider text-center cursor-pointer shadow-sm select-none"
