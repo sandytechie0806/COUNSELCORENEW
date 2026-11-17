@@ -197,7 +197,7 @@ export default function LandingPage() {
               <Scale className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
             </div>
             <span className="text-sm sm:text-base font-black tracking-tight text-slate-900 pr-1">
-              Counsel<span className="text-[#0055F6]">Core</span>
+              Counsel<span className="text-[#0055F6] ml-[2.5px]">Core</span>
             </span>
           </Link>
 
@@ -826,7 +826,7 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 pb-8 border-b border-white/20 text-center sm:text-left">
             <div>
               <span className="text-2xl font-black tracking-tight text-white">
-                Counsel<span className="text-white/80">Core</span>
+                Counsel<span className="text-white/80 ml-[2.5px]">Core</span>
               </span>
               <p className="text-xs text-blue-100 mt-1 max-w-sm">Connecting Corporates with Legal & Business Experts</p>
             </div>
