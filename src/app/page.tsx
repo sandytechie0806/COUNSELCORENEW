@@ -831,12 +831,18 @@ export default function LandingPage() {
               <p className="text-xs text-blue-100 mt-1 max-w-sm">Connecting Corporates with Legal & Business Experts</p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-2 text-xs font-semibold text-white/90">
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-2.5 text-xs font-semibold text-white/90">
               <a href="#features" className="hover:text-white transition-colors">Features</a>
               <a href="#solutions" className="hover:text-white transition-colors">Solutions</a>
               <a href="#resources" className="hover:text-white transition-colors">Resources</a>
               <a href="#about" className="hover:text-white transition-colors">About</a>
               <Link href="/select-role" className="hover:underline transition-colors">Sign In</Link>
+              <Link
+                href="/select-role"
+                className="px-4 py-1.5 rounded-full bg-white text-[#0055F6] font-bold hover:bg-blue-50 hover:shadow-md transition-all shadow-xs whitespace-nowrap"
+              >
+                Sign Up
+              </Link>
             </div>
           </div>
 
