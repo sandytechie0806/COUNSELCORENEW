@@ -353,7 +353,7 @@ export default function LandingPage() {
                   href="/select-role"
                   className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white/90 text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white transition-all shadow-xs active:scale-[0.98] uppercase tracking-wider text-center"
                 >
-                  GET START
+                  GET STARTED
                 </Link>
 
                 <Link
