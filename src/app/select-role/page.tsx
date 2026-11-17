@@ -8,7 +8,7 @@ export default function SelectRolePage() {
   const [selectedRole, setSelectedRole] = useState<"corporate" | "professional" | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFD] text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-[#F8FAFD] text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Top Header */}
       <header className="w-full px-4 sm:px-12 lg:px-16 py-3.5 sm:py-5 bg-white border-b border-slate-100 flex items-center justify-between">
         <Link href="/" className="flex items-center select-none">

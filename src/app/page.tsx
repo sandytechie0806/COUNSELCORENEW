@@ -69,7 +69,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white overflow-x-hidden">
+    <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
       {/* Top Navbar */}
       <header className="sticky top-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 z-50">
         <div className="max-w-[1240px] mx-auto px-4 sm:px-8 lg:px-10 py-3.5 sm:py-4 flex items-center justify-between">

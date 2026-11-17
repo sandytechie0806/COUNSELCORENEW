@@ -74,7 +74,7 @@ export default function ProfessionalLayout({
   }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[#F8FAFD] flex antialiased relative overscroll-none">
+    <div className="h-screen w-full overflow-hidden bg-[#F8FAFD] flex antialiased relative">
       {/* Collapsible Sidebar */}
       <ProfessionalSidebar
         isOpen={isSidebarOpen}
@@ -82,12 +82,12 @@ export default function ProfessionalLayout({
       />
 
       {/* Main Content Area: dynamically expands when sidebar is closed */}
-      <div className="flex-1 h-screen overflow-y-auto overscroll-y-contain flex flex-col min-w-0 transition-all duration-300">
+      <div className="flex-1 h-full overflow-y-auto flex flex-col min-w-0 transition-all duration-300">
         <ProfessionalHeader
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
-        <main className="p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20 overflow-x-hidden">{children}</main>
+        <main className="p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20">{children}</main>
       </div>
     </div>
   );
