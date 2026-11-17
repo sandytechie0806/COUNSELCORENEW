@@ -162,45 +162,67 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Main Hero Section */}
-      <main id="home" className="w-full max-w-[1200px] mx-auto px-4 flex flex-col items-center justify-center text-center relative z-10 pt-6 pb-10 scroll-mt-20">
-        <div className="mb-4 sm:mb-6">
-          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black tracking-tight text-black uppercase leading-[1.15]">
-            COUNSEL CORE CONNECT <br />
-            BOTH
-          </h1>
+      {/* Main Full-Width Edge-to-Edge Hero Section (No Boxed Card) */}
+      <main
+        id="home"
+        className="relative w-full min-h-[580px] sm:min-h-[660px] lg:min-h-[760px] flex items-center overflow-hidden bg-white scroll-mt-20 border-b border-slate-100"
+      >
+        {/* Full-Screen 4K Master Background Image (Edge-to-Edge, Zero Pixel Drop) */}
+        <div className="absolute inset-0 w-full h-full select-none pointer-events-none">
+          <Image
+            src="/images/hero-corridor-4k.jpg"
+            alt="Professionals Discussing in a Modern Office Corridor"
+            fill
+            priority
+            unoptimized
+            className="object-cover object-right sm:object-center"
+          />
+
+          {/* Desktop Angled Frosted Polygon Overlay - Matches Reference Design */}
+          <div
+            className="hidden sm:block absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.94) 70%, rgba(255, 255, 255, 0.88) 100%)",
+              clipPath: "polygon(0 0, 42% 0, 20% 100%, 0% 100%)",
+            }}
+          />
+          {/* Soft feathering gradient blend behind the polygon */}
+          <div className="hidden sm:block absolute inset-0 pointer-events-none bg-gradient-to-r from-white/90 via-white/40 to-transparent w-[48%]" />
+
+          {/* Mobile Wash for Crisp Legibility on small screens */}
+          <div className="sm:hidden absolute inset-0 bg-white/80 backdrop-blur-[2px]" />
         </div>
 
-        {/* Hero Artwork */}
-        <div className="relative w-full max-w-[920px] my-1 flex flex-col items-center">
-          <div className="relative w-full max-w-[880px] aspect-[870/340] select-none pointer-events-none">
-            <Image
-              src="/images/hero-hd.png"
-              alt="Corporate and Legal Professional"
-              fill
-              priority
-              unoptimized
-              className="object-contain object-bottom drop-shadow-sm"
-            />
+        {/* Content Container (Left-Aligned over the frosted glass area) */}
+        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-6 sm:px-12 lg:px-16 py-14 sm:py-20 flex flex-col justify-center items-start text-left">
+          <div className="max-w-xl lg:max-w-2xl space-y-4 sm:space-y-5">
+            <h1 className="text-4xl sm:text-6xl lg:text-[68px] font-black tracking-tight text-[#0055F6] uppercase leading-[1.05]">
+              COUNSEL CORE
+            </h1>
+
+            <p className="text-lg sm:text-2xl font-medium text-slate-800 leading-snug">
+              Connect legal professional and corporate
+            </p>
+
+            <div className="w-48 sm:w-64 h-[2px] bg-slate-400/80 my-3 sm:my-5" />
+
+            <div className="flex flex-wrap items-center gap-4 pt-1 sm:pt-2">
+              <Link
+                href="/select-role"
+                className="px-8 sm:px-9 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white/90 text-[#0055F6] font-bold text-sm sm:text-[15px] hover:bg-[#0055F6] hover:text-white transition-all shadow-xs active:scale-[0.98] uppercase tracking-wider"
+              >
+                GET START
+              </Link>
+
+              <Link
+                href="/select-role"
+                className="px-8 sm:px-9 py-3 sm:py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-sm sm:text-[15px] hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/25 active:scale-[0.98] uppercase tracking-wider"
+              >
+                SIGN UP
+              </Link>
+            </div>
           </div>
-        </div>
-
-        {/* Bottom Action Buttons */}
-        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-6 z-20">
-          <a
-            href="#solutions"
-            className="px-8 py-3 rounded-full bg-[#0055F6] text-white font-semibold text-[15px] hover:bg-[#0047D4] transition-all flex items-center gap-2 shadow-md shadow-blue-600/20 active:scale-[0.98]"
-          >
-            Explore Solutions <ArrowRight className="w-4 h-4 ml-0.5" />
-          </a>
-
-          <Link
-            href="/select-role"
-            className="px-8 py-3 rounded-full bg-white border border-black text-black font-semibold text-[15px] hover:bg-slate-50 transition-all flex items-center gap-2.5 active:scale-[0.98]"
-          >
-            <Play className="w-4 h-4 fill-black text-black" />
-            Request a Demo
-          </Link>
         </div>
       </main>
 
