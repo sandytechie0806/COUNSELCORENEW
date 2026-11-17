@@ -301,15 +301,15 @@ export default function LandingPage() {
         id="home"
         className="relative w-full min-h-[560px] sm:min-h-[660px] lg:min-h-[780px] pt-24 sm:pt-28 flex items-center overflow-hidden bg-white scroll-mt-24 border-b border-slate-100"
       >
-        {/* Full-Screen 4K Master Background Image (Edge-to-Edge, Zero Pixel Drop) */}
-        <div className="absolute inset-0 w-full h-full select-none pointer-events-none">
+        {/* Full-Screen 4K Master Background Image (Edge-to-Edge with 40% Transparency) */}
+        <div className="absolute inset-0 w-full h-full select-none pointer-events-none bg-white">
           <Image
             src="/images/hero-corridor-4k.jpg"
             alt="Professionals Discussing in a Modern Office Corridor"
             fill
             priority
             unoptimized
-            className="object-cover object-right sm:object-center opacity-80"
+            className="object-cover object-right sm:object-center opacity-60 transition-opacity duration-300"
           />
 
           {/* Desktop Angled Frosted Polygon Overlay - Matches Reference Design */}
@@ -325,7 +325,7 @@ export default function LandingPage() {
           <div className="hidden sm:block absolute inset-0 pointer-events-none bg-gradient-to-r from-white/90 via-white/40 to-transparent w-[48%]" />
 
           {/* Mobile Wash for Crisp Legibility on small screens */}
-          <div className="sm:hidden absolute inset-0 bg-white/85 backdrop-blur-[2px]" />
+          <div className="sm:hidden absolute inset-0 bg-white/70 backdrop-blur-[1px]" />
         </div>
 
         {/* Content Container (Left-Aligned over the frosted glass area) */}
