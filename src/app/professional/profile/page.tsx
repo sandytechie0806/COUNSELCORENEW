@@ -335,10 +335,10 @@ export default function EditProfilePage() {
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-3 w-full md:w-auto justify-end">
+        <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-stretch sm:justify-end">
           <Link
             href="/professional/dashboard"
-            className="px-5 py-2.5 rounded-2xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition-all"
+            className="flex-1 sm:flex-initial text-center px-4 sm:px-5 py-2.5 rounded-2xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition-all"
           >
             Cancel
           </Link>
@@ -346,7 +346,7 @@ export default function EditProfilePage() {
             type="button"
             onClick={handleSave}
             disabled={isSaving}
-            className="px-6 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs transition-all shadow-md shadow-blue-500/20 flex items-center gap-2 disabled:opacity-50"
+            className="flex-1 sm:flex-initial px-5 sm:px-6 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 disabled:opacity-50"
           >
             {isSaving ? (
               <>
@@ -373,13 +373,13 @@ export default function EditProfilePage() {
         </div>
       )}
 
-      {/* Tabs */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
-        <div className="flex items-center gap-6 border-b border-slate-200">
+      {/* Tabs (Responsive Horizontal Scrollable on Mobile) */}
+      <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+        <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap pb-px">
           <button
             type="button"
             onClick={() => setCurrentTab(1)}
-            className={`pb-3 font-bold text-sm transition-all border-b-2 ${
+            className={`pb-3 font-bold text-xs sm:text-sm transition-all border-b-2 shrink-0 ${
               currentTab === 1
                 ? "border-[#0055F6] text-[#0055F6]"
                 : "border-transparent text-slate-400 hover:text-slate-700"
@@ -390,7 +390,7 @@ export default function EditProfilePage() {
           <button
             type="button"
             onClick={() => setCurrentTab(2)}
-            className={`pb-3 font-bold text-sm transition-all border-b-2 ${
+            className={`pb-3 font-bold text-xs sm:text-sm transition-all border-b-2 shrink-0 ${
               currentTab === 2
                 ? "border-[#0055F6] text-[#0055F6]"
                 : "border-transparent text-slate-400 hover:text-slate-700"
@@ -401,7 +401,7 @@ export default function EditProfilePage() {
           <button
             type="button"
             onClick={() => setCurrentTab(3)}
-            className={`pb-3 font-bold text-sm transition-all border-b-2 ${
+            className={`pb-3 font-bold text-xs sm:text-sm transition-all border-b-2 shrink-0 ${
               currentTab === 3
                 ? "border-[#0055F6] text-[#0055F6]"
                 : "border-transparent text-slate-400 hover:text-slate-700"

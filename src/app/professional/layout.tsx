@@ -87,7 +87,7 @@ export default function ProfessionalLayout({
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
-        <main className="p-4 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20">{children}</main>
+        <main className="p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20 overflow-x-hidden">{children}</main>
       </div>
     </div>
   );

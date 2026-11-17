@@ -5,9 +5,9 @@ export default function CorporatePage() {
   return (
     <div className="min-h-screen bg-[#F8FAFD] flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Top Navbar */}
-      <header className="w-full px-6 sm:px-12 lg:px-16 py-5 bg-white border-b border-slate-100 flex items-center justify-between">
+      <header className="w-full px-4 sm:px-12 lg:px-16 py-4 sm:py-5 bg-white border-b border-slate-100 flex items-center justify-between">
         <Link href="/" className="flex items-center select-none">
-          <span className="text-2xl font-black tracking-tight text-black">
+          <span className="text-xl sm:text-2xl font-black tracking-tight text-black">
             Counsel<span className="text-[#0055F6]">Core</span>
           </span>
         </Link>
@@ -21,8 +21,8 @@ export default function CorporatePage() {
       </header>
 
       {/* Main Under Development Notice Card */}
-      <main className="w-full max-w-xl mx-auto px-4 sm:px-6 py-12 flex-1 flex flex-col justify-center items-center text-center">
-        <div className="bg-white rounded-2xl p-8 sm:p-12 border border-slate-200/90 shadow-2xs flex flex-col items-center">
+      <main className="w-full max-w-xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 flex flex-col justify-center items-center text-center">
+        <div className="bg-white rounded-2xl p-6 sm:p-12 border border-slate-200/90 shadow-2xs flex flex-col items-center">
           <Building2 className="w-12 h-12 text-[#0055F6] mb-4" strokeWidth={1.8} />
 
           <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-3">

@@ -8,9 +8,9 @@ export default function SelectRolePage() {
   const [selectedRole, setSelectedRole] = useState<"corporate" | "professional" | null>(null);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFD] text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
+    <div className="min-h-screen bg-[#F8FAFD] text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white overflow-x-hidden">
       {/* Top Header */}
-      <header className="w-full px-4 sm:px-12 lg:px-16 py-4 sm:py-5 bg-white border-b border-slate-100 flex items-center justify-between">
+      <header className="w-full px-4 sm:px-12 lg:px-16 py-3.5 sm:py-5 bg-white border-b border-slate-100 flex items-center justify-between">
         <Link href="/" className="flex items-center select-none">
           <span className="text-xl sm:text-2xl font-black tracking-tight text-black">
             Counsel<span className="text-[#0055F6]">Core</span>
@@ -26,26 +26,26 @@ export default function SelectRolePage() {
       </header>
 
       {/* Main Selection Body */}
-      <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-12 flex-1 flex flex-col justify-center items-center">
+      <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-8 sm:py-12 flex-1 flex flex-col justify-center items-center">
         {/* Title & Subtitle */}
-        <div className="text-center max-w-xl mb-10 space-y-2">
+        <div className="text-center max-w-xl mb-8 sm:mb-10 space-y-2">
           <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6]">
             Account Setup
           </p>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
             Select Your Role
           </h1>
-          <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
+          <p className="text-xs sm:text-base text-slate-600 font-medium leading-relaxed">
             Choose whether you are hiring verified legal/financial experts as an enterprise, or joining as an accredited professional.
           </p>
         </div>
 
         {/* 2 Simple Role Cards */}
-        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+        <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
           {/* Card 1: Corporate */}
           <div
             onClick={() => setSelectedRole("corporate")}
-            className={`rounded-2xl p-7 sm:p-8 transition-all flex flex-col justify-between cursor-pointer select-none ${
+            className={`rounded-2xl p-6 sm:p-8 transition-all flex flex-col justify-between cursor-pointer select-none ${
               selectedRole === "corporate"
                 ? "bg-white border-2 border-[#0055F6] shadow-md"
                 : "bg-white border border-slate-200/90 shadow-2xs hover:border-slate-300"

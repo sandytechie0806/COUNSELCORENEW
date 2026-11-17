@@ -119,7 +119,7 @@ export default function TermsAndConditionsPage() {
           <span className="text-xs font-semibold text-slate-500 hidden sm:inline">
             Step 2 of 2: Compliance Verification
           </span>
-          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 border-l border-slate-200 pl-3">
+          <span className="text-xs font-semibold text-slate-700 flex items-center gap-1.5 sm:border-l sm:border-slate-200 sm:pl-3">
             <Lock className="w-3.5 h-3.5 text-slate-400" />
             Terms Agreement
           </span>
