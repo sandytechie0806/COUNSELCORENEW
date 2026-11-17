@@ -26,12 +26,10 @@ export default function LandingPage() {
   const [activeSection, setActiveSection] = useState<
     "home" | "features" | "solutions" | "resources" | "about"
   >("home");
-  const [isScrolled, setIsScrolled] = useState<boolean>(false);
 
   useEffect(() => {
     const handleScroll = () => {
-      const scrollPosition = window.scrollY;
-      setIsScrolled(scrollPosition > 80);
+      const scrollPosition = window.scrollY + 200; // offset for sticky navbar
 
       const sections = [
         { id: "about", offsetTop: document.getElementById("about")?.offsetTop || Infinity },
@@ -42,7 +40,7 @@ export default function LandingPage() {
       ];
 
       for (const section of sections) {
-        if (scrollPosition + 200 >= section.offsetTop) {
+        if (scrollPosition >= section.offsetTop) {
           setActiveSection(section.id as any);
           break;
         }
@@ -56,15 +54,9 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
-      {/* Sticky Top Navbar (appears smoothly when scrolling down past the hero) */}
-      <header
-        className={`fixed top-0 left-0 right-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 z-50 transition-all duration-300 ${
-          isScrolled
-            ? "translate-y-0 opacity-100 shadow-xs"
-            : "-translate-y-full opacity-0 pointer-events-none"
-        }`}
-      >
-        <div className="max-w-[1240px] mx-auto px-6 sm:px-10 py-3.5 flex items-center justify-between">
+      {/* Top Navbar */}
+      <header className="sticky top-0 w-full bg-white/95 backdrop-blur-md border-b border-slate-100 z-50">
+        <div className="max-w-[1240px] mx-auto px-6 sm:px-10 py-4 flex items-center justify-between">
           <Link href="/" className="flex items-center select-none group">
             <span className="text-2xl sm:text-[26px] font-black tracking-tight text-black">
               Counsel<span className="text-[#0055F6]">Core</span>
@@ -170,91 +162,45 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Main Hero Section with Exact New Design */}
-      <main id="home" className="w-full relative z-10 scroll-mt-20">
-        <div className="w-full max-w-[1440px] mx-auto px-0 sm:px-4 lg:px-8 pt-0 sm:pt-4 pb-6 sm:pb-12">
-          <div className="relative w-full aspect-[1024/576] sm:rounded-2xl lg:rounded-3xl overflow-hidden shadow-xs border-0 sm:border border-slate-100 bg-white">
+      {/* Main Hero Section */}
+      <main id="home" className="w-full max-w-[1200px] mx-auto px-4 flex flex-col items-center justify-center text-center relative z-10 pt-6 pb-10 scroll-mt-20">
+        <div className="mb-4 sm:mb-6">
+          <h1 className="text-3xl sm:text-5xl lg:text-[54px] font-black tracking-tight text-black uppercase leading-[1.15]">
+            COUNSEL CORE CONNECT <br />
+            BOTH
+          </h1>
+        </div>
+
+        {/* Hero Artwork */}
+        <div className="relative w-full max-w-[920px] my-1 flex flex-col items-center">
+          <div className="relative w-full max-w-[880px] aspect-[870/340] select-none pointer-events-none">
             <Image
-              src="/images/landing-hero-new.jpg"
-              alt="Counsel Core - Connect legal professional and corporate"
+              src="/images/hero-hd.png"
+              alt="Corporate and Legal Professional"
               fill
               priority
               unoptimized
-              className="object-cover object-center select-none"
-            />
-
-            {/* Top Nav Clickable Overlays (matching exact coordinates in the image) */}
-            <a
-              href="#home"
-              title="Home"
-              onClick={(e) => {
-                e.preventDefault();
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                setActiveSection("home");
-              }}
-              className="absolute left-[31%] top-[4%] w-[6%] h-[7%] cursor-pointer z-20 rounded-md hover:bg-white/10 transition-colors"
-            />
-            <a
-              href="#features"
-              title="Feature"
-              onClick={() => setActiveSection("features")}
-              className="absolute left-[39%] top-[4%] w-[8%] h-[7%] cursor-pointer z-20 rounded-md hover:bg-white/10 transition-colors"
-            />
-            <a
-              href="#solutions"
-              title="Solution"
-              onClick={() => setActiveSection("solutions")}
-              className="absolute left-[49%] top-[4%] w-[8.5%] h-[7%] cursor-pointer z-20 rounded-md hover:bg-white/10 transition-colors"
-            />
-            <a
-              href="#resources"
-              title="Resources"
-              onClick={() => setActiveSection("resources")}
-              className="absolute left-[60%] top-[4%] w-[9%] h-[7%] cursor-pointer z-20 rounded-md hover:bg-white/10 transition-colors"
-            />
-            <a
-              href="#about"
-              title="About"
-              onClick={() => setActiveSection("about")}
-              className="absolute left-[71%] top-[4%] w-[6.5%] h-[7%] cursor-pointer z-20 rounded-md hover:bg-white/10 transition-colors"
-            />
-            <Link
-              href="/select-role"
-              title="Sign Up"
-              className="absolute left-[87%] top-[4%] w-[7%] h-[7%] cursor-pointer z-20 rounded-md hover:bg-white/10 transition-colors"
-            />
-
-            {/* Hero CTA Clickable Overlays */}
-            {/* 1. GET START Button */}
-            <Link
-              href="/select-role"
-              title="Get Started"
-              className="absolute left-[7.2%] top-[45.2%] w-[13.2%] h-[7%] cursor-pointer z-20 rounded-full hover:ring-2 hover:ring-[#0055F6]/40 transition-all"
-            />
-
-            {/* 2. SIGN UP Button */}
-            <Link
-              href="/select-role"
-              title="Sign Up"
-              className="absolute left-[21.6%] top-[45.2%] w-[11.2%] h-[7%] cursor-pointer z-20 rounded-full hover:ring-2 hover:ring-white/40 transition-all"
+              className="object-contain object-bottom drop-shadow-sm"
             />
           </div>
+        </div>
 
-          {/* Mobile Quick Action Buttons (Touch Friendly on Phones) */}
-          <div className="flex sm:hidden items-center justify-center gap-3 px-4 mt-3">
-            <Link
-              href="/select-role"
-              className="flex-1 py-2.5 px-4 text-center rounded-full border border-[#0055F6] text-[#0055F6] font-bold text-xs uppercase active:bg-blue-50"
-            >
-              Get Start
-            </Link>
-            <Link
-              href="/select-role"
-              className="flex-1 py-2.5 px-4 text-center rounded-full bg-[#0055F6] text-white font-bold text-xs uppercase active:bg-[#0047D4] shadow-xs"
-            >
-              Sign Up
-            </Link>
-          </div>
+        {/* Bottom Action Buttons */}
+        <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-6 z-20">
+          <a
+            href="#solutions"
+            className="px-8 py-3 rounded-full bg-[#0055F6] text-white font-semibold text-[15px] hover:bg-[#0047D4] transition-all flex items-center gap-2 shadow-md shadow-blue-600/20 active:scale-[0.98]"
+          >
+            Explore Solutions <ArrowRight className="w-4 h-4 ml-0.5" />
+          </a>
+
+          <Link
+            href="/select-role"
+            className="px-8 py-3 rounded-full bg-white border border-black text-black font-semibold text-[15px] hover:bg-slate-50 transition-all flex items-center gap-2.5 active:scale-[0.98]"
+          >
+            <Play className="w-4 h-4 fill-black text-black" />
+            Request a Demo
+          </Link>
         </div>
       </main>
 
