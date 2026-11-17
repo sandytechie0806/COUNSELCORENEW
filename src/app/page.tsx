@@ -351,14 +351,14 @@ export default function LandingPage() {
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
                 <Link
                   href="/select-role"
-                  className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white/90 text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white transition-all shadow-xs active:scale-[0.98] uppercase tracking-wider text-center"
+                  className="w-full sm:w-auto px-8 sm:px-10 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white hover:border-[#0055F6] hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/35 hover:scale-[1.03] active:scale-95 transition-all duration-300 ease-out uppercase tracking-wider text-center cursor-pointer shadow-sm select-none"
                 >
                   GET STARTED
                 </Link>
 
                 <Link
                   href="/select-role"
-                  className="w-full sm:w-auto px-7 sm:px-9 py-3 sm:py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[15px] hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/25 active:scale-[0.98] uppercase tracking-wider text-center"
+                  className="w-full sm:w-auto px-8 sm:px-10 py-3 sm:py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[15px] hover:bg-[#0047D4] hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-600/40 hover:scale-[1.03] active:scale-95 transition-all duration-300 ease-out uppercase tracking-wider text-center cursor-pointer shadow-md shadow-blue-500/25 select-none"
                 >
                   SIGN UP
                 </Link>
