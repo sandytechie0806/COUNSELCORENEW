@@ -175,7 +175,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
       {/* Floating Modern Pill Navbar (Translucent Frosted Glass / White Pill Theme) */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 px-3.5 sm:px-6 lg:px-10 py-3 sm:py-4 transition-all duration-300 ease-in-out ${
@@ -184,7 +184,7 @@ export default function LandingPage() {
             : "-translate-y-28 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between gap-3">
+        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
           {/* Left Brand Badge */}
           <Link
             href="/"
@@ -192,7 +192,7 @@ export default function LandingPage() {
               e.preventDefault();
               handleNavClick("home");
             }}
-            className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
+            className="flex items-center gap-2.5 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
           >
             <Logo size="sm" />
           </Link>
@@ -230,19 +230,19 @@ export default function LandingPage() {
               Log In
             </Link>
 
-            {/* Vibrant Pill CTA Button */}
+            {/* Vibrant Pill CTA Button (Shown on tablets and desktops, hidden on small mobile to give full room to menu) */}
             <Link
               href="/select-role"
-              className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[13.5px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 flex items-center gap-1.5 whitespace-nowrap"
+              className="hidden sm:inline-flex px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[13.5px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 items-center gap-1.5 whitespace-nowrap"
             >
               <span>Get Started</span>
               <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 shrink-0" />
             </Link>
 
-            {/* Mobile Hamburger Toggle */}
+            {/* Mobile Hamburger Toggle (Spacious and cleanly aligned without clipping) */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-9 h-9 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 flex items-center justify-center text-slate-800 hover:bg-white transition-colors shadow-md shadow-slate-900/5 ml-0.5 shrink-0"
+              className="md:hidden w-10 h-10 rounded-full bg-white/90 backdrop-blur-xl border border-white/90 flex items-center justify-center text-slate-800 hover:bg-white transition-colors shadow-md shadow-slate-900/10 shrink-0"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {mobileMenuOpen ? <X className="w-4 h-4 text-slate-900" /> : <Menu className="w-4 h-4 text-slate-900" />}
@@ -339,22 +339,22 @@ export default function LandingPage() {
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={300} direction="up" className="w-full">
-              <div className="w-36 sm:w-48 h-[1.5px] bg-slate-300 my-3 sm:my-4" />
+            <ScrollReveal delay={300} direction="up" className="w-full flex justify-center sm:justify-start">
+              <div className="w-36 sm:w-48 h-[1.5px] bg-slate-300 my-3 sm:my-4 mx-auto sm:mx-0" />
             </ScrollReveal>
 
-            <ScrollReveal delay={400} direction="up" className="w-full">
-              <div className="flex flex-row items-center gap-3 sm:gap-4 pt-1">
+            <ScrollReveal delay={400} direction="up" className="w-full flex justify-center sm:justify-start">
+              <div className="flex flex-row items-center justify-center sm:justify-start gap-3 sm:gap-4 pt-1 w-full sm:w-auto">
                 <Link
                   href="/select-role"
-                  className="px-7 sm:px-9 py-2.5 sm:py-3 rounded-full border-2 border-[#0055F6] bg-transparent text-[#0055F6] font-bold text-xs sm:text-[14px] hover:bg-[#0055F6] hover:text-white transition-all duration-200 uppercase tracking-wider text-center cursor-pointer select-none"
+                  className="px-6 sm:px-9 py-2.5 sm:py-3 rounded-full border-2 border-[#0055F6] bg-transparent text-[#0055F6] font-bold text-xs sm:text-[14px] hover:bg-[#0055F6] hover:text-white transition-all duration-200 uppercase tracking-wider text-center cursor-pointer select-none whitespace-nowrap"
                 >
                   GET STARTED
                 </Link>
 
                 <Link
                   href="/select-role"
-                  className="px-7 sm:px-9 py-2.5 sm:py-3 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[14px] hover:bg-[#0047D4] transition-all duration-200 uppercase tracking-wider text-center cursor-pointer shadow-md shadow-blue-500/20 select-none"
+                  className="px-6 sm:px-9 py-2.5 sm:py-3 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[14px] hover:bg-[#0047D4] transition-all duration-200 uppercase tracking-wider text-center cursor-pointer shadow-md shadow-blue-500/20 select-none whitespace-nowrap"
                 >
                   SIGN UP
                 </Link>
