@@ -6,7 +6,7 @@ import { createPortal } from "react-dom";
 interface ProfileSuccessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  holdDurationMs?: number; // Duration to hold after animation completes (default: 1000ms)
+  holdDurationMs?: number; // Duration to hold after animation completes (default: 1200ms)
 }
 
 /**
@@ -18,12 +18,12 @@ interface ProfileSuccessModalProps {
  * - Pure white full-screen background (#FFFFFF)
  * - Blue circular outline (#007BFF) drawing clockwise
  * - Blue checkmark (#007BFF) drawing inside sequentially
- * - NO text, NO card, NO modal, NO shadows, NO border
+ * - "Profile Saved Successfully" text fading in smoothly directly below the tick
  */
 export default function ProfileSuccessModal({
   isOpen,
   onClose,
-  holdDurationMs = 1000,
+  holdDurationMs = 1200,
 }: ProfileSuccessModalProps) {
   const [mounted, setMounted] = useState(false);
 
@@ -33,11 +33,11 @@ export default function ProfileSuccessModal({
 
   // Timeline:
   // 0ms - 650ms: Blue circle draws clockwise
-  // 650ms - 1000ms: Blue checkmark draws inside circle
-  // 1000ms - 1200ms: Subtle scale pop
-  // 1200ms - 2200ms: Hold completed state for 1 second
-  // Total: 2200ms before returning to the profile page
-  const totalDurationMs = 1200 + holdDurationMs;
+  // 650ms - 950ms: Blue checkmark draws inside circle
+  // 950ms - 1250ms: Subtle scale pop on icon + text fades in
+  // 1250ms - 2450ms: Hold completed state for ~1.2 seconds
+  // Total: 2450ms before returning to the profile page
+  const totalDurationMs = 1250 + holdDurationMs;
 
   useEffect(() => {
     if (!isOpen) return;
@@ -69,8 +69,8 @@ export default function ProfileSuccessModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Profile updated successfully"
-      className="fixed inset-0 w-screen h-screen flex items-center justify-center bg-[#FFFFFF] select-none pointer-events-auto"
+      aria-label="Profile Saved Successfully"
+      className="fixed inset-0 w-screen h-screen flex flex-col items-center justify-center bg-[#FFFFFF] select-none pointer-events-auto"
       style={{
         position: "fixed",
         top: 0,
@@ -123,6 +123,17 @@ export default function ProfileSuccessModal({
           }
         }
 
+        @keyframes textFadeInUp {
+          0% {
+            opacity: 0;
+            transform: translateY(6px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+
         .animate-circle-draw {
           stroke-dasharray: 252;
           stroke-dashoffset: 252;
@@ -137,42 +148,55 @@ export default function ProfileSuccessModal({
 
         .animate-scale-pop {
           transform-origin: center;
-          animation: subtleScalePop 0.3s 1.0s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+          animation: subtleScalePop 0.3s 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .animate-text-appear {
+          opacity: 0;
+          animation: textFadeInUp 0.35s 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
       `}</style>
 
-      {/* Pure centered SVG: ONLY Blue Circle Outline + Blue Tick on Pure White (#FFFFFF) */}
-      <div className="relative flex items-center justify-center animate-scale-pop">
-        <svg
-          className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32"
-          viewBox="0 0 100 100"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Blue Circular Outline animated clockwise with rounded stroke caps */}
-          <circle
-            className="animate-circle-draw"
-            cx="50"
-            cy="50"
-            r="40"
-            stroke="#007BFF"
-            strokeWidth="5"
-            strokeLinecap="round"
+      {/* Centered Content: Blue Circle + Blue Tick + "Profile Saved Successfully" */}
+      <div className="flex flex-col items-center justify-center text-center px-4">
+        {/* Blue Circular Outline + Checkmark SVG */}
+        <div className="relative flex items-center justify-center animate-scale-pop">
+          <svg
+            className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32"
+            viewBox="0 0 100 100"
             fill="none"
-            transform="rotate(-90 50 50)"
-          />
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {/* Blue Circular Outline animated clockwise with rounded stroke caps */}
+            <circle
+              className="animate-circle-draw"
+              cx="50"
+              cy="50"
+              r="40"
+              stroke="#007BFF"
+              strokeWidth="5"
+              strokeLinecap="round"
+              fill="none"
+              transform="rotate(-90 50 50)"
+            />
 
-          {/* Blue Checkmark (✓) inside circle animated sequentially */}
-          <path
-            className="animate-tick-draw"
-            d="M 31 52 L 44 65 L 69 39"
-            stroke="#007BFF"
-            strokeWidth="5.5"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-          />
-        </svg>
+            {/* Blue Checkmark (✓) inside circle animated sequentially */}
+            <path
+              className="animate-tick-draw"
+              d="M 31 52 L 44 65 L 69 39"
+              stroke="#007BFF"
+              strokeWidth="5.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              fill="none"
+            />
+          </svg>
+        </div>
+
+        {/* Text directly below the tick */}
+        <p className="animate-text-appear font-bold text-base sm:text-lg md:text-xl text-slate-800 tracking-tight mt-5 select-none">
+          Profile Saved Successfully
+        </p>
       </div>
     </div>,
     document.body
