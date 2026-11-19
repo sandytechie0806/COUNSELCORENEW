@@ -176,15 +176,15 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
-      {/* Floating Modern Clean Navbar */}
+      {/* Floating Modern Pill Navbar (Translucent Frosted Glass / White Pill Theme) */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 sm:px-8 lg:px-12 py-3.5 transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 right-0 z-50 px-3.5 sm:px-6 lg:px-10 py-3 sm:py-4 transition-all duration-300 ease-in-out ${
           isNavVisible
-            ? "translate-y-0 opacity-100 shadow-xs"
-            : "-translate-y-24 opacity-0 pointer-events-none"
+            ? "translate-y-0 opacity-100"
+            : "-translate-y-28 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
+        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between gap-3">
           {/* Left Brand Badge */}
           <Link
             href="/"
@@ -192,13 +192,13 @@ export default function LandingPage() {
               e.preventDefault();
               handleNavClick("home");
             }}
-            className="flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
+            className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
           >
             <Logo size="sm" />
           </Link>
 
-          {/* Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6 lg:gap-8">
+          {/* Center White Translucent Capsule Pill (Desktop) */}
+          <nav className="hidden md:flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -209,10 +209,10 @@ export default function LandingPage() {
                     e.preventDefault();
                     handleNavClick(item.id);
                   }}
-                  className={`text-sm lg:text-[15px] font-medium transition-colors relative py-1 select-none ${
+                  className={`px-4 py-1.5 rounded-full text-xs sm:text-[13.5px] transition-all duration-200 select-none ${
                     isActive
-                      ? "text-[#0055F6] font-bold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#0055F6] after:rounded-full"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-white text-[#0055F6] font-bold shadow-xs border border-slate-200/90"
+                      : "text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/70"
                   }`}
                 >
                   {item.label}
@@ -221,27 +221,28 @@ export default function LandingPage() {
             })}
           </nav>
 
-          {/* Right Action Buttons */}
-          <div className="flex items-center gap-2.5 sm:gap-3">
+          {/* Right Action Pill Buttons */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
               href="/auth?mode=login"
-              className="hidden lg:inline-flex px-4 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 text-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-white hover:text-black transition-all shadow-md shadow-slate-900/5"
+              className="hidden lg:inline-flex px-4 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 text-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-white hover:text-black transition-all shadow-md shadow-slate-900/5"
             >
               Log In
             </Link>
 
+            {/* Vibrant Pill CTA Button */}
             <Link
               href="/select-role"
-              className="px-5 sm:px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 whitespace-nowrap"
+              className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[13.5px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Get Started</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-0.5 shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 shrink-0" />
             </Link>
 
             {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-9 h-9 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-800 hover:bg-slate-100 transition-colors shrink-0"
+              className="md:hidden w-9 h-9 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 flex items-center justify-center text-slate-800 hover:bg-white transition-colors shadow-md shadow-slate-900/5 ml-0.5 shrink-0"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {mobileMenuOpen ? <X className="w-4 h-4 text-slate-900" /> : <Menu className="w-4 h-4 text-slate-900" />}
