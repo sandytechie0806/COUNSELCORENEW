@@ -326,8 +326,10 @@ export default function LandingPage() {
         <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
           <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
             <ScrollReveal delay={100} direction="up" className="w-full">
-              <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-black tracking-tight text-[#0055F6] leading-[1.05] uppercase">
-                COUNSEL CORE
+              <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-black tracking-tight text-slate-900 leading-[1.12] break-words">
+                Connecting Modern <br />
+                Enterprises with <br />
+                <span className="text-[#0055F6]">Verified Counsel</span>
               </h1>
             </ScrollReveal>
 
@@ -347,7 +349,7 @@ export default function LandingPage() {
                   href="/select-role"
                   className="px-7 sm:px-9 py-2.5 sm:py-3 rounded-full border-2 border-[#0055F6] bg-transparent text-[#0055F6] font-bold text-xs sm:text-[14px] hover:bg-[#0055F6] hover:text-white transition-all duration-200 uppercase tracking-wider text-center cursor-pointer select-none"
                 >
-                  GET START
+                  GET STARTED
                 </Link>
 
                 <Link
