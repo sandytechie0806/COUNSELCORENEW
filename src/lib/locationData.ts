@@ -1,10 +1,22 @@
 /**
- * CounselCore - Location Data (Country, State & City Cascading Dataset)
- * Supports all 28 States & 8 Union Territories of India, major corporate/legal hub cities,
- * and international jurisdictions.
+ * CounselCore - Location Data powered by country-state-city
+ * Full global coverage across 250 countries, states/provinces, and cities,
+ * plus international dial codes and flag emoji mapping.
  */
 
-export const COUNTRIES = [
+import { Country, State, City, ICountry, IState, ICity } from "country-state-city";
+
+export interface DialCodeOption {
+  name: string;
+  code: string; // ISO code e.g. "IN"
+  dialCode: string; // "+91"
+  flag: string; // "🇮🇳"
+}
+
+// All country names, with India first followed by other major jurisdictions, then alphabetical
+const allRawCountries = Country.getAllCountries();
+
+const PRIORITY_COUNTRY_NAMES = [
   "India",
   "United States",
   "United Kingdom",
@@ -15,690 +27,62 @@ export const COUNTRIES = [
   "Germany",
 ];
 
-export const STATES_BY_COUNTRY: Record<string, string[]> = {
-  India: [
-    // 28 States
-    "Andhra Pradesh",
-    "Arunachal Pradesh",
-    "Assam",
-    "Bihar",
-    "Chhattisgarh",
-    "Goa",
-    "Gujarat",
-    "Haryana",
-    "Himachal Pradesh",
-    "Jharkhand",
-    "Karnataka",
-    "Kerala",
-    "Madhya Pradesh",
-    "Maharashtra",
-    "Manipur",
-    "Meghalaya",
-    "Mizoram",
-    "Nagaland",
-    "Odisha",
-    "Punjab",
-    "Rajasthan",
-    "Sikkim",
-    "Tamil Nadu",
-    "Telangana",
-    "Tripura",
-    "Uttar Pradesh",
-    "Uttarakhand",
-    "West Bengal",
-    // 8 Union Territories
-    "Andaman and Nicobar Islands",
-    "Chandigarh",
-    "Dadra and Nagar Haveli and Daman and Diu",
-    "Delhi (NCT)",
-    "Jammu and Kashmir",
-    "Ladakh",
-    "Lakshadweep",
-    "Puducherry",
-  ],
-  "United States": [
-    "California",
-    "New York",
-    "Texas",
-    "Florida",
-    "Washington",
-    "Illinois",
-    "Massachusetts",
-    "New Jersey",
-    "Georgia",
-    "Virginia",
-  ],
-  "United Kingdom": [
-    "England",
-    "Scotland",
-    "Wales",
-    "Northern Ireland",
-  ],
-  "United Arab Emirates": [
-    "Dubai",
-    "Abu Dhabi",
-    "Sharjah",
-    "Ajman",
-    "Ras Al Khaimah",
-    "Fujairah",
-    "Umm Al Quwain",
-  ],
-  Singapore: [
-    "Central Region",
-    "East Region",
-    "North Region",
-    "North-East Region",
-    "West Region",
-  ],
-  Canada: [
-    "Ontario",
-    "British Columbia",
-    "Quebec",
-    "Alberta",
-  ],
-  Australia: [
-    "New South Wales",
-    "Victoria",
-    "Queensland",
-    "Western Australia",
-  ],
-  Germany: [
-    "Bavaria",
-    "Berlin",
-    "Hesse",
-    "North Rhine-Westphalia",
-  ],
-};
+const priorityList = PRIORITY_COUNTRY_NAMES.filter((name) =>
+  allRawCountries.some((c) => c.name.toLowerCase() === name.toLowerCase())
+);
 
-export const CITIES_BY_STATE: Record<string, string[]> = {
-  // Tamil Nadu
-  "Tamil Nadu": [
-    "Chennai",
-    "Coimbatore",
-    "Madurai",
-    "Tiruchirappalli",
-    "Salem",
-    "Tiruppur",
-    "Erode",
-    "Vellore",
-    "Tirunelveli",
-    "Thoothukudi",
-    "Dindigul",
-    "Thanjavur",
-    "Ranipet",
-    "Sivaganga",
-    "Kanchipuram",
-    "Karur",
-    "Nagercoil",
-    "Cuddalore",
-    "Kumbakonam",
-    "Hosur",
-    "Pollachi",
-    "Ooty (Udhagamandalam)",
-    "Pudukkottai",
-    "Namakkal",
-    "Virudhunagar",
-    "Theni",
-    "Nagapattinam",
-    "Tiruvannamalai",
-  ],
+const remainingCountries = allRawCountries
+  .map((c) => c.name)
+  .filter((name) => !priorityList.includes(name))
+  .sort((a, b) => a.localeCompare(b));
 
-  // Maharashtra
-  Maharashtra: [
-    "Mumbai",
-    "Pune",
-    "Nagpur",
-    "Thane",
-    "Nashik",
-    "Chhatrapati Sambhajinagar (Aurangabad)",
-    "Navi Mumbai",
-    "Solapur",
-    "Kolhapur",
-    "Amravati",
-    "Nanded",
-    "Jalgaon",
-    "Akola",
-    "Latur",
-    "Dhule",
-    "Ahmednagar",
-    "Chandrapur",
-    "Sangli",
-    "Satara",
-    "Kalyan-Dombivli",
-    "Vasai-Virar",
-  ],
+export const COUNTRIES: string[] = [...priorityList, ...remainingCountries];
 
-  // Karnataka
-  Karnataka: [
-    "Bengaluru",
-    "Mysuru",
-    "Mangaluru",
-    "Hubballi-Dharwad",
-    "Belagavi",
-    "Kalaburagi",
-    "Davanagere",
-    "Ballari",
-    "Vijayapura",
-    "Shivamogga",
-    "Tumakuru",
-    "Udupi",
-    "Bidar",
-    "Hospet",
-    "Gadag",
-    "Hassan",
-    "Mandya",
-    "Chikkamagaluru",
-  ],
-
-  // Delhi (NCT)
-  "Delhi (NCT)": [
-    "New Delhi",
-    "Central Delhi",
-    "South Delhi",
-    "North Delhi",
-    "East Delhi",
-    "West Delhi",
-    "South West Delhi",
-    "North West Delhi",
-    "Dwarka",
-    "Connaught Place",
-    "Saket",
-    "Rohini",
-    "Vasant Kunj",
-    "Lajpat Nagar",
-    "Chanakyapuri",
-  ],
-
-  // Telangana
-  Telangana: [
-    "Hyderabad",
-    "Secunderabad",
-    "Warangal",
-    "Nizamabad",
-    "Karimnagar",
-    "Khammam",
-    "Ramagundam",
-    "Mahbubnagar",
-    "Nalgonda",
-    "Adilabad",
-    "Suryapet",
-    "Miryalaguda",
-    "Siddipet",
-  ],
-
-  // Uttar Pradesh
-  "Uttar Pradesh": [
-    "Lucknow",
-    "Noida",
-    "Greater Noida",
-    "Kanpur",
-    "Ghaziabad",
-    "Agra",
-    "Varanasi",
-    "Prayagraj",
-    "Meerut",
-    "Bareilly",
-    "Aligarh",
-    "Moradabad",
-    "Saharanpur",
-    "Gorakhpur",
-    "Jhansi",
-    "Muzaffarnagar",
-    "Mathura",
-    "Ayodhya",
-    "Firozabad",
-  ],
-
-  // Gujarat
-  Gujarat: [
-    "Ahmedabad",
-    "Surat",
-    "Vadodara",
-    "Rajkot",
-    "Bhavnagar",
-    "Jamnagar",
-    "Gandhinagar",
-    "Junagadh",
-    "Anand",
-    "Navsari",
-    "Morbi",
-    "Bharuch",
-    "Vapi",
-    "Porbandar",
-    "Mehsana",
-    "Bhuj",
-  ],
-
-  // West Bengal
-  "West Bengal": [
-    "Kolkata",
-    "Howrah",
-    "Durgapur",
-    "Asansol",
-    "Siliguri",
-    "Bardhaman",
-    "Malda",
-    "Kharagpur",
-    "Haldia",
-    "Baharampur",
-    "Habra",
-    "Kalyani",
-  ],
-
-  // Kerala
-  Kerala: [
-    "Kochi",
-    "Thiruvananthapuram",
-    "Kozhikode",
-    "Thrissur",
-    "Kollam",
-    "Palakkad",
-    "Alappuzha",
-    "Kannur",
-    "Kottayam",
-    "Malappuram",
-    "Kasaragod",
-    "Pathanamthitta",
-    "Wayanad",
-    "Idukki",
-    "Thalassery",
-  ],
-
-  // Rajasthan
-  Rajasthan: [
-    "Jaipur",
-    "Jodhpur",
-    "Kota",
-    "Bikaner",
-    "Ajmer",
-    "Udaipur",
-    "Bhilwara",
-    "Alwar",
-    "Bharatpur",
-    "Sikar",
-    "Pali",
-    "Sri Ganganagar",
-    "Barmer",
-    "Chittorgarh",
-  ],
-
-  // Punjab
-  Punjab: [
-    "Ludhiana",
-    "Amritsar",
-    "Jalandhar",
-    "Patiala",
-    "Bathinda",
-    "Mohali (SAS Nagar)",
-    "Hoshiarpur",
-    "Batala",
-    "Pathankot",
-    "Moga",
-    "Abohar",
-    "Khanna",
-    "Phagwara",
-  ],
-
-  // Haryana
-  Haryana: [
-    "Gurugram",
-    "Faridabad",
-    "Panipat",
-    "Ambala",
-    "Yamunanagar",
-    "Rohtak",
-    "Hisar",
-    "Karnal",
-    "Sonipat",
-    "Panchkula",
-    "Bhiwani",
-    "Sirsa",
-    "Bahadurgarh",
-    "Rewari",
-    "Palwal",
-  ],
-
-  // Madhya Pradesh
-  "Madhya Pradesh": [
-    "Indore",
-    "Bhopal",
-    "Jabalpur",
-    "Gwalior",
-    "Ujjain",
-    "Sagar",
-    "Dewas",
-    "Satna",
-    "Ratlam",
-    "Rewa",
-    "Katni",
-    "Singrauli",
-    "Burhanpur",
-    "Khandwa",
-  ],
-
-  // Andhra Pradesh
-  "Andhra Pradesh": [
-    "Visakhapatnam",
-    "Vijayawada",
-    "Guntur",
-    "Nellore",
-    "Kurnool",
-    "Rajahmundry",
-    "Tirupati",
-    "Kadapa",
-    "Kakinada",
-    "Anantapur",
-    "Vizianagaram",
-    "Eluru",
-    "Ongole",
-    "Machilipatnam",
-  ],
-
-  // Bihar
-  Bihar: [
-    "Patna",
-    "Gaya",
-    "Bhagalpur",
-    "Muzaffarpur",
-    "Purnia",
-    "Darbhanga",
-    "Bihar Sharif",
-    "Arrah",
-    "Begusarai",
-    "Katihar",
-    "Munger",
-    "Chhapra",
-    "Sasaram",
-  ],
-
-  // Odisha
-  Odisha: [
-    "Bhubaneswar",
-    "Cuttack",
-    "Rourkela",
-    "Berhampur",
-    "Sambalpur",
-    "Puri",
-    "Balasore",
-    "Bhadrak",
-    "Baripada",
-    "Jharsuguda",
-    "Jeypore",
-  ],
-
-  // Assam
-  Assam: [
-    "Guwahati",
-    "Silchar",
-    "Dibrugarh",
-    "Jorhat",
-    "Nagaon",
-    "Tinsukia",
-    "Tezpur",
-    "Bongaigaon",
-    "Karimganj",
-    "Sivasagar",
-  ],
-
-  // Jharkhand
-  Jharkhand: [
-    "Ranchi",
-    "Jamshedpur",
-    "Dhanbad",
-    "Bokaro Steel City",
-    "Deoghar",
-    "Phusro",
-    "Hazaribagh",
-    "Giridih",
-    "Ramgarh",
-    "Medininagar (Daltonganj)",
-  ],
-
-  // Chhattisgarh
-  Chhattisgarh: [
-    "Raipur",
-    "Bhilai",
-    "Bilaspur",
-    "Korba",
-    "Rajnandgaon",
-    "Durg",
-    "Jagdalpur",
-    "Ambikapur",
-    "Raigarh",
-  ],
-
-  // Uttarakhand
-  Uttarakhand: [
-    "Dehradun",
-    "Haridwar",
-    "Roorkee",
-    "Haldwani",
-    "Rudrapur",
-    "Kashipur",
-    "Rishikesh",
-    "Nainital",
-    "Pithoragarh",
-  ],
-
-  // Himachal Pradesh
-  "Himachal Pradesh": [
-    "Shimla",
-    "Dharamshala",
-    "Solan",
-    "Mandi",
-    "Baddi",
-    "Nahan",
-    "Kullu",
-    "Una",
-    "Hamirpur",
-    "Bilaspur",
-  ],
-
-  // Goa
-  Goa: [
-    "Panaji",
-    "Margao",
-    "Vasco da Gama",
-    "Mapusa",
-    "Ponda",
-    "Bicholim",
-    "Curchorem",
-  ],
-
-  // Jammu and Kashmir
-  "Jammu and Kashmir": [
-    "Srinagar",
-    "Jammu",
-    "Anantnag",
-    "Baramulla",
-    "Sopore",
-    "Kathua",
-    "Udhampur",
-  ],
-
-  // Chandigarh
-  Chandigarh: [
-    "Chandigarh",
-  ],
-
-  // Puducherry
-  Puducherry: [
-    "Puducherry",
-    "Karaikal",
-    "Mahe",
-    "Yanam",
-  ],
-
-  // Tripura
-  Tripura: [
-    "Agartala",
-    "Dharmanagar",
-    "Udaipur",
-    "Kailashahar",
-  ],
-
-  // Meghalaya
-  Meghalaya: [
-    "Shillong",
-    "Tura",
-    "Jowai",
-    "Nongpoh",
-  ],
-
-  // Manipur
-  Manipur: [
-    "Imphal",
-    "Thoubal",
-    "Bishnupur",
-    "Churachandpur",
-  ],
-
-  // Nagaland
-  Nagaland: [
-    "Kohima",
-    "Dimapur",
-    "Mokokchung",
-    "Tuensang",
-  ],
-
-  // Mizoram
-  Mizoram: [
-    "Aizawl",
-    "Lunglei",
-    "Champhai",
-    "Serchhip",
-  ],
-
-  // Arunachal Pradesh
-  "Arunachal Pradesh": [
-    "Itanagar",
-    "Naharlagun",
-    "Pasighat",
-    "Tawang",
-    "Ziro",
-  ],
-
-  // Sikkim
-  Sikkim: [
-    "Gangtok",
-    "Namchi",
-    "Gyalshing",
-    "Mangan",
-  ],
-
-  // Ladakh
-  Ladakh: [
-    "Leh",
-    "Kargil",
-  ],
-
-  // Andaman and Nicobar Islands
-  "Andaman and Nicobar Islands": [
-    "Port Blair",
-  ],
-
-  // Dadra and Nagar Haveli and Daman and Diu
-  "Dadra and Nagar Haveli and Daman and Diu": [
-    "Daman",
-    "Diu",
-    "Silvassa",
-  ],
-
-  // Lakshadweep
-  Lakshadweep: [
-    "Kavaratti",
-    "Agatti",
-    "Andrott",
-  ],
-
-  // International States / Cities
-  California: ["Los Angeles", "San Francisco", "San Jose", "San Diego", "Sacramento", "Oakland", "Palo Alto", "Irvine"],
-  "New York": ["New York City", "Buffalo", "Rochester", "Albany", "Syracuse", "White Plains"],
-  Texas: ["Houston", "Austin", "Dallas", "Fort Worth", "San Antonio", "Plano"],
-  Florida: ["Miami", "Orlando", "Tampa", "Jacksonville", "Fort Lauderdale"],
-  Washington: ["Seattle", "Bellevue", "Redmond", "Tacoma", "Spokane"],
-  Illinois: ["Chicago", "Naperville", "Aurora", "Rockford", "Springfield"],
-  Massachusetts: ["Boston", "Cambridge", "Worcester", "Springfield"],
-  "New Jersey": ["Newark", "Jersey City", "Princeton", "Hoboken", "Paterson"],
-  Georgia: ["Atlanta", "Savannah", "Augusta", "Athens"],
-  Virginia: ["Richmond", "Arlington", "Alexandria", "Norfolk", "Virginia Beach"],
-
-  England: ["London", "Manchester", "Birmingham", "Leeds", "Liverpool", "Bristol", "Cambridge", "Oxford"],
-  Scotland: ["Edinburgh", "Glasgow", "Aberdeen", "Dundee"],
-  Wales: ["Cardiff", "Swansea", "Newport"],
-  "Northern Ireland": ["Belfast", "Derry"],
-
-  Dubai: ["Dubai City", "DIFC", "Business Bay", "Downtown Dubai", "Deira", "Jumeirah", "Dubai Marina", "Al Barsha"],
-  "Abu Dhabi": ["Abu Dhabi City", "Al Ain", "Al Dhafra", "ADGM", "Yas Island", "Saadiyat Island"],
-  Sharjah: ["Sharjah City", "Al Majaz", "Khorfakkan"],
-  Ajman: ["Ajman City"],
-  "Ras Al Khaimah": ["Ras Al Khaimah City"],
-  Fujairah: ["Fujairah City"],
-  "Umm Al Quwain": ["Umm Al Quwain City"],
-
-  "Central Region": ["Downtown Core", "Marina Bay", "Orchard", "Raffles Place", "Tanjong Pagar"],
-  "East Region": ["Changi", "Tampines", "Bedok", "Pasir Ris"],
-  "North Region": ["Woodlands", "Yishun", "Sembawang"],
-  "North-East Region": ["Ang Mo Kio", "Hougang", "Sengkang", "Punggol"],
-  "West Region": ["Jurong East", "Jurong West", "Clementi", "Boon Lay"],
-
-  Ontario: ["Toronto", "Ottawa", "Mississauga", "Brampton", "Hamilton", "Waterloo"],
-  "British Columbia": ["Vancouver", "Victoria", "Surrey", "Burnaby", "Richmond"],
-  Quebec: ["Montreal", "Quebec City", "Laval", "Gatineau"],
-  Alberta: ["Calgary", "Edmonton", "Red Deer"],
-
-  "New South Wales": ["Sydney", "Newcastle", "Wollongong"],
-  Victoria: ["Melbourne", "Geelong", "Ballarat"],
-  Queensland: ["Brisbane", "Gold Coast", "Cairns"],
-  "Western Australia": ["Perth", "Fremantle"],
-
-  Bavaria: ["Munich", "Nuremberg", "Augsburg"],
-  Berlin: ["Berlin"],
-  Hesse: ["Frankfurt", "Wiesbaden", "Kassel"],
-  "North Rhine-Westphalia": ["Cologne", "Dusseldorf", "Dortmund", "Essen"],
-};
-
-/**
- * Returns list of states/territories for a country
- */
-export function getStatesForCountry(country: string = "India"): string[] {
-  return STATES_BY_COUNTRY[country] || [];
+function findCountry(countryNameOrCode: string = ""): ICountry | undefined {
+  const query = (countryNameOrCode || "").trim().toLowerCase();
+  if (!query) return undefined;
+  return allRawCountries.find(
+    (c) => c.isoCode.toLowerCase() === query || c.name.toLowerCase() === query
+  );
 }
 
-/**
- * Returns list of cities for a given state
- */
-export function getCitiesForState(state: string, country: string = "India"): string[] {
-  if (!state) return [];
-  return CITIES_BY_STATE[state] || [];
+function findState(countryIso: string, stateNameOrCode: string = ""): IState | undefined {
+  const query = (stateNameOrCode || "").trim().toLowerCase();
+  if (!query) return undefined;
+  const states = State.getStatesOfCountry(countryIso);
+  return states.find(
+    (s) => s.isoCode.toLowerCase() === query || s.name.toLowerCase() === query
+  );
 }
 
-/**
- * Checks whether a given city exists in the selected state's verified list
- */
+export function getStatesForCountry(countryNameOrCode: string = "India"): string[] {
+  const c = findCountry(countryNameOrCode) || findCountry("India");
+  if (!c) return [];
+  const states = State.getStatesOfCountry(c.isoCode);
+  return states.map((s) => s.name);
+}
+
+export function getCitiesForState(stateNameOrCode: string, countryNameOrCode: string = "India"): string[] {
+  const c = findCountry(countryNameOrCode) || findCountry("India");
+  if (!c) return [];
+  const s = findState(c.isoCode, stateNameOrCode);
+  if (!s) return [];
+  const cities = City.getCitiesOfState(c.isoCode, s.isoCode);
+  const uniqueNames = Array.from(new Set(cities.map((city) => city.name)));
+  return uniqueNames;
+}
+
 export function isCityInState(city: string, state: string, country: string = "India"): boolean {
   if (!city || !state) return false;
-  const list = getCitiesForState(state, country);
-  if (list.length === 0) {
-    // If state has no hardcoded list, any non-empty string is accepted
-    return city.trim().length >= 2;
-  }
-  return list.some((c) => c.toLowerCase() === city.trim().toLowerCase());
+  const cities = getCitiesForState(state, country);
+  return cities.some((c) => c.toLowerCase() === city.trim().toLowerCase());
 }
 
-/**
- * Formats city, state, country into a unified string: "Coimbatore, Tamil Nadu, India"
- */
-export function formatLocationString(city?: string, state?: string, country?: string): string {
-  const parts = [city, state, country].map((s) => (s || "").trim()).filter(Boolean);
+export function formatLocationString(city: string, state: string, country: string = "India"): string {
+  const parts = [city, state, country].map((p) => (p || "").trim()).filter(Boolean);
   return parts.join(", ");
 }
 
-/**
- * Parses a combined location string into constituent parts:
- * e.g. "Coimbatore, Tamil Nadu, India" -> { city: "Coimbatore", state: "Tamil Nadu", country: "India" }
- * e.g. "California, United States" -> { city: "", state: "California", country: "United States" }
- */
 export function parseLocationString(location: string = ""): {
   country: string;
   state: string;
@@ -712,38 +96,31 @@ export function parseLocationString(location: string = ""): {
   const parts = trimmed.split(/[,/]+/).map((p) => p.trim()).filter(Boolean);
 
   if (parts.length === 1) {
-    // Check if it's a known country
-    const matchedCountry = COUNTRIES.find((c) => c.toLowerCase() === parts[0].toLowerCase());
+    const matchedCountry = findCountry(parts[0]);
     if (matchedCountry) {
-      return { country: matchedCountry, state: "", city: "" };
+      return { country: matchedCountry.name, state: "", city: "" };
     }
-    // Check if it's a known state
-    for (const [countryName, states] of Object.entries(STATES_BY_COUNTRY)) {
-      const matchedState = states.find((s) => s.toLowerCase() === parts[0].toLowerCase());
-      if (matchedState) {
-        return { country: countryName, state: matchedState, city: "" };
-      }
+    // Check if it's an Indian state
+    const indiaStates = getStatesForCountry("India");
+    const matchedState = indiaStates.find((s) => s.toLowerCase() === parts[0].toLowerCase());
+    if (matchedState) {
+      return { country: "India", state: matchedState, city: "" };
     }
-    // Default to city in India
     return { country: "India", state: "", city: parts[0] };
   }
 
   if (parts.length === 2) {
-    // Check if the 2nd part is a known country (e.g. "California, United States" or "Tamil Nadu, India")
-    const matchedCountry = COUNTRIES.find((c) => c.toLowerCase() === parts[1].toLowerCase());
+    const matchedCountry = findCountry(parts[1]);
     if (matchedCountry) {
-      const statesOfCountry = STATES_BY_COUNTRY[matchedCountry] || [];
+      const statesOfCountry = getStatesForCountry(matchedCountry.name);
       const matchedState = statesOfCountry.find((s) => s.toLowerCase() === parts[0].toLowerCase());
       if (matchedState) {
-        // e.g. "California, United States" -> state: "California", city: ""
-        return { country: matchedCountry, state: matchedState, city: "" };
+        return { country: matchedCountry.name, state: matchedState, city: "" };
       }
-      // Or e.g. "Coimbatore, India" -> city: "Coimbatore", state: ""
-      return { country: matchedCountry, state: "", city: parts[0] };
+      return { country: matchedCountry.name, state: "", city: parts[0] };
     }
 
-    // Check if 2nd part is a known state in India (e.g. "Coimbatore, Tamil Nadu")
-    const indiaStates = STATES_BY_COUNTRY["India"] || [];
+    const indiaStates = getStatesForCountry("India");
     const matchedIndiaState = indiaStates.find((s) => s.toLowerCase() === parts[1].toLowerCase());
     if (matchedIndiaState) {
       return { country: "India", state: matchedIndiaState, city: parts[0] };
@@ -752,12 +129,49 @@ export function parseLocationString(location: string = ""): {
     return { country: "India", state: parts[1], city: parts[0] };
   }
 
-  // 3 or more parts: e.g. "Coimbatore, Tamil Nadu, India"
   const lastPart = parts[parts.length - 1];
   const secondLastPart = parts[parts.length - 2];
-  const matchedCountry = COUNTRIES.find((c) => c.toLowerCase() === lastPart.toLowerCase()) || lastPart;
+  const matchedCountry = findCountry(lastPart)?.name || lastPart;
   const state = secondLastPart;
   const city = parts.slice(0, parts.length - 2).join(", ");
 
   return { country: matchedCountry, state, city };
+}
+
+// ======================== DIAL CODES ========================
+
+export function getAllDialCodes(): DialCodeOption[] {
+  const priorityCodes = ["IN", "US", "GB", "AE", "SG", "CA", "AU", "DE"];
+  
+  const mapped: DialCodeOption[] = allRawCountries
+    .filter((c) => Boolean(c.phonecode))
+    .map((c) => ({
+      name: c.name,
+      code: c.isoCode,
+      dialCode: c.phonecode.startsWith("+") ? c.phonecode : `+${c.phonecode}`,
+      flag: c.flag || "🌐",
+    }));
+
+  const priorityItems = priorityCodes
+    .map((code) => mapped.find((m) => m.code === code))
+    .filter((item): item is DialCodeOption => Boolean(item));
+
+  const otherItems = mapped
+    .filter((m) => !priorityCodes.includes(m.code))
+    .sort((a, b) => a.name.localeCompare(b.name));
+
+  return [...priorityItems, ...otherItems];
+}
+
+export function getDialCodeForCountry(countryNameOrCode: string = "India"): DialCodeOption {
+  const c = findCountry(countryNameOrCode) || findCountry("India");
+  if (!c) {
+    return { name: "India", code: "IN", dialCode: "+91", flag: "🇮🇳" };
+  }
+  return {
+    name: c.name,
+    code: c.isoCode,
+    dialCode: c.phonecode.startsWith("+") ? c.phonecode : `+${c.phonecode}`,
+    flag: c.flag || "🌐",
+  };
 }

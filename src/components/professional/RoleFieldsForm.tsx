@@ -16,8 +16,12 @@ import {
 } from "@/lib/validation";
 import SearchableRoleSelect from "./SearchableRoleSelect";
 import SearchableSelect from "./SearchableSelect";
-import MultiSelectChips from "./MultiSelectChips";
+import MultiSelectChips, { MASTER_PRACTICE_AREAS } from "./MultiSelectChips";
 import DocumentUploader from "./DocumentUploader";
+import PhoneDialInput from "./PhoneDialInput";
+import ResumeUploader from "./ResumeUploader";
+import ExperienceSection from "./ExperienceSection";
+import EducationSection from "./EducationSection";
 import {
   User,
   Mail,
@@ -325,47 +329,17 @@ export default function RoleFieldsForm({
             )}
           </div>
 
-          {/* 4. Phone Number */}
-          <div className="w-full">
-            <label className="block text-sm font-bold text-slate-800 mb-1.5">
-              Mobile Number <span className="text-red-500">*</span>
-            </label>
-            <div className="relative flex items-center">
-              <div className="absolute left-3.5 top-1/2 -translate-y-1/2 flex items-center gap-1 text-slate-500 text-xs font-semibold">
-                <span>+91</span>
-              </div>
-              <input
-                type="tel"
-                value={formData.phone}
-                onChange={(e) => onFieldChange("phone", e.target.value)}
-                placeholder="9876543210"
-                maxLength={10}
-                className={`w-full pl-14 pr-24 py-3 bg-white rounded-2xl border text-sm focus:outline-none transition-all ${
-                  fieldErrors.phone
-                    ? "border-red-400 ring-2 ring-red-100 bg-red-50/10"
-                    : "border-slate-200 focus:border-[#0055F6] focus:ring-4 focus:ring-[#0055F6]/10"
-                }`}
-              />
-              <div className="absolute right-2 top-1/2 -translate-y-1/2">
-                {formData.isPhoneVerified ? (
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200 flex items-center gap-1">
-                    <CheckCircle2 className="w-3 h-3" /> Verified
-                  </span>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onOpenVerify("phone")}
-                    className="text-xs font-bold text-[#0055F6] hover:bg-blue-50 px-2.5 py-1 rounded-lg transition-colors"
-                  >
-                    Verify OTP
-                  </button>
-                )}
-              </div>
-            </div>
-            {fieldErrors.phone && (
-              <p className="text-xs text-red-500 mt-1 font-medium">{fieldErrors.phone}</p>
-            )}
-          </div>
+          {/* 4. Phone Number with Searchable Dial Code */}
+          <PhoneDialInput
+            phone={formData.phone || ""}
+            dialCode={formData.dialCode || "+91"}
+            selectedCountry={currentCountry}
+            onChangePhone={(val) => onFieldChange("phone", val)}
+            onChangeDialCode={(val) => onFieldChange("dialCode", val)}
+            error={fieldErrors.phone}
+            isVerified={formData.isPhoneVerified}
+            onOpenVerify={() => onOpenVerify("phone")}
+          />
 
           {/* 5. Cascading Office Location: Country, State, City */}
           <div className="w-full md:col-span-2 space-y-2 pt-1">
@@ -499,53 +473,31 @@ export default function RoleFieldsForm({
           </div>
         </div>
 
-        {/* Profile Photo Uploader */}
-        <div className="p-4 bg-slate-50/60 rounded-2xl border border-slate-200/80">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 overflow-hidden flex items-center justify-center shrink-0 shadow-sm">
-                {formData.photoUrl ? (
-                  <img
-                    src={formData.photoUrl}
-                    alt="Profile Preview"
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <Camera className="w-5 h-5 text-slate-400" />
-                )}
-              </div>
-              <div>
-                <label className="block text-sm font-bold text-slate-900">
-                  Profile Photo <span className="text-red-500">*</span>
-                </label>
-                <p className="text-xs text-slate-500">
-                  Professional headshot. JPG, JPEG, PNG or WEBP (Max 5 MB).
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <label className="cursor-pointer px-4 py-2 bg-[#0055F6] hover:bg-[#0047D4] text-white rounded-xl text-xs font-bold transition-all shadow-sm">
-                Browse Photo
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={onPhotoUpload}
-                  className="hidden"
-                />
-              </label>
-              <button
-                type="button"
-                onClick={onUsePresetPhoto}
-                className="px-3.5 py-2 bg-white border border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl text-xs font-semibold hover:bg-slate-50 transition-all"
-              >
-                Use Sample Photo
-              </button>
-            </div>
-          </div>
-          {fieldErrors.photoUrl && (
-            <p className="text-xs text-red-500 mt-2 font-medium">{fieldErrors.photoUrl}</p>
-          )}
+        {/* Resume Uploader (Optional) */}
+        <div className="pt-2">
+          <ResumeUploader
+            resumeName={formData.resumeName}
+            resumeSize={formData.resumeSize}
+            resumeUrl={formData.resumeUrl}
+            onUpload={(name, size, url) => {
+              if (onMultipleFieldsChange) {
+                onMultipleFieldsChange({ resumeName: name, resumeSize: size, resumeUrl: url });
+              } else {
+                onFieldChange("resumeName", name);
+                onFieldChange("resumeSize", size);
+                onFieldChange("resumeUrl", url);
+              }
+            }}
+            onRemove={() => {
+              if (onMultipleFieldsChange) {
+                onMultipleFieldsChange({ resumeName: "", resumeSize: undefined, resumeUrl: "" });
+              } else {
+                onFieldChange("resumeName", "");
+                onFieldChange("resumeSize", undefined);
+                onFieldChange("resumeUrl", "");
+              }
+            }}
+          />
         </div>
       </div>
     );
@@ -1287,6 +1239,17 @@ export default function RoleFieldsForm({
             </div>
           </div>
         )}
+
+        {/* Repeatable Work Experience and Education Sections */}
+        <ExperienceSection
+          experiences={formData.workExperiences || []}
+          onChange={(list) => onFieldChange("workExperiences", list)}
+        />
+
+        <EducationSection
+          educationList={formData.educationEntries || []}
+          onChange={(list) => onFieldChange("educationEntries", list)}
+        />
       </div>
     );
   }
@@ -1323,57 +1286,7 @@ export default function RoleFieldsForm({
                 onFieldChange("practiceAreas", items);
               }
             }}
-            presetSuggestions={
-              role === "Advocate"
-                ? [
-                    "Corporate Law",
-                    "Civil Litigation",
-                    "Commercial Arbitration",
-                    "White Collar Defense",
-                    "IP & Patent Disputes",
-                    "NCLT & Insolvency",
-                    "Tax Litigation",
-                  ]
-                : role === "Chartered Accountant (CA)"
-                ? [
-                    "Statutory Audit",
-                    "Direct Taxation",
-                    "GST & Indirect Taxes",
-                    "Forensic Audit",
-                    "Transfer Pricing",
-                    "Corporate Advisory",
-                  ]
-                : role === "Company Secretary (CS)"
-                ? [
-                    "Board Governance",
-                    "Secretarial Audit",
-                    "SEBI LODR Compliance",
-                    "FEMA Filings",
-                    "NCLT Representations",
-                  ]
-                : role === "Cost and Management Accountant (CMA)"
-                ? [
-                    "Cost Auditing",
-                    "Marginal Costing",
-                    "Activity Based Costing",
-                    "Internal Audit",
-                    "Supply Chain Financials",
-                  ]
-                : role === "Legal Consultant"
-                ? [
-                    "Cross-Border Transactions",
-                    "Commercial Contracts",
-                    "Tech & AI Policy",
-                    "M&A Due Diligence",
-                    "Regulatory Risk",
-                  ]
-                : [
-                    "Insolvency & Restructuring",
-                    "Asset Valuation under IBC",
-                    "Patent Drafting",
-                    "Forensic Investigations",
-                  ]
-            }
+            presetSuggestions={MASTER_PRACTICE_AREAS}
             error={
               fieldErrors.practiceAreas ||
               fieldErrors.legalPracticeAreas ||
@@ -1419,44 +1332,7 @@ export default function RoleFieldsForm({
                 onFieldChange("specializations", items);
               }
             }}
-            presetSuggestions={
-              role === "Advocate"
-                ? [
-                    "Drafting & Pleading",
-                    "Appellate Advocacy",
-                    "Cross-Border M&A",
-                    "Data Protection",
-                    "Contract Negotiation",
-                  ]
-                : role === "Chartered Accountant (CA)"
-                ? [
-                    "MCA Filings",
-                    "Ind AS / IFRS",
-                    "Business Valuation",
-                    "Startup Advisory",
-                    "Due Diligence",
-                  ]
-                : role === "Company Secretary (CS)"
-                ? [
-                    "Board Meetings",
-                    "Annual Secretarial Returns",
-                    "ESOP Management",
-                    "Insider Trading Regulations",
-                  ]
-                : role === "Cost and Management Accountant (CMA)"
-                ? [
-                    "Cost Reduction",
-                    "Budgetary Planning",
-                    "Working Capital Strategy",
-                    "Capital Budgeting",
-                  ]
-                : [
-                    "Contract Review",
-                    "Regulatory Assessment",
-                    "Policy Strategy",
-                    "Risk Auditing",
-                  ]
-            }
+            presetSuggestions={MASTER_PRACTICE_AREAS}
             error={
               fieldErrors.legalSpecializations ||
               fieldErrors.corporateComplianceExpertise ||

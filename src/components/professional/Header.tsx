@@ -2,7 +2,10 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { Bell, HelpCircle, ChevronDown, User, ShieldCheck, LogOut, Menu } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { Bell, HelpCircle, ChevronDown, User, LogOut, Menu } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
+import { getSession, clearSession } from "@/lib/mockStore";
 
 interface HeaderProps {
   isSidebarOpen?: boolean;
@@ -10,6 +13,7 @@ interface HeaderProps {
 }
 
 export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSidebar }: HeaderProps) {
+  const router = useRouter();
   const [showDropdown, setShowDropdown] = useState(false);
   const [userProfile, setUserProfile] = useState<{
     fullName: string;
@@ -23,68 +27,67 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
     photoUrl: "",
   });
 
-  // Sync profile function from localStorage and fallback to API
-  const loadProfile = async () => {
-    let parsed: any = null;
+  const loadProfile = () => {
+    let fullName = "";
+    let professionalTitle = "";
+    let email = "";
+    let photoUrl = "";
+
+    // 1. Check session
+    const session = getSession();
+    if (session?.user) {
+      fullName = session.user.fullName || "";
+      email = session.user.email || "";
+      professionalTitle = session.user.role || "";
+    }
+
+    // 2. Check saved profile
     try {
       const saved = localStorage.getItem("counselcore_user_profile");
       if (saved) {
-        parsed = JSON.parse(saved);
+        const parsed = JSON.parse(saved);
+        if (parsed.fullName) fullName = parsed.fullName;
+        if (parsed.professionalTitle || parsed.role) {
+          professionalTitle = parsed.professionalTitle || parsed.role;
+        }
+        if (parsed.email) email = parsed.email;
+        if (parsed.photoUrl) photoUrl = parsed.photoUrl;
       }
     } catch (e) {
       // ignore
     }
 
-    if (!parsed || !parsed.fullName) {
-      try {
-        const res = await fetch("/api/profile");
-        const json = await res.json();
-        if (json.success && json.profile && (json.profile.fullName || json.profile.role)) {
-          parsed = json.profile;
-        }
-      } catch (e) {
-        // ignore
-      }
-    }
-
-    if (parsed && (parsed.fullName || parsed.role)) {
-      setUserProfile({
-        fullName: parsed.fullName || "Professional User",
-        professionalTitle: parsed.professionalTitle || parsed.role || "Professional",
-        email: parsed.email || "",
-        photoUrl: parsed.photoUrl || "",
-      });
-    } else {
-      setUserProfile({
-        fullName: "",
-        professionalTitle: "",
-        email: "",
-        photoUrl: "",
-      });
-    }
+    setUserProfile({
+      fullName: fullName || "Professional User",
+      professionalTitle: professionalTitle || "Verified Counsel",
+      email: email || "counsel@counselcore.com",
+      photoUrl,
+    });
   };
 
   useEffect(() => {
     loadProfile();
-
-    // Listen to custom live update event triggered on Save Changes
-    const handleProfileUpdate = () => {
-      loadProfile();
-    };
-
-    window.addEventListener("counselcore_profile_updated", handleProfileUpdate);
-    window.addEventListener("storage", handleProfileUpdate);
+    window.addEventListener("counselcore_profile_updated", loadProfile);
+    window.addEventListener("counselcore_store_updated", loadProfile);
+    window.addEventListener("storage", loadProfile);
 
     return () => {
-      window.removeEventListener("counselcore_profile_updated", handleProfileUpdate);
-      window.removeEventListener("storage", handleProfileUpdate);
+      window.removeEventListener("counselcore_profile_updated", loadProfile);
+      window.removeEventListener("counselcore_store_updated", loadProfile);
+      window.removeEventListener("storage", loadProfile);
     };
   }, []);
 
+  const handleLogout = () => {
+    setShowDropdown(false);
+    clearSession();
+    router.push("/");
+  };
+
   return (
-    <header className="w-full flex items-center justify-between py-2.5 sm:py-4 px-3 sm:px-6 lg:px-8 border-b border-slate-100 bg-white/80 backdrop-blur-md sticky top-0 z-20 shrink-0">
-      {/* Left side: Toggle button + Portal Label */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+    <header className="w-full flex items-center justify-between py-2.5 sm:py-3.5 px-3 sm:px-6 lg:px-8 border-b border-slate-100 bg-white/90 backdrop-blur-md sticky top-0 z-20 shrink-0">
+      {/* Left side: Toggle button + Logo */}
+      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
@@ -96,12 +99,10 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
             <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         )}
-        <div className="leading-tight">
-          <span className="text-xs sm:text-base font-bold text-slate-800 tracking-tight">
-            CounselCore
-          </span>
-          <span className="text-xs text-slate-400 font-semibold ml-2 hidden sm:inline">
-            • Professional Portal
+        <div className="flex items-center gap-2">
+          <Logo size="sm" />
+          <span className="text-xs text-slate-500 font-semibold hidden sm:inline border-l border-slate-200 pl-2">
+            Professional Portal
           </span>
         </div>
       </div>
@@ -116,7 +117,7 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
           <Bell className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
         </button>
 
-        {/* Help Circle (Hidden on ultra-small 320px screens to preserve layout) */}
+        {/* Help Circle */}
         <Link
           href="/professional/support"
           title="Support & Help"
@@ -135,6 +136,7 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
           >
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs overflow-hidden border border-slate-200 shrink-0">
               {userProfile.photoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img 
                   src={userProfile.photoUrl} 
                   alt={userProfile.fullName || "User"} 
@@ -167,26 +169,27 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
                 onClick={() => setShowDropdown(false)} 
                 className="fixed inset-0 z-40" 
               />
-              <div className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
+              <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2">
                 <div className="px-4 py-2 border-b border-slate-100">
-                  <p className="text-xs font-semibold text-slate-400 uppercase">Signed in as</p>
-                  <p className="text-sm font-bold text-slate-800 truncate">{userProfile.email || "Professional"}</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Signed in as</p>
+                  <p className="text-xs sm:text-sm font-bold text-slate-800 truncate mt-0.5">{userProfile.email}</p>
                 </div>
+                {/* As required: ONLY "Edit Profile" and "Logout" */}
                 <Link
                   href="/professional/profile"
                   onClick={() => setShowDropdown(false)}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-[#0055F6]"
+                  className="flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-blue-50 hover:text-[#0055F6] transition-colors"
                 >
-                  <User className="w-4 h-4" /> Edit Profile Credentials
+                  <User className="w-4 h-4" /> Edit Profile
                 </Link>
                 <div className="border-t border-slate-100 my-1"></div>
-                <Link
-                  href="/"
-                  onClick={() => setShowDropdown(false)}
-                  className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="w-full text-left flex items-center gap-2.5 px-4 py-2.5 text-xs sm:text-sm font-semibold text-red-600 hover:bg-red-50 transition-colors"
                 >
-                  <LogOut className="w-4 h-4" /> Switch Role / Logout
-                </Link>
+                  <LogOut className="w-4 h-4" /> Logout
+                </button>
               </div>
             </>
           )}

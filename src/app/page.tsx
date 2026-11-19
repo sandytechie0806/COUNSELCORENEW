@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { Logo } from "@/components/ui/Logo";
 import {
   ArrowRight,
   Play,
@@ -183,7 +184,7 @@ export default function LandingPage() {
             : "-translate-y-28 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="max-w-[1240px] mx-auto flex items-center justify-between gap-3">
+        <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
           {/* Left Brand Badge */}
           <Link
             href="/"
@@ -191,14 +192,9 @@ export default function LandingPage() {
               e.preventDefault();
               handleNavClick("home");
             }}
-            className="flex items-center gap-2.5 px-3.5 sm:px-4 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
+            className="flex items-center gap-2.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5 group hover:bg-white hover:border-blue-400/50 hover:shadow-xl transition-all shrink-0 select-none"
           >
-            <div className="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-gradient-to-tr from-[#0055F6] via-blue-500 to-indigo-500 flex items-center justify-center text-white shadow-xs group-hover:scale-105 transition-transform">
-              <Scale className="w-3 h-3 sm:w-3.5 sm:h-3.5" />
-            </div>
-            <span className="text-sm sm:text-base font-black tracking-tight text-slate-900 pr-1">
-              Counsel<span className="text-[#0055F6] ml-[2.5px]">Core</span>
-            </span>
+            <Logo size="sm" />
           </Link>
 
           {/* Center White Translucent Capsule Pill (Desktop) */}
@@ -228,7 +224,7 @@ export default function LandingPage() {
           {/* Right Action Pill Buttons */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
-              href="/select-role"
+              href="/auth?mode=login"
               className="hidden lg:inline-flex px-4 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 text-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-white hover:text-black transition-all shadow-md shadow-slate-900/5"
             >
               Log In
@@ -256,7 +252,7 @@ export default function LandingPage() {
 
         {/* Mobile Dropdown Menu Panel (Translucent White Glass Theme) */}
         {mobileMenuOpen && (
-          <div className="md:hidden max-w-[1240px] mx-auto mt-2.5 p-3.5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="md:hidden w-full max-w-[1600px] mx-auto mt-2.5 p-3.5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col space-y-1">
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
@@ -278,7 +274,7 @@ export default function LandingPage() {
 
             <div className="pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
               <Link
-                href="/select-role"
+                href="/auth?mode=login"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-full py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800 text-center text-xs font-semibold hover:bg-slate-100 transition-all"
               >
@@ -329,7 +325,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content Container (Centered on Mobile, Left-Aligned on Desktop over frosted glass area) */}
-        <div className="relative z-10 w-full max-w-[1280px] mx-auto px-5 sm:px-10 lg:px-16 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
+        <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
           <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
             <ScrollReveal delay={100} direction="up" className="w-full">
               <h1 className="text-3xl sm:text-5xl lg:text-[60px] font-black tracking-tight text-slate-900 leading-[1.1] break-words">
@@ -338,8 +334,8 @@ export default function LandingPage() {
             </ScrollReveal>
 
             <ScrollReveal delay={200} direction="up" className="w-full">
-              <p className="text-base sm:text-xl lg:text-2xl font-medium text-slate-700 leading-snug">
-                On-demand corporate attorneys, chartered accountants, and compliance specialists.
+              <p className="text-base sm:text-[17px] lg:text-[18px] text-slate-700 font-normal leading-relaxed max-w-lg lg:max-w-xl">
+                Connect with verified Advocates, CAs, CSs, and Corporate Advisors for permanent, contract, or project-based roles. Streamlined compliance solutions for modern enterprises.
               </p>
             </ScrollReveal>
 
@@ -369,8 +365,8 @@ export default function LandingPage() {
       </main>
 
       {/* 1. FEATURES SECTION */}
-      <section id="features" className="w-full bg-white py-20 px-6 scroll-mt-24">
-        <div className="max-w-[1200px] mx-auto">
+      <section id="features" className="w-full bg-white py-20 px-4 sm:px-6 lg:px-10 scroll-mt-24">
+        <div className="w-full max-w-[1600px] mx-auto">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
             <div className="text-center max-w-2xl mx-auto mb-14">
@@ -464,8 +460,8 @@ export default function LandingPage() {
       </section>
 
       {/* 2. SOLUTIONS SECTION - Crisp, Catchy & Modern Professional Format */}
-      <section id="solutions" className="w-full bg-[#FAFCFF] py-20 sm:py-24 px-5 sm:px-8 border-t border-slate-100 scroll-mt-24 relative">
-        <div className="max-w-[1220px] mx-auto">
+      <section id="solutions" className="w-full bg-[#FAFCFF] py-20 sm:py-24 px-4 sm:px-6 lg:px-10 border-t border-slate-100 scroll-mt-24 relative">
+        <div className="w-full max-w-[1600px] mx-auto">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
             <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
@@ -617,8 +613,8 @@ export default function LandingPage() {
       </section>
 
       {/* 3. RESOURCES SECTION */}
-      <section id="resources" className="w-full bg-white py-20 px-6 border-t border-slate-100 scroll-mt-24">
-        <div className="max-w-[1200px] mx-auto">
+      <section id="resources" className="w-full bg-white py-20 px-4 sm:px-6 lg:px-10 border-t border-slate-100 scroll-mt-24">
+        <div className="w-full max-w-[1600px] mx-auto">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
             <div className="text-center max-w-2xl mx-auto mb-14">
@@ -718,8 +714,8 @@ export default function LandingPage() {
       </section>
 
       {/* 4. ABOUT SECTION */}
-      <section id="about" className="w-full bg-[#FAFCFF] py-20 px-6 border-t border-slate-100 scroll-mt-24">
-        <div className="max-w-[1200px] mx-auto">
+      <section id="about" className="w-full bg-[#FAFCFF] py-20 px-4 sm:px-6 lg:px-10 border-t border-slate-100 scroll-mt-24">
+        <div className="w-full max-w-[1600px] mx-auto">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
             {/* Left Content Column (7 cols) */}
             <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
@@ -821,14 +817,12 @@ export default function LandingPage() {
       </div>
 
       {/* Footer in CounselCore Signature Blue */}
-      <footer className="w-full bg-[#0055F6] text-white pt-8 pb-10 px-5 sm:px-8">
-        <div className="max-w-[1200px] mx-auto">
+      <footer className="w-full bg-[#0055F6] text-white pt-8 pb-10 px-4 sm:px-6 lg:px-10">
+        <div className="w-full max-w-[1600px] mx-auto">
           <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 pb-8 border-b border-white/20 text-center sm:text-left">
             <div>
-              <span className="text-2xl font-black tracking-tight text-white">
-                Counsel<span className="text-white/80 ml-[2.5px]">Core</span>
-              </span>
-              <p className="text-xs text-blue-100 mt-1 max-w-sm">Connecting Corporates with Legal & Business Experts</p>
+              <Logo variant="white" size="md" />
+              <p className="text-xs text-blue-100 mt-2 max-w-sm">Connecting Corporates with Legal & Business Experts</p>
             </div>
 
             <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-2.5 text-xs font-semibold text-white/90">
@@ -836,7 +830,7 @@ export default function LandingPage() {
               <a href="#solutions" className="hover:text-white transition-colors">Solutions</a>
               <a href="#resources" className="hover:text-white transition-colors">Resources</a>
               <a href="#about" className="hover:text-white transition-colors">About</a>
-              <Link href="/select-role" className="hover:underline transition-colors">Sign In</Link>
+              <Link href="/auth?mode=login" className="hover:underline transition-colors">Sign In</Link>
               <Link
                 href="/select-role"
                 className="px-4 py-1.5 rounded-full bg-white text-[#0055F6] font-bold hover:bg-blue-50 hover:shadow-md transition-all shadow-xs whitespace-nowrap"

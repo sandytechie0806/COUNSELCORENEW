@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import ProfessionalSidebar from "@/components/professional/Sidebar";
 import ProfessionalHeader from "@/components/professional/Header";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
+import { getSession } from "@/lib/mockStore";
 import { Loader2 } from "lucide-react";
 
 export default function ProfessionalLayout({
@@ -24,9 +25,16 @@ export default function ProfessionalLayout({
     }
   }, []);
 
-  // Requirement 7 & 10: Verify terms compliance before allowing access to Dashboard
+  // Verify session and terms compliance before allowing access to Dashboard
   useEffect(() => {
     async function verifyCompliance() {
+      // 0. Verify authenticated session
+      const session = getSession();
+      if (!session) {
+        router.replace("/select-role");
+        return;
+      }
+
       // 1. Fast local verification
       if (isTermsAcceptedLocally("2026.1")) {
         setIsCompliant(true);

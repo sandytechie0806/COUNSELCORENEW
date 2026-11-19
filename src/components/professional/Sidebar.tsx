@@ -5,19 +5,23 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
-  FileText,
+  Search,
   Briefcase,
+  FileText,
   CreditCard,
   HelpCircle,
   LogOut,
   PanelLeftClose,
 } from "lucide-react";
+import { Logo } from "@/components/ui/Logo";
+import { clearSession } from "@/lib/mockStore";
 
-// Strict menu items: Profile & Verification removed as they are completed during onboarding
+// Sidebar order as specified in Phase 5: Dashboard, Jobs, Projects, Applications, Billing, Support Center
 export const menuItems = [
   { name: "Dashboard", href: "/professional/dashboard", icon: LayoutDashboard },
-  { name: "Applications", href: "/professional/applications", icon: FileText },
+  { name: "Jobs", href: "/professional/jobs", icon: Search },
   { name: "Projects", href: "/professional/projects", icon: Briefcase },
+  { name: "Applications", href: "/professional/applications", icon: FileText },
   { name: "Billing", href: "/professional/billing", icon: CreditCard },
   { name: "Support Center", href: "/professional/support", icon: HelpCircle },
 ];
@@ -32,9 +36,8 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
   const router = useRouter();
 
   const handleLogout = () => {
-    if (confirm("Are you sure you want to log out?")) {
-      router.push("/");
-    }
+    clearSession();
+    router.push("/");
   };
 
   return (
@@ -59,33 +62,26 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
           }`}
       >
         <div className="flex flex-col min-h-0">
-          {/* Top Header Card Row with the Toggle Icon button */}
-          <div className="flex items-center justify-between px-2 pt-1 pb-6 mb-3 shrink-0 border-b border-white/10">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm shrink-0">
-                <Briefcase className="w-5 h-5 text-white" />
-              </div>
-              <div className="leading-tight">
-                <span className="text-[17px] font-bold tracking-tight block text-white">
-                  Professional
-                </span>
-                <span className="text-xs text-blue-200 tracking-wider uppercase font-semibold">
-                  Portal
-                </span>
-              </div>
-            </div>
+          {/* Top Header Card Row with Logo + Professional Portal caption */}
+          <div className="flex items-center justify-between px-2 pt-1 pb-5 mb-3 shrink-0 border-b border-white/10">
+            <Link href="/professional/dashboard" className="flex flex-col min-w-0 pr-2">
+              <Logo variant="white" size="sm" />
+              <span className="text-xs text-blue-200 tracking-wider font-semibold block mt-1">
+                Professional Portal
+              </span>
+            </Link>
 
             {/* Toggle Icon button to collapse menu */}
             <button
               onClick={onToggle}
               title="Close Menu"
-              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all border border-white/20 pointer-events-auto shadow-sm"
+              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all border border-white/20 pointer-events-auto shadow-sm shrink-0"
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>
           </div>
 
-          {/* Clean Navigation Items with Independent Scrolling & No Scroll Chaining */}
+          {/* Clean Navigation Items with Independent Scrolling */}
           <nav className="space-y-2 overflow-y-auto overscroll-y-contain pr-1 pt-2">
             {menuItems.map((item) => {
               const Icon = item.icon;
@@ -100,7 +96,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
                       onToggle();
                     }
                   }}
-                  className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14.5px] font-medium transition-all duration-200 ${
+                  className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14px] font-medium transition-all duration-200 ${
                     isActive
                       ? "bg-white text-[#0055F6] font-bold shadow-md shadow-black/10 translate-x-1"
                       : "text-blue-100 hover:bg-white/10 hover:text-white"
@@ -118,11 +114,11 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
           </nav>
         </div>
 
-        {/* Logout button fixed at the bottom */}
+        {/* Logout button fixed at bottom */}
         <div className="pt-4 border-t border-white/15 shrink-0 mt-2">
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14.5px] font-medium text-blue-200 hover:bg-red-500/20 hover:text-white transition-all"
+            className="w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14px] font-medium text-blue-200 hover:bg-red-500/20 hover:text-white transition-all"
           >
             <LogOut className="w-5 h-5 shrink-0" />
             <span>Logout</span>

@@ -28,9 +28,13 @@ import {
 } from "@/lib/validation";
 import { safeSaveProfileLocally } from "@/lib/storage";
 import RoleFieldsForm from "@/components/professional/RoleFieldsForm";
+import { useToast } from "@/components/ui/Toast";
+import { Logo } from "@/components/ui/Logo";
+import { getSession } from "@/lib/mockStore";
 
 export default function OnboardingProfilePage() {
   const router = useRouter();
+  const { showToast } = useToast();
   const [currentTab, setCurrentTab] = useState<number>(1);
   const [attemptedSubmit, setAttemptedSubmit] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -59,6 +63,19 @@ export default function OnboardingProfilePage() {
   });
 
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
+
+  // Prefill session credentials if available
+  useEffect(() => {
+    const session = getSession();
+    if (session?.user) {
+      setFormData((prev) => ({
+        ...prev,
+        fullName: prev.fullName || session.user.fullName || "",
+        email: prev.email || session.user.email || "",
+        isEmailVerified: true,
+      }));
+    }
+  }, []);
 
   // Dynamic validation for the selected role
   const validationResult = useMemo(() => {
@@ -162,7 +179,6 @@ export default function OnboardingProfilePage() {
     if (currentTab === 1) {
       if (!status.role) newErrors.role = latestValidation.errors.role || "Please select your Professional Role.";
       if (!status.fullName) newErrors.fullName = latestValidation.errors.fullName || "Full Name is required.";
-      if (!status.photoUrl) newErrors.photoUrl = latestValidation.errors.photoUrl || "Profile Photo is required.";
       if (!status.email) newErrors.email = latestValidation.errors.email || "Email Address is required.";
       if (!status.phone) newErrors.phone = latestValidation.errors.phone || "Phone Number is required.";
       if (!status.country) newErrors.country = latestValidation.errors.country || "Country is required.";
@@ -301,7 +317,7 @@ export default function OnboardingProfilePage() {
           if (response.status === 422 || result.errors) {
             setFieldErrors(result.errors || {});
             setIsSubmitting(false);
-            alert(result.message || "Validation failed. Please correct the marked fields.");
+            showToast(result.message || "Validation failed. Please correct the marked fields.", "error");
             return;
           }
           // If server had a storage warning but data is valid, proceed with resilient local persistence
@@ -372,9 +388,7 @@ export default function OnboardingProfilePage() {
       {/* Full Width Clean Top Navbar */}
       <header className="w-full px-4 sm:px-12 lg:px-16 py-4 sm:py-6 flex items-center justify-between border-b border-slate-100">
         <Link href="/" className="flex items-center select-none">
-          <span className="text-xl sm:text-2xl font-black tracking-tight text-black">
-            Counsel<span className="text-[#0055F6]">Core</span>
-          </span>
+          <Logo size="sm" />
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <span className="text-xs font-bold text-slate-500 hidden sm:inline">
