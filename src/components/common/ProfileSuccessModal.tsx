@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface ProfileSuccessModalProps {
   isOpen: boolean;
@@ -9,15 +10,27 @@ interface ProfileSuccessModalProps {
 }
 
 /**
- * Full-screen minimal Lottie-style profile update success animation
- * Renders ONLY a pure white full-screen background with a centered blue circular outline
- * and an animated blue checkmark inside it.
+ * Full-screen minimal Lottie-style profile update success animation.
+ * Portaled directly to document.body to guarantee 100% viewport coverage
+ * so that top header, sidebar, and navbar are completely covered with pure white (#FFFFFF).
+ *
+ * Design:
+ * - Pure white full-screen background (#FFFFFF)
+ * - Blue circular outline (#007BFF) drawing clockwise
+ * - Blue checkmark (#007BFF) drawing inside sequentially
+ * - NO text, NO card, NO modal, NO shadows, NO border
  */
 export default function ProfileSuccessModal({
   isOpen,
   onClose,
   holdDurationMs = 1000,
 }: ProfileSuccessModalProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   // Timeline:
   // 0ms - 650ms: Blue circle draws clockwise
   // 650ms - 1000ms: Blue checkmark draws inside circle
@@ -36,27 +49,50 @@ export default function ProfileSuccessModal({
     return () => clearTimeout(timer);
   }, [isOpen, onClose, totalDurationMs]);
 
-  // Lock scrolling while full-screen animation is displayed
+  // Lock scrolling & ensure background layout elements are completely hidden
   useEffect(() => {
     if (!isOpen) return;
+
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    document.body.classList.add("profile-success-overlay-active");
+
     return () => {
       document.body.style.overflow = originalOverflow;
+      document.body.classList.remove("profile-success-overlay-active");
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Profile updated successfully"
-      className="fixed inset-0 z-[999999] flex items-center justify-center bg-[#FFFFFF] select-none"
-      style={{ backgroundColor: "#FFFFFF" }}
+      className="fixed inset-0 w-screen h-screen flex items-center justify-center bg-[#FFFFFF] select-none pointer-events-auto"
+      style={{
+        position: "fixed",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        width: "100vw",
+        height: "100vh",
+        backgroundColor: "#FFFFFF",
+        zIndex: 2147483647,
+      }}
     >
       <style>{`
+        /* Guarantee all outer headers and sidebars are completely hidden while overlay is active */
+        body.profile-success-overlay-active header,
+        body.profile-success-overlay-active aside,
+        body.profile-success-overlay-active nav {
+          opacity: 0 !important;
+          visibility: hidden !important;
+          pointer-events: none !important;
+        }
+
         @keyframes drawCircleClockwise {
           0% {
             stroke-dashoffset: 252;
@@ -138,6 +174,7 @@ export default function ProfileSuccessModal({
           />
         </svg>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
