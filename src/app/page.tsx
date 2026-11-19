@@ -176,12 +176,12 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
-      {/* Floating Modern Pill Navbar (Translucent Frosted Glass / White Pill Theme) */}
+      {/* Floating Modern Clean Navbar */}
       <header
-        className={`fixed top-0 left-0 right-0 z-50 px-3.5 sm:px-6 lg:px-8 py-3 sm:py-4 transition-all duration-300 ease-in-out ${
+        className={`fixed top-0 left-0 right-0 z-50 bg-white/95 backdrop-blur-md border-b border-slate-100 px-4 sm:px-8 lg:px-12 py-3.5 transition-all duration-300 ease-in-out ${
           isNavVisible
-            ? "translate-y-0 opacity-100"
-            : "-translate-y-28 opacity-0 pointer-events-none"
+            ? "translate-y-0 opacity-100 shadow-xs"
+            : "-translate-y-24 opacity-0 pointer-events-none"
         }`}
       >
         <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
@@ -197,8 +197,8 @@ export default function LandingPage() {
             <Logo size="sm" />
           </Link>
 
-          {/* Center White Translucent Capsule Pill (Desktop) */}
-          <nav className="hidden md:flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5">
+          {/* Navigation Links */}
+          <nav className="hidden md:flex items-center gap-6 lg:gap-8">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -209,10 +209,10 @@ export default function LandingPage() {
                     e.preventDefault();
                     handleNavClick(item.id);
                   }}
-                  className={`px-4 py-1.5 rounded-full text-xs sm:text-[13.5px] transition-all duration-200 select-none ${
+                  className={`text-sm lg:text-[15px] font-medium transition-colors relative py-1 select-none ${
                     isActive
-                      ? "bg-white text-[#0055F6] font-bold shadow-xs border border-slate-200/90"
-                      : "text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/70"
+                      ? "text-[#0055F6] font-bold after:content-[''] after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#0055F6] after:rounded-full"
+                      : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
                   {item.label}
@@ -221,8 +221,8 @@ export default function LandingPage() {
             })}
           </nav>
 
-          {/* Right Action Pill Buttons */}
-          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          {/* Right Action Buttons */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/auth?mode=login"
               className="hidden lg:inline-flex px-4 py-2 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 text-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-white hover:text-black transition-all shadow-md shadow-slate-900/5"
@@ -230,19 +230,18 @@ export default function LandingPage() {
               Log In
             </Link>
 
-            {/* Vibrant Pill CTA Button */}
             <Link
               href="/select-role"
-              className="px-4 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[13.5px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 flex items-center gap-1.5 whitespace-nowrap"
+              className="px-5 sm:px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:shadow-md flex items-center gap-1.5 whitespace-nowrap"
             >
               <span>Get Started</span>
-              <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 shrink-0" />
+              <ArrowRight className="w-3.5 h-3.5 ml-0.5 shrink-0" />
             </Link>
 
             {/* Mobile Hamburger Toggle */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden w-9 h-9 rounded-full bg-white/80 backdrop-blur-xl border border-white/90 flex items-center justify-center text-slate-800 hover:bg-white transition-colors shadow-md shadow-slate-900/5 ml-0.5 shrink-0"
+              className="md:hidden w-9 h-9 rounded-full bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-800 hover:bg-slate-100 transition-colors shrink-0"
               aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
             >
               {mobileMenuOpen ? <X className="w-4 h-4 text-slate-900" /> : <Menu className="w-4 h-4 text-slate-900" />}
@@ -250,7 +249,7 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu Panel (Translucent White Glass Theme) */}
+        {/* Mobile Dropdown Menu Panel */}
         {mobileMenuOpen && (
           <div className="md:hidden w-full max-w-[1600px] mx-auto mt-2.5 p-3.5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col space-y-1">
@@ -283,7 +282,7 @@ export default function LandingPage() {
               <Link
                 href="/select-role"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-center text-xs font-bold hover:brightness-110 transition-all shadow-sm"
+                className="w-full py-2.5 rounded-xl bg-[#0055F6] text-white text-center text-xs font-bold hover:bg-[#0047D4] transition-all shadow-sm"
               >
                 Get Started
               </Link>
@@ -292,44 +291,42 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Main Full-Width Edge-to-Edge Hero Section */}
+      {/* Main Full-Width Edge-to-Edge Hero Section - Matches Reference Design Exactly */}
       <main
         id="home"
-        className="relative w-full min-h-[560px] sm:min-h-[660px] lg:min-h-[780px] pt-24 sm:pt-28 flex items-center overflow-hidden bg-white scroll-mt-24 border-b border-slate-100"
+        className="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-[720px] pt-20 sm:pt-24 flex items-center overflow-hidden bg-white scroll-mt-24 border-b border-slate-100"
       >
-        {/* Full-Screen 4K Master Background Image (Edge-to-Edge with 40% Transparency) */}
+        {/* Full-Screen Master Background Image (Edge-to-Edge, Full Resolution, No Pixel Drop) */}
         <div className="absolute inset-0 w-full h-full select-none pointer-events-none bg-white">
           <Image
-            src="/images/hero-corridor-4k.jpg"
+            src="/images/hero-corridor-full.png"
             alt="Professionals Discussing in a Modern Office Corridor"
             fill
             priority
+            quality={100}
             unoptimized
-            className="object-cover object-right sm:object-center opacity-60 transition-opacity duration-300"
+            className="object-cover object-right lg:object-[75%_center]"
           />
 
-          {/* Desktop Angled Frosted Polygon Overlay - Matches Reference Design */}
+          {/* Desktop Smooth Pure White Seamless Gradient Overlay */}
           <div
             className="hidden sm:block absolute inset-0 pointer-events-none"
             style={{
               background:
-                "linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.94) 70%, rgba(255, 255, 255, 0.88) 100%)",
-              clipPath: "polygon(0 0, 42% 0, 20% 100%, 0% 100%)",
+                "linear-gradient(to right, #FFFFFF 0%, #FFFFFF 34%, rgba(255, 255, 255, 0.96) 42%, rgba(255, 255, 255, 0.6) 52%, rgba(255, 255, 255, 0) 66%)",
             }}
           />
-          {/* Soft feathering gradient blend behind the polygon */}
-          <div className="hidden sm:block absolute inset-0 pointer-events-none bg-gradient-to-r from-white/90 via-white/40 to-transparent w-[48%]" />
 
-          {/* Mobile Wash for Crisp Legibility on small screens */}
-          <div className="sm:hidden absolute inset-0 bg-white/70 backdrop-blur-[1px]" />
+          {/* Mobile Wash for Crisp Legibility */}
+          <div className="sm:hidden absolute inset-0 bg-white/80 backdrop-blur-[0.5px]" />
         </div>
 
         {/* Content Container (Centered on Mobile, Left-Aligned on Desktop over frosted glass area) */}
         <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
           <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
             <ScrollReveal delay={100} direction="up" className="w-full">
-              <h1 className="text-3xl sm:text-5xl lg:text-[60px] font-black tracking-tight text-slate-900 leading-[1.1] break-words">
-                Connecting Modern Enterprises with <span className="text-[#0055F6]">Verified Counsel</span>
+              <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-black tracking-tight text-[#0055F6] leading-[1.05] uppercase">
+                COUNSEL CORE
               </h1>
             </ScrollReveal>
 
@@ -339,22 +336,22 @@ export default function LandingPage() {
               </p>
             </ScrollReveal>
 
-            <ScrollReveal delay={300} direction="up" className="w-full flex justify-center sm:justify-start">
-              <div className="w-36 sm:w-64 h-[2px] bg-slate-400/80 my-2.5 sm:my-5" />
+            <ScrollReveal delay={300} direction="up" className="w-full">
+              <div className="w-36 sm:w-48 h-[1.5px] bg-slate-300 my-3 sm:my-4" />
             </ScrollReveal>
 
             <ScrollReveal delay={400} direction="up" className="w-full">
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-center sm:justify-start gap-3 sm:gap-4 pt-1 sm:pt-2 w-full max-w-sm sm:max-w-none mx-auto sm:mx-0 sm:w-auto">
+              <div className="flex flex-row items-center gap-3 sm:gap-4 pt-1">
                 <Link
                   href="/select-role"
-                  className="w-full sm:w-auto px-8 sm:px-10 py-3 sm:py-3.5 rounded-full border-2 border-[#0055F6] bg-white text-[#0055F6] font-bold text-xs sm:text-[15px] hover:bg-[#0055F6] hover:text-white hover:border-[#0055F6] hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-500/35 hover:scale-[1.03] active:scale-95 transition-all duration-300 ease-out uppercase tracking-wider text-center cursor-pointer shadow-sm select-none"
+                  className="px-7 sm:px-9 py-2.5 sm:py-3 rounded-full border-2 border-[#0055F6] bg-transparent text-[#0055F6] font-bold text-xs sm:text-[14px] hover:bg-[#0055F6] hover:text-white transition-all duration-200 uppercase tracking-wider text-center cursor-pointer select-none"
                 >
-                  GET STARTED
+                  GET START
                 </Link>
 
                 <Link
                   href="/select-role"
-                  className="w-full sm:w-auto px-8 sm:px-10 py-3 sm:py-3.5 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[15px] hover:bg-[#0047D4] hover:-translate-y-1 hover:shadow-xl hover:shadow-blue-600/40 hover:scale-[1.03] active:scale-95 transition-all duration-300 ease-out uppercase tracking-wider text-center cursor-pointer shadow-md shadow-blue-500/25 select-none"
+                  className="px-7 sm:px-9 py-2.5 sm:py-3 rounded-full bg-[#0055F6] text-white font-bold text-xs sm:text-[14px] hover:bg-[#0047D4] transition-all duration-200 uppercase tracking-wider text-center cursor-pointer shadow-md shadow-blue-500/20 select-none"
                 >
                   SIGN UP
                 </Link>
