@@ -25,7 +25,9 @@ export function Logo({
     if (iconOnly) {
       return (
         <div
-          className={`flex items-center justify-center rounded-xl bg-[#0055F6] text-white font-black text-sm w-9 h-9 shadow-xs shrink-0 ${className}`}
+          className={`flex items-center justify-center rounded-xl ${
+            variant === "white" ? "bg-white text-[#0055F6]" : "bg-[#0055F6] text-white"
+          } font-black text-sm w-9 h-9 shadow-xs shrink-0 ${className}`}
         >
           CC
         </div>
@@ -49,7 +51,14 @@ export function Logo({
     );
   }
 
-  const src = iconOnly ? "/images/logo-icon.png" : "/images/logo.png";
+  const src =
+    variant === "white"
+      ? iconOnly
+        ? "/images/logo-icon-white.svg"
+        : "/images/logo-white.svg"
+      : iconOnly
+      ? "/images/logo-icon.png"
+      : "/images/logo.png";
 
   return (
     <div className={`inline-flex items-center select-none shrink-0 ${className}`}>
@@ -58,9 +67,7 @@ export function Logo({
         src={src}
         alt="CounselCore Logo"
         style={{ height: `${heightPx}px`, width: "auto" }}
-        className={`object-contain max-w-full ${
-          variant === "white" ? "brightness-0 invert drop-shadow-sm" : ""
-        }`}
+        className="object-contain max-w-full drop-shadow-xs"
         onError={() => setHasImageError(true)}
       />
     </div>
