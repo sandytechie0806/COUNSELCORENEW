@@ -21,6 +21,22 @@
     overscroll-behavior: none;
     overflow-x: clip;
   }
+
+  /* Prevent accidental browser ghost-dragging and text selection on interactive cards/links/images */
+  img,
+  a,
+  button {
+    -webkit-user-drag: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  input,
+  textarea,
+  select {
+    user-select: text;
+    -webkit-user-select: text;
+  }
 }
 
 /* Hide scrollbar for Chrome, Safari and Opera */

@@ -20,7 +20,7 @@ import { useToast } from "@/components/common/Toast";
 
 export default function CorporateSubscriptionsPage() {
   const { showToast } = useToast();
-  const [currentPlanId, setCurrentPlanId] = useState("professional");
+  const [currentPlanId, setCurrentPlanId] = useState<string>("");
   const [extraCredits, setExtraCredits] = useState(0);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ export default function CorporateSubscriptionsPage() {
   }, []);
 
   const currentPlan =
-    SUBSCRIPTION_PLANS.find((p) => p.id === currentPlanId) || SUBSCRIPTION_PLANS[1];
+    SUBSCRIPTION_PLANS.find((p) => p.id === currentPlanId) || null;
 
   const handleSelectPlan = (planId: string, planName: string) => {
     if (planId === currentPlanId) return;
@@ -82,16 +82,20 @@ export default function CorporateSubscriptionsPage() {
             <div className="space-y-2">
               <div>
                 <h2 className="text-xl font-black text-slate-900">
-                  {currentPlan.name} Plan
+                  {currentPlan ? `${currentPlan.name} Plan` : "No Plan Selected"}
                 </h2>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  {currentPlan.price === "₹0"
+                  {!currentPlan
+                    ? "Select a subscription plan below to activate your workspace."
+                    : currentPlan.price === "₹0"
                     ? "Free forever — upgrade anytime as your legal team grows."
                     : "Billed monthly. Next renewal on Nov 14, 2026."}
                 </p>
               </div>
               <ul className="space-y-1.5 pt-1">
-                {currentPlan.features.slice(0, 3).map((feat) => (
+                {(currentPlan ? currentPlan.features : SUBSCRIPTION_PLANS[0].features)
+                  .slice(0, 3)
+                  .map((feat) => (
                   <li
                     key={feat}
                     className="flex items-center gap-2 text-xs sm:text-sm font-medium text-slate-700"
@@ -177,10 +181,11 @@ export default function CorporateSubscriptionsPage() {
             return (
               <div
                 key={plan.id}
-                className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all ${
+                onClick={() => handleSelectPlan(plan.id, plan.name)}
+                className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer select-none ${
                   isActive
                     ? "bg-white border-2 border-[#0055F6] shadow-xl shadow-blue-500/10"
-                    : "bg-white border border-slate-200/80 shadow-xs hover:border-slate-300"
+                    : "bg-white border border-slate-200/80 shadow-xs hover:border-[#0055F6] hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-0.5"
                 }`}
               >
                 <div className="space-y-4">
@@ -217,23 +222,23 @@ export default function CorporateSubscriptionsPage() {
 
                 <div className="pt-6">
                   {isActive ? (
-                    <div className="w-full py-2.5 rounded-2xl bg-slate-100 text-slate-600 text-xs font-bold text-center">
-                      Current Selection
+                    <div className="w-full py-2.5 rounded-2xl bg-blue-50 text-[#0055F6] border border-blue-200 text-xs font-bold text-center">
+                      Selected Plan
                     </div>
                   ) : (
                     <button
-                      onClick={() => handleSelectPlan(plan.id, plan.name)}
-                      className={`w-full py-2.5 rounded-2xl text-xs font-bold transition-all ${
-                        plan.id === "business"
-                          ? "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-md shadow-blue-500/20"
-                          : "border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 bg-white"
-                      }`}
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectPlan(plan.id, plan.name);
+                      }}
+                      className="w-full py-2.5 rounded-2xl text-xs font-bold transition-all border border-slate-200 hover:bg-[#0055F6] hover:border-[#0055F6] hover:text-white text-slate-700 bg-white"
                     >
-                      {plan.id === "starter"
-                        ? "Downgrade"
-                        : plan.id === "enterprise"
+                      {plan.id === "enterprise"
                         ? "Contact Sales"
-                        : "Upgrade Now"}
+                        : plan.price === "₹0"
+                        ? "Select Free Plan"
+                        : "Select Plan"}
                     </button>
                   )}
                 </div>

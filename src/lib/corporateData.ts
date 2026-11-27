@@ -474,11 +474,11 @@ export function saveCorporateProjects(list: CorporateProject[]) {
 }
 
 export function loadCorporatePlan(): string {
-  if (typeof window === "undefined") return "professional";
+  if (typeof window === "undefined") return "";
   try {
-    return localStorage.getItem(CORP_PLAN_KEY) || "professional";
+    return localStorage.getItem(CORP_PLAN_KEY) || "";
   } catch {
-    return "professional";
+    return "";
   }
 }
 
