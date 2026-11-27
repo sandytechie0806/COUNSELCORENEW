@@ -137,10 +137,10 @@ export default function CorporateOnboardingPage() {
 
     setIsSubmitting(true);
     saveCorporateProfileLocally(formData);
-    showToast("Corporate profile verified! Entering Enterprise Talent Hub...");
+    showToast("Corporate profile saved! Please accept Terms & Conditions to continue.");
     setTimeout(() => {
-      router.push("/corporate/dashboard");
-    }, 600);
+      router.push("/corporate/terms");
+    }, 500);
   };
 
   const radius = 38;
@@ -802,7 +802,7 @@ export default function CorporateOnboardingPage() {
                 ) : (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>Complete &amp; Enter Portal</span>
+                    <span>Save &amp; Continue to Terms</span>
                   </>
                 )}
               </button>

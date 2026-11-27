@@ -2,9 +2,11 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import CorporateSidebar from "@/components/corporate/Sidebar";
 import CorporateHeader from "@/components/corporate/Header";
+import { isCorporateTermsAcceptedLocally } from "@/lib/corporateValidation";
+import { Loader2 } from "@/components/ui/Icons";
 
 export default function CorporateLayout({
   children,
@@ -12,7 +14,14 @@ export default function CorporateLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isCheckingTerms, setIsCheckingTerms] = useState(true);
+  const [isCompliant, setIsCompliant] = useState(false);
+
+  const isOnboardingOrTerms =
+    pathname?.startsWith("/corporate/onboarding") ||
+    pathname?.startsWith("/corporate/terms");
 
   // Open on desktop (>=1024), closed on mobile (<1024) — matches ProfessionalLayout
   useEffect(() => {
@@ -21,9 +30,41 @@ export default function CorporateLayout({
     }
   }, []);
 
-  // Full-screen onboarding route without dashboard sidebar/header
-  if (pathname?.startsWith("/corporate/onboarding")) {
+  useEffect(() => {
+    if (isOnboardingOrTerms) {
+      setIsCheckingTerms(false);
+      setIsCompliant(true);
+      return;
+    }
+
+    if (isCorporateTermsAcceptedLocally("2026.1")) {
+      setIsCompliant(true);
+      setIsCheckingTerms(false);
+    } else {
+      setIsCompliant(false);
+      setIsCheckingTerms(false);
+      router.replace("/corporate/terms");
+    }
+  }, [isOnboardingOrTerms, pathname, router]);
+
+  // Full-screen onboarding or terms route without dashboard sidebar/header
+  if (isOnboardingOrTerms) {
     return <>{children}</>;
+  }
+
+  if (isCheckingTerms) {
+    return (
+      <div className="h-[100dvh] min-h-[100dvh] w-screen bg-[#F8FAFD] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3 text-slate-500">
+          <Loader2 className="w-8 h-8 animate-spin text-[#0055F6]" />
+          <span className="text-sm font-semibold">Verifying corporate compliance...</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isCompliant) {
+    return null;
   }
 
   return (

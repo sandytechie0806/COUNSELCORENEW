@@ -238,3 +238,29 @@ export function loadCorporateProfileLocally(): CorporateProfileData | null {
   }
   return null;
 }
+
+const CORP_TERMS_KEY = "counselcore_corporate_terms_v1";
+
+export function markCorporateTermsAcceptedLocally(version = "2026.1") {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(
+      CORP_TERMS_KEY,
+      JSON.stringify({ accepted: true, version, acceptedAt: new Date().toISOString() })
+    );
+  } catch {
+    // ignore
+  }
+}
+
+export function isCorporateTermsAcceptedLocally(version = "2026.1"): boolean {
+  if (typeof window === "undefined") return false;
+  try {
+    const raw = localStorage.getItem(CORP_TERMS_KEY);
+    if (!raw) return false;
+    const parsed = JSON.parse(raw);
+    return Boolean(parsed?.accepted && parsed?.version === version);
+  } catch {
+    return false;
+  }
+}
