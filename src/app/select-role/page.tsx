@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Building2, Briefcase, ArrowRight } from "@/components/ui/Icons";
+import { ArrowLeft, ArrowRight } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 
 export default function SelectRolePage() {
@@ -55,9 +55,6 @@ export default function SelectRolePage() {
                   fill
                   className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs p-2 rounded-xl border border-white/60 shadow-xs z-10">
-                  <Building2 className="w-5 h-5 text-[#0055F6]" strokeWidth={1.8} />
-                </div>
               </div>
 
               <div className="space-y-1.5">
@@ -97,9 +94,6 @@ export default function SelectRolePage() {
                   fill
                   className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
                 />
-                <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs p-2 rounded-xl border border-white/60 shadow-xs">
-                  <Briefcase className="w-5 h-5 text-[#0055F6]" strokeWidth={1.8} />
-                </div>
               </div>
 
               <div className="space-y-1.5">
