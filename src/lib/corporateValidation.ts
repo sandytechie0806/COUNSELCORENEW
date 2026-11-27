@@ -52,7 +52,7 @@ export const INITIAL_CORPORATE_PROFILE: CorporateProfileData = {
   officialEmail: "",
   phone: "",
   address: "",
-  country: "India",
+  country: "",
   state: "",
   city: "",
   pinCode: "",

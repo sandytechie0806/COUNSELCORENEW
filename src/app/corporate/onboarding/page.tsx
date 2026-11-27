@@ -206,6 +206,7 @@ export default function CorporateOnboardingPage() {
                   strokeLinecap="round"
                   strokeDasharray={circumference}
                   strokeDashoffset={strokeDashoffset}
+                  strokeOpacity={percentage > 0 ? 1 : 0}
                   className="transition-all duration-300"
                 />
               </svg>
@@ -487,6 +488,7 @@ export default function CorporateOnboardingPage() {
                     onChange={(e) => handleFieldChange("country", e.target.value)}
                     className={inputClass("country")}
                   >
+                    <option value="">Select Country</option>
                     {COUNTRIES.map((c) => (
                       <option key={c} value={c}>
                         {c}
@@ -503,6 +505,7 @@ export default function CorporateOnboardingPage() {
                   <select
                     value={formData.state}
                     onChange={(e) => handleFieldChange("state", e.target.value)}
+                    disabled={!formData.country}
                     className={inputClass("state")}
                   >
                     <option value="">Select State</option>
