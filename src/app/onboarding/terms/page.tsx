@@ -19,12 +19,14 @@ import {
   Loader2,
 } from "@/components/ui/Icons";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
+import WelcomeSuccessModal from "@/components/common/WelcomeSuccessModal";
 
 export default function TermsAndConditionsPage() {
   const router = useRouter();
   const [agreeTerms, setAgreeTerms] = useState<boolean>(false);
   const [agreePrivacy, setAgreePrivacy] = useState<boolean>(false);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [showWelcome, setShowWelcome] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string>("");
   const [isCheckingStatus, setIsCheckingStatus] = useState<boolean>(true);
 
@@ -88,8 +90,8 @@ export default function TermsAndConditionsPage() {
       // Record acceptance locally for fast subsequent visits
       markTermsAcceptedLocally("2026.1");
 
-      // Requirement 10: Redirect to Professional Dashboard
-      router.push("/professional/dashboard");
+      // Show distinct Welcome animation before entering Professional Dashboard
+      setShowWelcome(true);
     } catch (err: unknown) {
       setIsSubmitting(false);
       setErrorMessage("Network error occurred. Please try again.");
@@ -353,6 +355,12 @@ export default function TermsAndConditionsPage() {
           </div>
         </div>
       </main>
+
+      <WelcomeSuccessModal
+        isOpen={showWelcome}
+        portalType="professional"
+        onComplete={() => router.push("/professional/dashboard")}
+      />
     </div>
   );
 }

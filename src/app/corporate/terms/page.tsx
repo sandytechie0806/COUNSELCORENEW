@@ -21,22 +21,24 @@ import {
   isCorporateTermsAcceptedLocally,
   markCorporateTermsAcceptedLocally,
 } from "@/lib/corporateValidation";
+import WelcomeSuccessModal from "@/components/common/WelcomeSuccessModal";
 
 export default function CorporateTermsPage() {
   const router = useRouter();
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
 
   useEffect(() => {
-    if (isCorporateTermsAcceptedLocally("2026.1")) {
+    if (isCorporateTermsAcceptedLocally("2026.1") && !showWelcome) {
       router.replace("/corporate/dashboard");
       return;
     }
     setIsCheckingStatus(false);
-  }, [router]);
+  }, [router, showWelcome]);
 
   const isFormValid = agreeTerms && agreePrivacy;
 
@@ -47,7 +49,7 @@ export default function CorporateTermsPage() {
 
     try {
       markCorporateTermsAcceptedLocally("2026.1");
-      router.push("/corporate/dashboard");
+      setShowWelcome(true);
     } catch {
       setIsSubmitting(false);
       setErrorMessage("Could not save acceptance. Please try again.");
@@ -262,6 +264,12 @@ export default function CorporateTermsPage() {
           </div>
         </div>
       </main>
+
+      <WelcomeSuccessModal
+        isOpen={showWelcome}
+        portalType="corporate"
+        onComplete={() => router.push("/corporate/dashboard")}
+      />
     </div>
   );
 }
