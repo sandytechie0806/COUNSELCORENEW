@@ -164,7 +164,7 @@ export default function CorporateOnboardingPage() {
   return (
     <div className="min-h-dvh bg-[#F8FAFD] text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Top Header */}
-      <header className="w-full px-4 sm:px-10 lg:px-16 py-3.5 sm:py-4 bg-white border-b border-slate-100 flex items-center justify-between sticky top-0 z-20">
+      <header className="w-full px-4 sm:px-8 lg:px-12 py-3.5 sm:py-4 bg-white border-b border-slate-100 flex items-center justify-between sticky top-0 z-20">
         <Link href="/" className="flex items-center select-none">
           <Logo size="sm" />
         </Link>
@@ -177,7 +177,7 @@ export default function CorporateOnboardingPage() {
         </Link>
       </header>
 
-      <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10 flex-1 space-y-6">
+      <main className="w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-8 flex-1 space-y-6">
         {/* Top Progress Card */}
         <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
           <div className="space-y-1">
@@ -285,8 +285,8 @@ export default function CorporateOnboardingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div className="md:col-span-2 lg:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Company Name <span className="text-rose-500">*</span>
                   </label>
@@ -373,7 +373,7 @@ export default function CorporateOnboardingPage() {
                   </select>
                 </div>
 
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2 lg:col-span-3">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Website URL (Optional)
                   </label>
@@ -387,7 +387,7 @@ export default function CorporateOnboardingPage() {
                   {renderError("websiteUrl")}
                 </div>
 
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2 lg:col-span-3">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Company Description (Optional)
                   </label>
@@ -415,7 +415,7 @@ export default function CorporateOnboardingPage() {
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Official Email <span className="text-rose-500">*</span>
@@ -450,7 +450,21 @@ export default function CorporateOnboardingPage() {
                   {renderError("phone")}
                 </div>
 
-                <div className="sm:col-span-2">
+                <div>
+                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                    PIN Code <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    value={formData.pinCode}
+                    onChange={(e) => handleFieldChange("pinCode", e.target.value)}
+                    placeholder="e.g., 641001"
+                    className={inputClass("pinCode")}
+                  />
+                  {renderError("pinCode")}
+                </div>
+
+                <div className="md:col-span-2 lg:col-span-3">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Office Address <span className="text-rose-500">*</span>
                   </label>
@@ -519,20 +533,6 @@ export default function CorporateOnboardingPage() {
                     ))}
                   </select>
                   {renderError("city")}
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    PIN Code <span className="text-rose-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.pinCode}
-                    onChange={(e) => handleFieldChange("pinCode", e.target.value)}
-                    placeholder="e.g., 641001"
-                    className={inputClass("pinCode")}
-                  />
-                  {renderError("pinCode")}
                 </div>
               </div>
             </div>
@@ -677,7 +677,7 @@ export default function CorporateOnboardingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Full Name <span className="text-rose-500">*</span>
@@ -734,7 +734,7 @@ export default function CorporateOnboardingPage() {
                   {renderError("authEmail")}
                 </div>
 
-                <div className="sm:col-span-2">
+                <div className="md:col-span-2 lg:col-span-2">
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
                     Contact Number <span className="text-rose-500">*</span>
                   </label>
