@@ -85,7 +85,9 @@ export default function CorporateSubscriptionsPage() {
                   {currentPlan.name} Plan
                 </h2>
                 <p className="text-xs text-slate-500 font-medium mt-0.5">
-                  Billed monthly. Next renewal on Nov 14, 2026.
+                  {currentPlan.price === "₹0"
+                    ? "Free forever — upgrade anytime as your legal team grows."
+                    : "Billed monthly. Next renewal on Nov 14, 2026."}
                 </p>
               </div>
               <ul className="space-y-1.5 pt-1">

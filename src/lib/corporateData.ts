@@ -387,10 +387,10 @@ export interface SubscriptionPlanTier {
 export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
   {
     id: "starter",
-    name: "Starter",
-    price: "₹4,999",
+    name: "Free",
+    price: "₹0",
     period: "/mo",
-    features: ["10 Search Queries / day", "2 Expert Interviews / mo", "Basic Email Support"],
+    features: ["5 Search Queries / day", "Browse Verified Profiles", "Basic Email Support"],
   },
   {
     id: "professional",
