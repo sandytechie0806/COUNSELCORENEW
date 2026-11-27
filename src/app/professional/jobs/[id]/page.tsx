@@ -18,7 +18,7 @@ import {
   Check,
   FileText,
   Clock,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { getJobById, isJobSaved, toggleSaveJob, getApplications, addApplication, getUserProfile, getSession } from "@/lib/mockStore";
 import { Job } from "@/data/mock";
 import { useToast } from "@/components/ui/Toast";

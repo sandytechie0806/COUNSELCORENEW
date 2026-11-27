@@ -13,7 +13,7 @@ import {
   LogOut,
   PanelLeftClose,
   Building2,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 
 export const corporateMenuItems = [
   { name: "Dashboard", href: "/corporate/dashboard", icon: LayoutDashboard },

@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Modal from "@/components/common/Modal";
 import { CorporateProject } from "@/lib/corporateData";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle } from "@/components/ui/Icons";
 
 interface PostProjectModalProps {
   isOpen: boolean;

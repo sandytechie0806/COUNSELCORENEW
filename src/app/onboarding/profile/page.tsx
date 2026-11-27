@@ -17,7 +17,7 @@ import {
   Loader2,
   KeyRound,
   FileCheck2,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import {
   validateDynamicProfile,
   cleanRoleSpecificData,

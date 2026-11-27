@@ -5,7 +5,7 @@ import {
   ProfessionalRole,
   PROFESSIONAL_ROLES,
 } from "@/lib/types/profile";
-import { Search, ChevronDown, Check, Briefcase, X } from "lucide-react";
+import { Search, ChevronDown, Check, Briefcase, X } from "@/components/ui/Icons";
 
 interface SearchableRoleSelectProps {
   value: ProfessionalRole | "";

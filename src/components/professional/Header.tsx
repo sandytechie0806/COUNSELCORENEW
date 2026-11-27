@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Bell, HelpCircle, ChevronDown, User, LogOut, Menu } from "lucide-react";
+import { Bell, HelpCircle, ChevronDown, User, LogOut, Menu } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import { getSession, clearSession } from "@/lib/mockStore";
 

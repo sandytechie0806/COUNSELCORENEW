@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Phone, ChevronDown, Search } from "lucide-react";
+import { Phone, ChevronDown, Search } from "@/components/ui/Icons";
 import { getAllDialCodes, getDialCodeForCountry, DialCodeOption } from "@/lib/locationData";
 
 interface PhoneDialInputProps {

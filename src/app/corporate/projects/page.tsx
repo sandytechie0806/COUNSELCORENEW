@@ -14,9 +14,8 @@ import {
   HelpCircle,
   UserPlus,
   ChevronRight,
-  Sparkles,
   FileEdit,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import {
   CorporateProject,
   loadCorporateProjects,
@@ -165,15 +164,6 @@ export default function CorporateProjectsPage() {
                 <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#0055F6] flex items-center justify-center">
                   <Icon className="w-5 h-5" />
                 </div>
-                <span
-                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
-                    kpi.alert
-                      ? "bg-rose-50 text-rose-600 border border-rose-100"
-                      : "bg-slate-50 text-slate-600"
-                  }`}
-                >
-                  {kpi.tag}
-                </span>
               </div>
               <div>
                 <p className="text-2xl sm:text-3xl font-black text-slate-900">{kpi.value}</p>
@@ -281,9 +271,8 @@ export default function CorporateProjectsPage() {
         <div className="space-y-5">
           {/* Quick Actions */}
           <div className="bg-blue-50/70 rounded-3xl p-5 border border-blue-100 space-y-3">
-            <h3 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-[#0055F6]" />
-              <span>Quick Actions</span>
+            <h3 className="text-base font-extrabold text-slate-900">
+              Quick Actions
             </h3>
             <div className="grid grid-cols-2 gap-2.5">
               {[

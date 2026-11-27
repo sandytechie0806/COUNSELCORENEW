@@ -14,7 +14,7 @@ import {
   Calendar,
   IndianRupee,
   CheckCircle2,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 
 interface CandidateProfileModalProps {
   professional: CorporateProfessional | null;

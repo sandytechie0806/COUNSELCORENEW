@@ -10,11 +10,11 @@ import {
   TrendingDown,
   MapPin,
   AlertTriangle,
-  Sparkles,
+  Activity,
   Scale,
   ShieldCheck,
   FileText,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
 
 type Timeframe = "30d" | "quarterly" | "yearly";
@@ -434,7 +434,7 @@ export default function CorporateReportsPage() {
           <div className="space-y-3">
             <div className="flex items-start gap-3">
               <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0055F6] flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" />
+                <Activity className="w-4 h-4" />
               </div>
               <div>
                 <p className="text-xs font-bold text-slate-900">Candidate Velocity Insight</p>

@@ -11,7 +11,7 @@ import {
   ChevronUp,
   Send,
   CheckCircle2,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
 
 export default function ProfessionalSupportPage() {

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, GraduationCap, Pencil, Trash2, Building2 } from "lucide-react";
+import { Plus, GraduationCap, Pencil, Trash2, Building2 } from "@/components/ui/Icons";
 import { EducationEntry } from "@/lib/types/profile";
 import Modal from "@/components/ui/Modal";
 

@@ -12,7 +12,7 @@ import {
   HelpCircle,
   LogOut,
   PanelLeftClose,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import { clearSession } from "@/lib/mockStore";
 

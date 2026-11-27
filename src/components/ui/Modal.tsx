@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, ReactNode, useCallback } from "react";
-import { X } from "lucide-react";
+import { X } from "@/components/ui/Icons";
 
 export interface ModalProps {
   isOpen: boolean;

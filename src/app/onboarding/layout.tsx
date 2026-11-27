@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getSession } from "@/lib/mockStore";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ui/Icons";
 
 export default function OnboardingLayout({
   children,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Briefcase, Pencil, Trash2, Calendar, Building2 } from "lucide-react";
+import { Plus, Briefcase, Pencil, Trash2, Calendar, Building2 } from "@/components/ui/Icons";
 import { WorkExperience } from "@/lib/types/profile";
 import Modal from "@/components/ui/Modal";
 

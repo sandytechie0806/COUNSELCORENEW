@@ -3,7 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, Building2, Briefcase, ArrowRight } from "lucide-react";
+import { ArrowLeft, Building2, Briefcase, ArrowRight } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 
 export default function SelectRolePage() {
@@ -58,9 +58,6 @@ export default function SelectRolePage() {
                 <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs p-2 rounded-xl border border-white/60 shadow-xs z-10">
                   <Building2 className="w-5 h-5 text-[#0055F6]" strokeWidth={1.8} />
                 </div>
-                <div className="absolute top-2.5 right-2.5 bg-[#0055F6] px-3 py-1 rounded-full text-xs font-bold text-white tracking-wider uppercase z-10 shadow-xs">
-                  Enterprise
-                </div>
               </div>
 
               <div className="space-y-1.5">
@@ -68,9 +65,6 @@ export default function SelectRolePage() {
                   <h2 className="text-2xl font-black text-slate-900 tracking-tight">
                     Corporate
                   </h2>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider">
-                    Available Now
-                  </span>
                 </div>
                 <p className="text-sm text-slate-600 leading-relaxed font-medium">
                   For enterprises looking to engage vetted corporate lawyers, CAs, and compliance advisors on demand.
@@ -106,9 +100,6 @@ export default function SelectRolePage() {
                 <div className="absolute top-2.5 left-2.5 bg-white/95 backdrop-blur-xs p-2 rounded-xl border border-white/60 shadow-xs">
                   <Briefcase className="w-5 h-5 text-[#0055F6]" strokeWidth={1.8} />
                 </div>
-                <div className="absolute top-2.5 right-2.5 bg-[#0055F6] px-3 py-1 rounded-full text-xs font-bold text-white tracking-wider uppercase shadow-xs">
-                  Practitioner
-                </div>
               </div>
 
               <div className="space-y-1.5">
@@ -116,9 +107,6 @@ export default function SelectRolePage() {
                   <h2 className="text-2xl font-black text-slate-900 tracking-tight">
                     Professional
                   </h2>
-                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full uppercase tracking-wider">
-                    Available Now
-                  </span>
                 </div>
                 <p className="text-sm text-slate-600 leading-relaxed font-medium">
                   For verified legal and business professionals looking to build institutional credibility and find client engagements.

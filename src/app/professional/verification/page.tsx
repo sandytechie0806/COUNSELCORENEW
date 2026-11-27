@@ -13,7 +13,7 @@ import {
   FileCheck,
   Building2,
   Lock,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { getRoleVerificationDocs, VerificationDocument } from "@/lib/mockData";
 import { safeLoadProfileLocally } from "@/lib/storage";
 import { useToast } from "@/components/common/Toast";

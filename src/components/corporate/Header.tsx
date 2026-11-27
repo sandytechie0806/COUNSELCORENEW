@@ -13,7 +13,7 @@ import {
   CreditCard,
   BarChart3,
   ArrowLeftRight,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 
 interface CorporateHeaderProps {
   isSidebarOpen?: boolean;

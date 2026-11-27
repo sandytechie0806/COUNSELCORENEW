@@ -4,7 +4,6 @@ import React, { useState, useEffect, useMemo, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Search,
-  Sparkles,
   SlidersHorizontal,
   RotateCcw,
   Star,
@@ -16,7 +15,7 @@ import {
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import {
   CorporateProfessional,
   ProfessionType,
@@ -136,16 +135,16 @@ function SearchProfessionalsContent() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Top AI Search Bar */}
+      {/* Top Search Bar */}
       <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-100 shadow-xs space-y-3">
         <div className="flex flex-col sm:flex-row gap-3">
           <div className="relative flex-1">
-            <Sparkles className="w-4 h-4 text-[#0055F6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-[#0055F6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="AI Search: 'Find me a CA with 10 years experience in Indirect Tax in Mumbai'..."
+              placeholder="Search: 'Find me a CA with 10 years experience in Indirect Tax in Mumbai'..."
               className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0055F6] transition-all"
             />
           </div>
@@ -374,12 +373,6 @@ function SearchProfessionalsContent() {
                     key={pro.id}
                     className="relative bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs hover:shadow-lg hover:border-[#0055F6]/30 transition-all"
                   >
-                    {/* AI Match Pill */}
-                    <div className="inline-flex sm:absolute sm:top-5 sm:right-6 mb-3 sm:mb-0 items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#0055F6] to-[#003EA8] text-white text-[11px] font-bold shadow-xs">
-                      <Sparkles className="w-3 h-3" />
-                      <span>{pro.aiMatch}% AI Match</span>
-                    </div>
-
                     <div className="flex flex-col md:flex-row gap-5">
                       {/* Left Avatar + Rating */}
                       <div className="flex md:flex-col items-center md:items-center gap-3 shrink-0">

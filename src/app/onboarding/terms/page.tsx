@@ -17,7 +17,7 @@ import {
   CheckCircle2,
   AlertCircle,
   Loader2,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
 
 export default function TermsAndConditionsPage() {

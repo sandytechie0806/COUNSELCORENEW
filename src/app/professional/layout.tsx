@@ -6,7 +6,7 @@ import ProfessionalSidebar from "@/components/professional/Sidebar";
 import ProfessionalHeader from "@/components/professional/Header";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
 import { getSession } from "@/lib/mockStore";
-import { Loader2 } from "lucide-react";
+import { Loader2 } from "@/components/ui/Icons";
 
 export default function ProfessionalLayout({
   children,

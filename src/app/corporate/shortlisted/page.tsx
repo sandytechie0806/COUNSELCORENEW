@@ -11,8 +11,7 @@ import {
   List,
   ArrowRight,
   BadgeCheck,
-  Sparkles,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import {
   CorporateProfessional,
   ShortlistStatus,
@@ -257,9 +256,8 @@ export default function ShortlistedCandidatesPage() {
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-blue-50 text-[#0055F6] text-[11px] font-bold">
-                    <Sparkles className="w-3 h-3" />
-                    {cand.score} Score
+                  <span className="text-xs font-bold text-[#0055F6]">
+                    Match Score: {cand.score}/10
                   </span>
                   <span className="text-xs font-bold text-slate-500">
                     {cand.experienceYears}Y EXP • {cand.location}

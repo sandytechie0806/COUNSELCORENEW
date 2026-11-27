@@ -6,11 +6,10 @@ import {
   CheckCircle2,
   Download,
   CreditCard,
-  Sparkles,
   FileText,
   Filter,
   ArrowUpDown,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import {
   SUBSCRIPTION_PLANS,
   INITIAL_INVOICES,
@@ -104,9 +103,6 @@ export default function CorporateSubscriptionsPage() {
           </div>
 
           <div className="flex flex-col sm:items-end justify-between gap-3 shrink-0">
-            <span className="px-3 py-1 rounded-full bg-blue-50 text-[#0055F6] border border-blue-200 text-[11px] font-bold uppercase tracking-wider self-start sm:self-end">
-              Current Plan
-            </span>
             <button
               onClick={() =>
                 document.getElementById("pricing-tiers")?.scrollIntoView({ behavior: "smooth" })
@@ -122,7 +118,6 @@ export default function CorporateSubscriptionsPage() {
         <div className="rounded-3xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] p-6 text-white shadow-xl shadow-blue-600/20 flex flex-col justify-between space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-extrabold">Usage Credits</h3>
-            <Sparkles className="w-4 h-4 text-blue-200" />
           </div>
 
           <div className="space-y-4">
@@ -186,12 +181,6 @@ export default function CorporateSubscriptionsPage() {
                     : "bg-white border border-slate-200/80 shadow-xs hover:border-slate-300"
                 }`}
               >
-                {isActive && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 rounded-full bg-[#0055F6] text-white text-[10px] font-black uppercase tracking-wider shadow-sm whitespace-nowrap">
-                    Currently Active
-                  </span>
-                )}
-
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-lg font-extrabold text-slate-900">{plan.name}</h3>

@@ -20,7 +20,7 @@ import {
   DollarSign,
   ChevronRight,
   Send,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { Project, ActiveEngagement } from "@/data/mock";
 import {
   getProjects,

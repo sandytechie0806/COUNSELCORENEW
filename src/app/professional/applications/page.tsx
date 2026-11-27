@@ -19,7 +19,7 @@ import {
   ArrowRight,
   Send,
   Check,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { Application } from "@/data/mock";
 import { getApplications, removeApplication } from "@/lib/mockStore";
 import { useToast } from "@/components/ui/Toast";

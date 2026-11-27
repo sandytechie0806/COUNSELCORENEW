@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
-import { FileText, Upload, Trash2, RefreshCw, CheckCircle2, AlertCircle } from "lucide-react";
+import { FileText, Upload, Trash2, RefreshCw, CheckCircle2, AlertCircle } from "@/components/ui/Icons";
 
 interface ResumeUploaderProps {
   resumeName?: string;

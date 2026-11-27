@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useEffect } from "react";
-import { Plus, X, Check, ChevronDown, Search } from "lucide-react";
+import { Plus, X, Check, ChevronDown, Search } from "@/components/ui/Icons";
 
 export const MASTER_PRACTICE_AREAS = [
   "Corporate Law",

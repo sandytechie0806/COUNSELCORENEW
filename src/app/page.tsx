@@ -24,7 +24,7 @@ import {
   Menu,
   X,
   Check,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 
 /**
  * Modern spring-bounce scroll reveal component

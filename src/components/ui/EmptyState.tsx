@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { SearchX, LucideIcon } from "lucide-react";
+import { SearchX, LucideIcon } from "@/components/ui/Icons";
 
 export interface EmptyStateProps {
   icon?: LucideIcon;

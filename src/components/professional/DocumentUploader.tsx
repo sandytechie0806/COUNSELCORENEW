@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { SupportingDocument } from "@/lib/types/profile";
-import { FileText, Upload, Trash2, CheckCircle2, AlertCircle, FileCheck } from "lucide-react";
+import { FileText, Upload, Trash2, CheckCircle2, AlertCircle, FileCheck } from "@/components/ui/Icons";
 
 interface DocumentUploaderProps {
   documents: SupportingDocument[];

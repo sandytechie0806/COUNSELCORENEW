@@ -20,7 +20,7 @@ import {
   FileText,
   Upload,
   Check,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { Job } from "@/data/mock";
 import {
   getJobs,

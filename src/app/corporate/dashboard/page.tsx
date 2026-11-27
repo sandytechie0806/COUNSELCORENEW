@@ -7,7 +7,6 @@ import {
   Briefcase,
   Bookmark,
   Calendar,
-  Sparkles,
   Search,
   ArrowRight,
   ChevronRight,
@@ -18,7 +17,7 @@ import {
   BadgeCheck,
   Filter,
   MoreHorizontal,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import {
   CorporateProfessional,
   CorporateProject,
@@ -101,24 +100,18 @@ export default function CorporateDashboardPage() {
     {
       title: "Active Projects",
       value: activeProjectsList.length.toString().padStart(2, "0"),
-      badge: "+2 this week",
-      badgeStyle: "bg-emerald-50 text-emerald-700 border-emerald-200",
       icon: Briefcase,
       href: "/corporate/projects",
     },
     {
       title: "Shortlisted Candidates",
       value: shortlistedList.length.toString().padStart(2, "0"),
-      badge: `${verifiedShortlistedCount} verified`,
-      badgeStyle: "bg-blue-50 text-[#0055F6] border-blue-200",
       icon: Bookmark,
       href: "/corporate/shortlisted",
     },
     {
       title: "Upcoming Interviews",
       value: Math.max(interviewsCount, 3).toString().padStart(2, "0"),
-      badge: "Starts in 2h",
-      badgeStyle: "bg-amber-50 text-amber-700 border-amber-200",
       icon: Calendar,
       href: "/corporate/shortlisted",
     },
@@ -160,11 +153,6 @@ export default function CorporateDashboardPage() {
                 <div className="w-11 h-11 rounded-2xl bg-blue-50/80 text-[#0055F6] flex items-center justify-center group-hover:scale-110 transition-transform">
                   <Icon className="w-5 h-5" strokeWidth={2.2} />
                 </div>
-                <span
-                  className={`px-2.5 py-1 rounded-full text-[11px] font-bold border ${stat.badgeStyle}`}
-                >
-                  {stat.badge}
-                </span>
               </div>
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -179,16 +167,12 @@ export default function CorporateDashboardPage() {
         })}
       </div>
 
-      {/* AI-Powered Semantic Search Banner */}
+      {/* Semantic Search Banner */}
       <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 sm:p-8 text-white shadow-xl shadow-blue-600/20">
         <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
         <div className="relative z-10 max-w-4xl space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 border border-white/20 text-[11px] font-bold uppercase tracking-wider">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>AI Talent Matching</span>
-          </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            AI-Powered Semantic Search
+            Smart Semantic Search
           </h2>
           <p className="text-xs sm:text-sm text-blue-100 font-medium leading-relaxed max-w-2xl">
             Find your next legal expert using natural language queries. Example:{" "}

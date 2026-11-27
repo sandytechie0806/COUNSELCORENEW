@@ -38,7 +38,7 @@ import {
   AlertCircle,
   Shield,
   FileBadge,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 
 interface RoleFieldsFormProps {
   currentTab: number;

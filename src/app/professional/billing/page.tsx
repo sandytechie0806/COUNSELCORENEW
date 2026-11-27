@@ -20,7 +20,7 @@ import {
   FileText,
   DollarSign,
   Send,
-} from "lucide-react";
+} from "@/components/ui/Icons";
 import { Transaction } from "@/data/mock";
 import {
   getTransactions,

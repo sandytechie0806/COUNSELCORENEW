@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, Home, LayoutDashboard } from "lucide-react";
+import { ArrowLeft, Home, LayoutDashboard } from "@/components/ui/Icons";
 import Logo from "@/components/ui/Logo";
 
 export default function NotFound() {
