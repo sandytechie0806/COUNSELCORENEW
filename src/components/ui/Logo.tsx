@@ -57,8 +57,8 @@ export function Logo({
         ? "/images/logo-icon-white.svg"
         : "/images/logo-white.svg"
       : iconOnly
-      ? "/images/logo-icon.png"
-      : "/images/logo.png";
+      ? "/images/logo-icon.svg"
+      : "/images/logo.svg";
 
   return (
     <div className={`inline-flex items-center select-none shrink-0 ${className}`}>
