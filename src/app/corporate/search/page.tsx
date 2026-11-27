@@ -24,6 +24,7 @@ import {
   saveCorporateProfessionals,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Modal from "@/components/common/Modal";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 
 function SearchProfessionalsContent() {
@@ -41,7 +42,16 @@ function SearchProfessionalsContent() {
   const [verifiedOnly, setVerifiedOnly] = useState(true);
   const [sortBy, setSortBy] = useState<"relevance" | "experience" | "rating">("relevance");
   const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
-  const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+
+  const activeFilterCount =
+    (professionFilter !== "All" ? 1 : 0) +
+    (practiceArea !== "All" ? 1 : 0) +
+    (minExp ? 1 : 0) +
+    (maxExp ? 1 : 0) +
+    (locationQuery.trim() ? 1 : 0) +
+    (availabilityFilter !== "All" ? 1 : 0) +
+    (!verifiedOnly ? 1 : 0);
 
   useEffect(() => {
     setProfessionals(loadCorporateProfessionals());
@@ -135,9 +145,9 @@ function SearchProfessionalsContent() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
-      {/* Top Search Bar */}
+      {/* Top Search Bar + Filter Icon Button */}
       <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-100 shadow-xs space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
+        <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#0055F6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
@@ -150,174 +160,25 @@ function SearchProfessionalsContent() {
           </div>
           <button
             type="button"
-            onClick={() => setShowMobileFilters(!showMobileFilters)}
-            className="lg:hidden px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs font-bold flex items-center justify-center gap-2"
+            onClick={() => setIsFilterOpen(true)}
+            title="Open Filters"
+            className={`px-4 sm:px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shrink-0 ${
+              activeFilterCount > 0
+                ? "bg-[#0055F6] text-white border-[#0055F6] shadow-md shadow-blue-500/20"
+                : "bg-white text-slate-700 border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6]"
+            }`}
           >
-            <SlidersHorizontal className="w-4 h-4 text-[#0055F6]" />
-            <span>{showMobileFilters ? "Hide Filters" : "Filters"}</span>
+            <SlidersHorizontal className="w-4 h-4" />
+            <span className="hidden sm:inline">Filters</span>
+            {activeFilterCount > 0 && (
+              <span className="ml-0.5 text-[11px] font-black">({activeFilterCount})</span>
+            )}
           </button>
         </div>
       </div>
 
-      {/* Main Split: Left Filters + Right Results */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
-        {/* Left Filters Panel */}
-        <aside
-          className={`bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-5 ${
-            showMobileFilters ? "block" : "hidden lg:block"
-          }`}
-        >
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#0055F6]" />
-              <span>Filters</span>
-            </h2>
-            <button
-              type="button"
-              onClick={handleResetFilters}
-              className="text-xs font-bold text-[#0055F6] hover:underline flex items-center gap-1"
-            >
-              <RotateCcw className="w-3 h-3" />
-              <span>Reset All</span>
-            </button>
-          </div>
-
-          {/* Profession */}
-          <div className="space-y-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Profession
-            </label>
-            <div className="space-y-1.5">
-              {(
-                [
-                  "All",
-                  "Advocate",
-                  "Chartered Accountant (CA)",
-                  "Company Secretary (CS)",
-                ] as const
-              ).map((prof) => (
-                <label
-                  key={prof}
-                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer py-1"
-                >
-                  <input
-                    type="radio"
-                    name="profession"
-                    checked={professionFilter === prof}
-                    onChange={() => setProfessionFilter(prof)}
-                    className="accent-[#0055F6] w-4 h-4"
-                  />
-                  <span>{prof === "All" ? "All Professions" : prof}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-
-          {/* Practice Area */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Practice Area
-            </label>
-            <select
-              value={practiceArea}
-              onChange={(e) => setPracticeArea(e.target.value)}
-              className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0055F6]"
-            >
-              {practiceAreas.map((area) => (
-                <option key={area} value={area}>
-                  {area === "All" ? "All Practice Areas" : area}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          {/* Years of Experience */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Years of Experience
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-              <input
-                type="number"
-                min={0}
-                value={minExp}
-                onChange={(e) => setMinExp(e.target.value)}
-                placeholder="Min"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
-              />
-              <input
-                type="number"
-                min={0}
-                value={maxExp}
-                onChange={(e) => setMaxExp(e.target.value)}
-                placeholder="Max"
-                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
-              />
-            </div>
-          </div>
-
-          {/* Location */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Location (State / City)
-            </label>
-            <div className="relative">
-              <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={locationQuery}
-                onChange={(e) => setLocationQuery(e.target.value)}
-                placeholder="e.g., Mumbai, Bengaluru"
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
-              />
-            </div>
-          </div>
-
-          {/* Availability */}
-          <div className="space-y-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-              Availability
-            </label>
-            <div className="flex flex-wrap gap-1.5">
-              {(["All", "Remote", "Hybrid", "Onsite"] as const).map((avail) => (
-                <button
-                  key={avail}
-                  type="button"
-                  onClick={() => setAvailabilityFilter(avail)}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
-                    availabilityFilter === avail
-                      ? "bg-[#0055F6] text-white border-[#0055F6]"
-                      : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
-                  }`}
-                >
-                  {avail}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Verification */}
-          <div className="pt-2 border-t border-slate-100">
-            <button
-              type="button"
-              onClick={() => setVerifiedOnly(!verifiedOnly)}
-              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-all ${
-                verifiedOnly
-                  ? "bg-blue-50 text-[#0055F6] border-blue-200"
-                  : "bg-slate-50 text-slate-600 border-slate-200"
-              }`}
-            >
-              <span className="flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4" />
-                <span>Verified Only</span>
-              </span>
-              <span>{verifiedOnly ? "ON" : "OFF"}</span>
-            </button>
-          </div>
-        </aside>
-
-        {/* Right Results Column */}
-        <div className="lg:col-span-3 space-y-4">
+      {/* Full-Width Results Column */}
+      <div className="space-y-4">
           {/* Results Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -481,8 +342,170 @@ function SearchProfessionalsContent() {
               </div>
             </div>
           )}
-        </div>
       </div>
+
+      {/* Filter Modal inside Filter Icon */}
+      <Modal
+        isOpen={isFilterOpen}
+        onClose={() => setIsFilterOpen(false)}
+        title="Filter Professionals"
+        maxWidth="max-w-lg"
+      >
+        <div className="space-y-5">
+          {/* Profession */}
+          <div className="space-y-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Profession
+            </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              {(
+                [
+                  "All",
+                  "Advocate",
+                  "Chartered Accountant (CA)",
+                  "Company Secretary (CS)",
+                ] as const
+              ).map((prof) => (
+                <label
+                  key={prof}
+                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-white"
+                >
+                  <input
+                    type="radio"
+                    name="profession"
+                    checked={professionFilter === prof}
+                    onChange={() => setProfessionFilter(prof)}
+                    className="accent-[#0055F6] w-4 h-4"
+                  />
+                  <span>{prof === "All" ? "All Professions" : prof}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Practice Area */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Practice Area
+            </label>
+            <select
+              value={practiceArea}
+              onChange={(e) => setPracticeArea(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0055F6]"
+            >
+              {practiceAreas.map((area) => (
+                <option key={area} value={area}>
+                  {area === "All" ? "All Practice Areas" : area}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Years of Experience & Location */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Years of Experience
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="number"
+                  min={0}
+                  value={minExp}
+                  onChange={(e) => setMinExp(e.target.value)}
+                  placeholder="Min"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
+                />
+                <input
+                  type="number"
+                  min={0}
+                  value={maxExp}
+                  onChange={(e) => setMaxExp(e.target.value)}
+                  placeholder="Max"
+                  className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                Location (State / City)
+              </label>
+              <div className="relative">
+                <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={locationQuery}
+                  onChange={(e) => setLocationQuery(e.target.value)}
+                  placeholder="e.g., Mumbai, Bengaluru"
+                  className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Availability */}
+          <div className="space-y-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Availability
+            </label>
+            <div className="flex flex-wrap gap-2">
+              {(["All", "Remote", "Hybrid", "Onsite"] as const).map((avail) => (
+                <button
+                  key={avail}
+                  type="button"
+                  onClick={() => setAvailabilityFilter(avail)}
+                  className={`px-4 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    availabilityFilter === avail
+                      ? "bg-[#0055F6] text-white border-[#0055F6]"
+                      : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  {avail}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Verification */}
+          <div>
+            <button
+              type="button"
+              onClick={() => setVerifiedOnly(!verifiedOnly)}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-2xl border text-xs font-bold transition-all ${
+                verifiedOnly
+                  ? "bg-blue-50 text-[#0055F6] border-blue-200"
+                  : "bg-slate-50 text-slate-600 border-slate-200"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Verified Professionals Only</span>
+              </span>
+              <span>{verifiedOnly ? "ON" : "OFF"}</span>
+            </button>
+          </div>
+
+          {/* Modal Footer Actions */}
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-bold text-slate-500 hover:text-[#0055F6] flex items-center gap-1.5"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset All</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsFilterOpen(false)}
+              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all"
+            >
+              Show {filteredProfessionals.length} Results
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       <CandidateProfileModal
         professional={selectedCandidate}
