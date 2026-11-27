@@ -72,6 +72,7 @@ export default function EditProfilePage() {
     educationLawDegree: "",
   });
 
+  const [savedData, setSavedData] = useState<DynamicProfileFormData | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
 
   // Load existing profile data on mount from database API and fallback to localStorage
@@ -100,16 +101,25 @@ export default function EditProfilePage() {
 
       if (profileToSet) {
         const parsed = parseLocationString(profileToSet.location || "");
-        setFormData({
+        const merged = {
           ...profileToSet,
           country: profileToSet.country || parsed.country || "India",
           state: profileToSet.state || parsed.state || "",
           city: profileToSet.city || parsed.city || "",
-        });
+        };
+        setFormData(merged);
+        setSavedData(merged);
+      } else {
+        setSavedData(formData);
       }
     }
     fetchProfile();
   }, []);
+
+  const hasChanges = useMemo(() => {
+    if (!savedData) return false;
+    return JSON.stringify(formData) !== JSON.stringify(savedData);
+  }, [formData, savedData]);
 
   // Real-time comprehensive validation
   const validationResult = useMemo(() => {
@@ -202,8 +212,8 @@ export default function EditProfilePage() {
 
   // Save changes handler with strict validation, loading state, and animated success modal
   const handleSave = async () => {
-    // 1. Prevent multiple popup triggers during repeated button clicks
-    if (isSaving) return;
+    // 1. Prevent multiple popup triggers or saving when nothing changed
+    if (isSaving || !hasChanges) return;
 
     setAttemptedSave(true);
 
@@ -251,6 +261,7 @@ export default function EditProfilePage() {
         // Persist locally for instant offline UI synchronization
         safeSaveProfileLocally(cleaned);
         window.dispatchEvent(new Event("counselcore_profile_updated"));
+        setSavedData(formData);
 
         setIsSaving(false);
         // 6. Display animated success popup only upon verified backend success
@@ -382,8 +393,12 @@ export default function EditProfilePage() {
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving}
-            className="flex-1 sm:flex-initial px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs transition-all shadow-md shadow-blue-500/20 flex items-center justify-center gap-2 disabled:opacity-50"
+            disabled={isSaving || !hasChanges}
+            className={`flex-1 sm:flex-initial px-6 py-2.5 rounded-full font-bold text-xs transition-all flex items-center justify-center gap-2 ${
+              hasChanges
+                ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/20 cursor-pointer"
+                : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+            }`}
           >
             {isSaving ? (
               <>
@@ -532,8 +547,12 @@ export default function EditProfilePage() {
             <button
               type="button"
               onClick={handleSave}
-              disabled={isSaving}
-              className="px-6 py-2.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-emerald-500/20 active:scale-95 transition-all"
+              disabled={isSaving || !hasChanges}
+              className={`px-6 py-2.5 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all ${
+                hasChanges
+                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer"
+                  : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+              }`}
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Changes</span>
