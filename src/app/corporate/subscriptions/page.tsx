@@ -9,6 +9,7 @@ import {
   FileText,
   Filter,
   ArrowUpDown,
+  Info,
 } from "@/components/ui/Icons";
 import {
   SUBSCRIPTION_PLANS,
@@ -17,11 +18,13 @@ import {
   saveCorporatePlan,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Modal from "@/components/common/Modal";
 
 export default function CorporateSubscriptionsPage() {
   const { showToast } = useToast();
   const [currentPlanId, setCurrentPlanId] = useState<string>("");
   const [extraCredits, setExtraCredits] = useState(0);
+  const [isBackendPopupOpen, setIsBackendPopupOpen] = useState(false);
 
   useEffect(() => {
     setCurrentPlanId(loadCorporatePlan());
@@ -30,15 +33,10 @@ export default function CorporateSubscriptionsPage() {
   const currentPlan =
     SUBSCRIPTION_PLANS.find((p) => p.id === currentPlanId) || null;
 
-  const handleSelectPlan = (planId: string, planName: string) => {
-    if (planId === currentPlanId) return;
-    if (planId === "enterprise") {
-      showToast("Enterprise inquiry sent! Our account team will contact you within 24h.");
-      return;
-    }
+  const handleSelectPlan = (planId: string) => {
     setCurrentPlanId(planId);
     saveCorporatePlan(planId);
-    showToast(`Subscription successfully updated to ${planName} Plan!`);
+    setIsBackendPopupOpen(true);
   };
 
   const handlePurchaseCredits = () => {
@@ -181,8 +179,7 @@ export default function CorporateSubscriptionsPage() {
             return (
               <div
                 key={plan.id}
-                onClick={() => handleSelectPlan(plan.id, plan.name)}
-                className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-200 cursor-pointer select-none ${
+                className={`relative rounded-3xl p-6 flex flex-col justify-between transition-all duration-200 select-none ${
                   isActive
                     ? "bg-white border-2 border-[#0055F6] shadow-xl shadow-blue-500/10"
                     : "bg-white border border-slate-200/80 shadow-xs hover:border-[#0055F6] hover:shadow-lg hover:shadow-blue-500/10 hover:-translate-y-0.5"
@@ -228,11 +225,8 @@ export default function CorporateSubscriptionsPage() {
                   ) : (
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleSelectPlan(plan.id, plan.name);
-                      }}
-                      className="w-full py-2.5 rounded-2xl text-xs font-bold transition-all border border-slate-200 hover:bg-[#0055F6] hover:border-[#0055F6] hover:text-white text-slate-700 bg-white"
+                      onClick={() => handleSelectPlan(plan.id)}
+                      className="w-full py-2.5 rounded-2xl text-xs font-bold transition-all border border-slate-200 hover:bg-[#0055F6] hover:border-[#0055F6] hover:text-white text-slate-700 bg-white cursor-pointer"
                     >
                       {plan.id === "enterprise"
                         ? "Contact Sales"
@@ -302,6 +296,30 @@ export default function CorporateSubscriptionsPage() {
           </table>
         </div>
       </div>
+
+      {/* Popup Modal on Select Plan click */}
+      <Modal
+        isOpen={isBackendPopupOpen}
+        onClose={() => setIsBackendPopupOpen(false)}
+        title="Subscription Notice"
+        maxWidth="max-w-sm"
+      >
+        <div className="flex flex-col items-center text-center space-y-4 py-2">
+          <div className="w-12 h-12 rounded-2xl bg-blue-50 text-[#0055F6] flex items-center justify-center">
+            <Info className="w-6 h-6" />
+          </div>
+          <p className="text-sm sm:text-base font-bold text-slate-800">
+            Still working on backend
+          </p>
+          <button
+            type="button"
+            onClick={() => setIsBackendPopupOpen(false)}
+            className="w-full py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold transition-all"
+          >
+            OK
+          </button>
+        </div>
+      </Modal>
     </div>
   );
 }
