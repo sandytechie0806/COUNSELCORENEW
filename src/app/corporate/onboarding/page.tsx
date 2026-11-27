@@ -61,9 +61,15 @@ export default function CorporateOnboardingPage() {
   const validation = useMemo(() => validateCorporateProfile(formData), [formData]);
   const { completedCount, totalRequiredCount, percentage } = validation;
 
-  const statesList = useMemo(() => getStatesForCountry(formData.country), [formData.country]);
+  const statesList = useMemo(
+    () => (formData.country ? getStatesForCountry(formData.country) : []),
+    [formData.country]
+  );
   const citiesList = useMemo(
-    () => getCitiesForState(formData.country, formData.state),
+    () =>
+      formData.country && formData.state
+        ? getCitiesForState(formData.state, formData.country)
+        : [],
     [formData.country, formData.state]
   );
 
@@ -508,7 +514,9 @@ export default function CorporateOnboardingPage() {
                     disabled={!formData.country}
                     className={inputClass("state")}
                   >
-                    <option value="">Select State</option>
+                    <option value="">
+                      {formData.country ? "Select State" : "Select Country first"}
+                    </option>
                     {statesList.map((s) => (
                       <option key={s} value={s}>
                         {s}
@@ -528,7 +536,9 @@ export default function CorporateOnboardingPage() {
                     disabled={!formData.state}
                     className={inputClass("city")}
                   >
-                    <option value="">Select City</option>
+                    <option value="">
+                      {formData.state ? "Select City" : "Select State first"}
+                    </option>
                     {citiesList.map((city) => (
                       <option key={city} value={city}>
                         {city}
