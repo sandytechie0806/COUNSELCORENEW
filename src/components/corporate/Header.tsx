@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
 import {
   Bell,
   Search,
@@ -27,6 +28,37 @@ export default function CorporateHeader({
   const router = useRouter();
   const [showDropdown, setShowDropdown] = useState(false);
   const [quickQuery, setQuickQuery] = useState("");
+  const [corpInfo, setCorpInfo] = useState({
+    name: "Sarah Chen",
+    company: "Acme Corp Legal",
+    designation: "VP Legal Ops",
+    photoUrl: "",
+  });
+
+  useEffect(() => {
+    const sync = () => {
+      const saved = loadCorporateProfileLocally();
+      if (saved && (saved.authFullName || saved.companyName)) {
+        setCorpInfo({
+          name: saved.authFullName || "Sarah Chen",
+          company: saved.companyName || "Acme Corp Legal",
+          designation: saved.authDesignation || "Corporate Admin",
+          photoUrl: saved.authPhotoUrl || "",
+        });
+      }
+    };
+    sync();
+    window.addEventListener("counselcore_corporate_profile_updated", sync);
+    return () =>
+      window.removeEventListener("counselcore_corporate_profile_updated", sync);
+  }, []);
+
+  const initials = corpInfo.company
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   const handleQuickSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -103,12 +135,20 @@ export default function CorporateHeader({
             onClick={() => setShowDropdown(!showDropdown)}
             className="flex items-center gap-1.5 sm:gap-2.5 p-1 sm:pr-3 rounded-full hover:bg-slate-50 transition-colors"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs border border-slate-200 shrink-0">
-              AC
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs border border-slate-200 overflow-hidden shrink-0">
+              {corpInfo.photoUrl ? (
+                <img
+                  src={corpInfo.photoUrl}
+                  alt={corpInfo.name}
+                  className="w-full h-full object-cover"
+                />
+              ) : (
+                initials || "AC"
+              )}
             </div>
             <div className="text-left hidden md:block">
-              <p className="text-sm font-bold text-slate-800 leading-tight">Sarah Chen</p>
-              <p className="text-[11px] font-medium text-slate-500">Acme Corp Legal</p>
+              <p className="text-sm font-bold text-slate-800 leading-tight">{corpInfo.name}</p>
+              <p className="text-[11px] font-medium text-slate-500">{corpInfo.company}</p>
             </div>
             <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 hidden sm:block" />
           </button>
@@ -119,9 +159,19 @@ export default function CorporateHeader({
               className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2"
             >
               <div className="px-4 py-2 border-b border-slate-100">
-                <p className="text-xs font-bold text-slate-900">Sarah Chen</p>
-                <p className="text-[11px] text-slate-500">VP Legal Ops • Acme Corp</p>
+                <p className="text-xs font-bold text-slate-900">{corpInfo.name}</p>
+                <p className="text-[11px] text-slate-500">
+                  {corpInfo.designation} • {corpInfo.company}
+                </p>
               </div>
+              <Link
+                href="/corporate/onboarding"
+                onClick={() => setShowDropdown(false)}
+                className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-[#0055F6]"
+              >
+                <Building2 className="w-4 h-4" />
+                Company Profile
+              </Link>
               <Link
                 href="/corporate/subscriptions"
                 onClick={() => setShowDropdown(false)}

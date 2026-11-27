@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import CorporateSidebar from "@/components/corporate/Sidebar";
 import CorporateHeader from "@/components/corporate/Header";
 
@@ -10,6 +11,7 @@ export default function CorporateLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 
   // Open on desktop (>=1024), closed on mobile (<1024) — matches ProfessionalLayout
@@ -18,6 +20,11 @@ export default function CorporateLayout({
       setIsSidebarOpen(window.innerWidth >= 1024);
     }
   }, []);
+
+  // Full-screen onboarding route without dashboard sidebar/header
+  if (pathname?.startsWith("/corporate/onboarding")) {
+    return <>{children}</>;
+  }
 
   return (
     <div className="h-[100dvh] min-h-[100dvh] w-full overflow-hidden bg-[#F8FAFD] flex antialiased relative">

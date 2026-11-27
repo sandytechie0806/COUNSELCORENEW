@@ -1,8 +1,9 @@
 "use client";
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
 import {
   LayoutDashboard,
   UserSearch,
@@ -32,6 +33,29 @@ interface CorporateSidebarProps {
 export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [companyName, setCompanyName] = useState("Acme Corp Legal");
+  const [companyType, setCompanyType] = useState("Enterprise Account");
+
+  useEffect(() => {
+    const sync = () => {
+      const saved = loadCorporateProfileLocally();
+      if (saved?.companyName) {
+        setCompanyName(saved.companyName);
+        setCompanyType(saved.companyType || "Enterprise Account");
+      }
+    };
+    sync();
+    window.addEventListener("counselcore_corporate_profile_updated", sync);
+    return () =>
+      window.removeEventListener("counselcore_corporate_profile_updated", sync);
+  }, []);
+
+  const initials = companyName
+    .split(" ")
+    .map((w) => w[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   const handleLogout = () => {
     if (confirm("Are you sure you want to log out of the Corporate Portal?")) {
@@ -123,11 +147,11 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
         <div className="pt-4 border-t border-white/15 shrink-0 mt-2 space-y-2">
           <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15">
             <div className="w-8 h-8 rounded-full bg-white text-[#0055F6] font-black text-xs flex items-center justify-center shrink-0">
-              AC
+              {initials || "AC"}
             </div>
             <div className="min-w-0 leading-tight">
-              <p className="text-xs font-bold text-white truncate">Acme Corp Legal</p>
-              <p className="text-[10px] text-blue-200 truncate">Enterprise Account</p>
+              <p className="text-xs font-bold text-white truncate">{companyName}</p>
+              <p className="text-[10px] text-blue-200 truncate">{companyType}</p>
             </div>
           </div>
 

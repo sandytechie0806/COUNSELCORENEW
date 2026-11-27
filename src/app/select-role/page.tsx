@@ -40,9 +40,9 @@ export default function SelectRolePage() {
 
         {/* 2 Role Cards */}
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-          {/* Card 1: Corporate (Live — links directly to Corporate Talent Hub) */}
+          {/* Card 1: Corporate (Links to Corporate Profile Onboarding & Validation) */}
           <Link
-            href="/corporate/dashboard"
+            href="/corporate/onboarding"
             className="group relative rounded-2xl p-6 sm:p-8 transition-all duration-200 flex flex-col justify-between cursor-pointer select-none bg-white border border-slate-200/90 shadow-sm hover:border-[#0055F6] hover:shadow-lg hover:shadow-blue-500/10"
           >
             {/* Card Content */}
