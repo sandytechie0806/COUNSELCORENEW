@@ -327,26 +327,23 @@ export default function CorporateReportsPage() {
           </div>
         </div>
 
-        <div className="rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-[#003EA8] p-6 text-white space-y-4">
+        <div className="rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 text-white shadow-lg shadow-blue-600/20 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-300">
+            <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
               Global Legal Density Map
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-[11px] font-bold">
-              Live Sync
-            </span>
           </div>
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15">
-              <p className="text-[11px] text-blue-200 font-semibold">West &amp; Central Hub</p>
-              <p className="text-lg font-black mt-0.5">Mumbai (48)</p>
+          <div className="grid grid-cols-2 gap-3 pt-1">
+            <div className="p-3.5 rounded-2xl bg-white/15 border border-white/20">
+              <p className="text-[11px] text-blue-100 font-semibold">West &amp; Central Hub</p>
+              <p className="text-lg font-black mt-0.5 text-white">Mumbai (48)</p>
             </div>
-            <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15">
-              <p className="text-[11px] text-blue-200 font-semibold">Tech &amp; IP Hub</p>
-              <p className="text-lg font-black mt-0.5">Bengaluru (36)</p>
+            <div className="p-3.5 rounded-2xl bg-white/15 border border-white/20">
+              <p className="text-[11px] text-blue-100 font-semibold">Tech &amp; IP Hub</p>
+              <p className="text-lg font-black mt-0.5 text-white">Bengaluru (36)</p>
             </div>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-blue-100 leading-relaxed">
             84% of shortlisted advocates &amp; CAs are available for hybrid or same-day remote consultation.
           </p>
         </div>

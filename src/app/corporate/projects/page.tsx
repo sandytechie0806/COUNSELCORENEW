@@ -328,7 +328,7 @@ export default function CorporateProjectsPage() {
           </div>
 
           {/* Need an Expert Concierge */}
-          <div className="rounded-3xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] p-6 text-white shadow-lg shadow-blue-600/20 space-y-3">
+          <div className="rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 text-white shadow-lg shadow-blue-600/20 space-y-3">
             <h3 className="text-lg font-black">Need an Expert?</h3>
             <p className="text-xs text-blue-100 leading-relaxed">
               Our concierge service can help you find the right specialist for high-stakes litigation or M&amp;A in under 24 hours.

@@ -115,7 +115,7 @@ export default function CorporateSubscriptionsPage() {
         </div>
 
         {/* Usage Credits Card */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] p-6 text-white shadow-xl shadow-blue-600/20 flex flex-col justify-between space-y-5">
+        <div className="rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 text-white shadow-xl shadow-blue-600/20 flex flex-col justify-between space-y-5">
           <div className="flex items-center justify-between">
             <h3 className="text-base font-extrabold">Usage Credits</h3>
           </div>
