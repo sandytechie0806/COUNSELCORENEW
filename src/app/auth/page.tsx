@@ -200,7 +200,7 @@ function AuthContent() {
   };
 
   return (
-    <div className="min-h-dvh bg-[#F8FAFD] flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
+    <div className="min-h-dvh w-full max-w-full overflow-x-hidden overscroll-none bg-[#F8FAFD] flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Top Header */}
       <header className="w-full px-4 sm:px-10 py-4 bg-white border-b border-slate-100 flex items-center justify-between">
         <Link href="/" className="flex items-center select-none">

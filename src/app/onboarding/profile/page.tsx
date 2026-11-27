@@ -384,7 +384,7 @@ export default function OnboardingProfilePage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden overscroll-none bg-white text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Full Width Clean Top Navbar */}
       <header className="w-full px-4 sm:px-12 lg:px-16 py-4 sm:py-6 flex items-center justify-between border-b border-slate-100">
         <Link href="/" className="flex items-center select-none">

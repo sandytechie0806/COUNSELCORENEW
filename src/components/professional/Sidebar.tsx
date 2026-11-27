@@ -52,7 +52,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
 
       {/* The Collapsible Blue Sidebar Menu Card */}
       <aside
-        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 px-4 shadow-2xl rounded-r-[2.5rem] select-none transition-all duration-300 ease-in-out overscroll-contain 
+        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 px-4 shadow-2xl rounded-r-[2.5rem] select-none transition-all duration-300 ease-in-out overscroll-none 
           fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] 
           lg:relative lg:z-40 lg:max-w-none 
           ${
@@ -82,7 +82,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
           </div>
 
           {/* Clean Navigation Items with Independent Scrolling */}
-          <nav className="space-y-2 overflow-y-auto overscroll-y-contain pr-1 pt-2">
+          <nav className="space-y-2 overflow-y-auto overscroll-none pr-1 pt-2">
             {menuItems.map((item) => {
               const Icon = item.icon;
               const isActive = pathname.startsWith(item.href);

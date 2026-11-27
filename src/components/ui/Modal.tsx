@@ -131,7 +131,7 @@ export function Modal({
         )}
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-7 overflow-y-auto">{children}</div>
+        <div className="p-5 sm:p-7 overflow-y-auto overflow-x-hidden overscroll-none">{children}</div>
       </div>
     </div>
   );

@@ -175,7 +175,7 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen w-full max-w-full overflow-x-hidden bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
+    <div className="min-h-screen w-full max-w-full overflow-x-hidden overscroll-none bg-white flex flex-col justify-between font-sans relative selection:bg-[#0055F6] selection:text-white">
       {/* Floating Modern Pill Navbar (Translucent Frosted Glass / White Pill Theme) */}
       <header
         className={`fixed top-0 left-0 right-0 z-50 px-3.5 sm:px-6 lg:px-10 py-3 sm:py-4 transition-all duration-300 ease-in-out ${
