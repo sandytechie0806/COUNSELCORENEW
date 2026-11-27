@@ -1,0 +1,517 @@
+"use client";
+
+import React, { useState, useEffect, useMemo, Suspense } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  Search,
+  Sparkles,
+  SlidersHorizontal,
+  RotateCcw,
+  Star,
+  MapPin,
+  Calendar,
+  IndianRupee,
+  Bookmark,
+  BadgeCheck,
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
+import {
+  CorporateProfessional,
+  ProfessionType,
+  AvailabilityType,
+  loadCorporateProfessionals,
+  saveCorporateProfessionals,
+} from "@/lib/corporateData";
+import { useToast } from "@/components/common/Toast";
+import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
+
+function SearchProfessionalsContent() {
+  const searchParams = useSearchParams();
+  const { showToast } = useToast();
+
+  const [professionals, setProfessionals] = useState<CorporateProfessional[]>([]);
+  const [query, setQuery] = useState(searchParams.get("q") || "");
+  const [professionFilter, setProfessionFilter] = useState<"All" | ProfessionType>("All");
+  const [practiceArea, setPracticeArea] = useState("All");
+  const [minExp, setMinExp] = useState("");
+  const [maxExp, setMaxExp] = useState("");
+  const [locationQuery, setLocationQuery] = useState("");
+  const [availabilityFilter, setAvailabilityFilter] = useState<"All" | AvailabilityType>("All");
+  const [verifiedOnly, setVerifiedOnly] = useState(true);
+  const [sortBy, setSortBy] = useState<"relevance" | "experience" | "rating">("relevance");
+  const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
+
+  useEffect(() => {
+    setProfessionals(loadCorporateProfessionals());
+  }, []);
+
+  useEffect(() => {
+    const qParam = searchParams.get("q");
+    if (qParam) setQuery(qParam);
+  }, [searchParams]);
+
+  const handleResetFilters = () => {
+    setQuery("");
+    setProfessionFilter("All");
+    setPracticeArea("All");
+    setMinExp("");
+    setMaxExp("");
+    setLocationQuery("");
+    setAvailabilityFilter("All");
+    setVerifiedOnly(true);
+    setSortBy("relevance");
+  };
+
+  const handleToggleShortlist = (id: string) => {
+    const updated = professionals.map((p) =>
+      p.id === id ? { ...p, shortlisted: !p.shortlisted } : p
+    );
+    setProfessionals(updated);
+    saveCorporateProfessionals(updated);
+    if (selectedCandidate?.id === id) {
+      setSelectedCandidate({ ...selectedCandidate, shortlisted: !selectedCandidate.shortlisted });
+    }
+    const target = updated.find((p) => p.id === id);
+    showToast(
+      target?.shortlisted
+        ? `${target.name} added to Shortlisted Candidates`
+        : `${target?.name} removed from Shortlist`
+    );
+  };
+
+  const filteredProfessionals = useMemo(() => {
+    return professionals
+      .filter((p) => {
+        if (verifiedOnly && !p.verified) return false;
+        if (professionFilter !== "All" && p.profession !== professionFilter) return false;
+        if (practiceArea !== "All" && p.practiceArea !== practiceArea) return false;
+        if (availabilityFilter !== "All" && p.availability !== availabilityFilter) return false;
+        if (minExp && p.experienceYears < Number(minExp)) return false;
+        if (maxExp && p.experienceYears > Number(maxExp)) return false;
+        if (
+          locationQuery.trim() &&
+          !p.location.toLowerCase().includes(locationQuery.trim().toLowerCase())
+        ) {
+          return false;
+        }
+        if (query.trim()) {
+          const q = query.trim().toLowerCase();
+          const haystack = `${p.name} ${p.title} ${p.profession} ${p.practiceArea} ${p.location} ${p.skills.join(" ")} ${p.bio}`.toLowerCase();
+          const tokens = q.split(/\s+/).filter((t) => t.length > 2);
+          if (tokens.length > 0 && !tokens.some((tok) => haystack.includes(tok))) {
+            return false;
+          }
+        }
+        return true;
+      })
+      .sort((a, b) => {
+        if (sortBy === "experience") return b.experienceYears - a.experienceYears;
+        if (sortBy === "rating") return b.rating - a.rating;
+        return b.aiMatch - a.aiMatch;
+      });
+  }, [
+    professionals,
+    verifiedOnly,
+    professionFilter,
+    practiceArea,
+    availabilityFilter,
+    minExp,
+    maxExp,
+    locationQuery,
+    query,
+    sortBy,
+  ]);
+
+  const practiceAreas = [
+    "All",
+    "Indirect Tax",
+    "Corporate Law",
+    "FEMA & Regulatory",
+    "Intellectual Property",
+    "Litigation & Arbitration",
+  ];
+
+  return (
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Top AI Search Bar */}
+      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-100 shadow-xs space-y-3">
+        <div className="flex flex-col sm:flex-row gap-3">
+          <div className="relative flex-1">
+            <Sparkles className="w-4 h-4 text-[#0055F6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="AI Search: 'Find me a CA with 10 years experience in Indirect Tax in Mumbai'..."
+              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0055F6] transition-all"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowMobileFilters(!showMobileFilters)}
+            className="lg:hidden px-4 py-3 rounded-2xl border border-slate-200 bg-white text-slate-700 text-xs font-bold flex items-center justify-center gap-2"
+          >
+            <SlidersHorizontal className="w-4 h-4 text-[#0055F6]" />
+            <span>{showMobileFilters ? "Hide Filters" : "Filters"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Main Split: Left Filters + Right Results */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
+        {/* Left Filters Panel */}
+        <aside
+          className={`bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-5 ${
+            showMobileFilters ? "block" : "hidden lg:block"
+          }`}
+        >
+          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <h2 className="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-[#0055F6]" />
+              <span>Filters</span>
+            </h2>
+            <button
+              type="button"
+              onClick={handleResetFilters}
+              className="text-xs font-bold text-[#0055F6] hover:underline flex items-center gap-1"
+            >
+              <RotateCcw className="w-3 h-3" />
+              <span>Reset All</span>
+            </button>
+          </div>
+
+          {/* Profession */}
+          <div className="space-y-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Profession
+            </label>
+            <div className="space-y-1.5">
+              {(
+                [
+                  "All",
+                  "Advocate",
+                  "Chartered Accountant (CA)",
+                  "Company Secretary (CS)",
+                ] as const
+              ).map((prof) => (
+                <label
+                  key={prof}
+                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer py-1"
+                >
+                  <input
+                    type="radio"
+                    name="profession"
+                    checked={professionFilter === prof}
+                    onChange={() => setProfessionFilter(prof)}
+                    className="accent-[#0055F6] w-4 h-4"
+                  />
+                  <span>{prof === "All" ? "All Professions" : prof}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          {/* Practice Area */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Practice Area
+            </label>
+            <select
+              value={practiceArea}
+              onChange={(e) => setPracticeArea(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0055F6]"
+            >
+              {practiceAreas.map((area) => (
+                <option key={area} value={area}>
+                  {area === "All" ? "All Practice Areas" : area}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Years of Experience */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Years of Experience
+            </label>
+            <div className="grid grid-cols-2 gap-2">
+              <input
+                type="number"
+                min={0}
+                value={minExp}
+                onChange={(e) => setMinExp(e.target.value)}
+                placeholder="Min"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
+              />
+              <input
+                type="number"
+                min={0}
+                value={maxExp}
+                onChange={(e) => setMaxExp(e.target.value)}
+                placeholder="Max"
+                className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
+              />
+            </div>
+          </div>
+
+          {/* Location */}
+          <div className="space-y-1.5">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Location (State / City)
+            </label>
+            <div className="relative">
+              <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={locationQuery}
+                onChange={(e) => setLocationQuery(e.target.value)}
+                placeholder="e.g., Mumbai, Bengaluru"
+                className="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:outline-none focus:border-[#0055F6]"
+              />
+            </div>
+          </div>
+
+          {/* Availability */}
+          <div className="space-y-2">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              Availability
+            </label>
+            <div className="flex flex-wrap gap-1.5">
+              {(["All", "Remote", "Hybrid", "Onsite"] as const).map((avail) => (
+                <button
+                  key={avail}
+                  type="button"
+                  onClick={() => setAvailabilityFilter(avail)}
+                  className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${
+                    availabilityFilter === avail
+                      ? "bg-[#0055F6] text-white border-[#0055F6]"
+                      : "bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300"
+                  }`}
+                >
+                  {avail}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Verification */}
+          <div className="pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setVerifiedOnly(!verifiedOnly)}
+              className={`w-full flex items-center justify-between px-3.5 py-2.5 rounded-2xl border text-xs font-bold transition-all ${
+                verifiedOnly
+                  ? "bg-blue-50 text-[#0055F6] border-blue-200"
+                  : "bg-slate-50 text-slate-600 border-slate-200"
+              }`}
+            >
+              <span className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4" />
+                <span>Verified Only</span>
+              </span>
+              <span>{verifiedOnly ? "ON" : "OFF"}</span>
+            </button>
+          </div>
+        </aside>
+
+        {/* Right Results Column */}
+        <div className="lg:col-span-3 space-y-4">
+          {/* Results Header */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                {filteredProfessionals.length} Results
+                {query.trim() ? ` for "${query.trim()}"` : ""}
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-500 font-medium">
+                Found accredited experts matching your enterprise criteria
+              </p>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-xs font-semibold text-slate-500">Sort by:</span>
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value as any)}
+                className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0055F6]"
+              >
+                <option value="relevance">AI Relevance</option>
+                <option value="experience">Highest Experience</option>
+                <option value="rating">Highest Rating</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Candidate Cards */}
+          {filteredProfessionals.length === 0 ? (
+            <div className="bg-white rounded-3xl p-10 border border-slate-100 text-center space-y-3">
+              <Search className="w-10 h-10 text-slate-300 mx-auto" />
+              <h3 className="text-lg font-extrabold text-slate-900">No Matching Experts Found</h3>
+              <p className="text-sm text-slate-500 max-w-md mx-auto">
+                Try clearing some filters or broadening your semantic search query.
+              </p>
+              <button
+                onClick={handleResetFilters}
+                className="px-5 py-2 rounded-full bg-[#0055F6] text-white text-xs font-bold"
+              >
+                Reset All Filters
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredProfessionals.map((pro) => {
+                const initials = pro.name
+                  .split(" ")
+                  .map((n) => n[0])
+                  .join("")
+                  .slice(0, 2);
+
+                return (
+                  <div
+                    key={pro.id}
+                    className="relative bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs hover:shadow-lg hover:border-[#0055F6]/30 transition-all"
+                  >
+                    {/* AI Match Pill */}
+                    <div className="inline-flex sm:absolute sm:top-5 sm:right-6 mb-3 sm:mb-0 items-center gap-1 px-3 py-1 rounded-full bg-gradient-to-r from-[#0055F6] to-[#003EA8] text-white text-[11px] font-bold shadow-xs">
+                      <Sparkles className="w-3 h-3" />
+                      <span>{pro.aiMatch}% AI Match</span>
+                    </div>
+
+                    <div className="flex flex-col md:flex-row gap-5">
+                      {/* Left Avatar + Rating */}
+                      <div className="flex md:flex-col items-center md:items-center gap-3 shrink-0">
+                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] text-white font-black text-lg flex items-center justify-center shadow-md shadow-blue-500/20">
+                          {initials}
+                        </div>
+                        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-100 text-xs font-bold text-slate-800">
+                          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                          <span>{pro.rating}</span>
+                          <span className="text-slate-400 font-medium">({pro.reviewCount})</span>
+                        </div>
+                      </div>
+
+                      {/* Middle Info */}
+                      <div className="flex-1 space-y-2.5 min-w-0 md:pr-28">
+                        <div>
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="text-lg font-extrabold text-slate-900">{pro.name}</h3>
+                            {pro.verified && (
+                              <BadgeCheck className="w-4 h-4 text-[#0055F6]" />
+                            )}
+                          </div>
+                          <p className="text-xs font-bold text-[#0055F6] mt-0.5">
+                            {pro.profession} • {pro.experienceYears} Years Exp.
+                          </p>
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
+                          {pro.bio}
+                        </p>
+
+                        <div className="flex flex-wrap gap-1.5">
+                          {pro.skills.map((skill) => (
+                            <span
+                              key={skill}
+                              className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-200/70 text-[11px] font-bold text-slate-700"
+                            >
+                              {skill}
+                            </span>
+                          ))}
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-4 pt-1 text-xs font-semibold text-slate-500">
+                          <span className="inline-flex items-center gap-1">
+                            <MapPin className="w-3.5 h-3.5 text-slate-400" />
+                            {pro.location}
+                          </span>
+                          <span className="inline-flex items-center gap-1">
+                            <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                            {pro.availability}
+                          </span>
+                          <span className="inline-flex items-center gap-1 text-slate-800 font-bold">
+                            <IndianRupee className="w-3.5 h-3.5 text-[#0055F6]" />
+                            {pro.compensation}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Right Actions */}
+                      <div className="flex flex-row md:flex-col justify-end gap-2.5 shrink-0 md:pt-8">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleShortlist(pro.id)}
+                          className={`flex-1 md:flex-none px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                            pro.shortlisted
+                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
+                              : "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-sm shadow-blue-500/20"
+                          }`}
+                        >
+                          <Bookmark
+                            className={`w-3.5 h-3.5 ${pro.shortlisted ? "fill-emerald-600" : ""}`}
+                          />
+                          <span>{pro.shortlisted ? "Shortlisted" : "Shortlist"}</span>
+                        </button>
+
+                        <button
+                          type="button"
+                          onClick={() => setSelectedCandidate(pro)}
+                          className="flex-1 md:flex-none px-5 py-2.5 rounded-2xl border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] bg-white text-slate-700 text-xs font-bold transition-all"
+                        >
+                          View Profile
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Pagination Indicator */}
+              <div className="pt-2 flex items-center justify-center gap-2">
+                <button
+                  disabled
+                  className="w-9 h-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-400"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <span className="w-9 h-9 rounded-xl bg-[#0055F6] text-white font-bold text-xs flex items-center justify-center shadow-sm">
+                  1
+                </span>
+                <button
+                  disabled
+                  className="w-9 h-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-400"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <CandidateProfileModal
+        professional={selectedCandidate}
+        isOpen={!!selectedCandidate}
+        onClose={() => setSelectedCandidate(null)}
+        onToggleShortlist={handleToggleShortlist}
+        onScheduleInterview={(cand) => showToast(`Interview scheduled with ${cand.name}!`)}
+      />
+    </div>
+  );
+}
+
+export default function SearchProfessionalsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 text-center text-sm font-semibold text-slate-500">
+          Loading expert directory...
+        </div>
+      }
+    >
+      <SearchProfessionalsContent />
+    </Suspense>
+  );
+}

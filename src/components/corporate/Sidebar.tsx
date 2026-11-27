@@ -1,0 +1,145 @@
+"use client";
+
+import React from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  LayoutDashboard,
+  UserSearch,
+  Bookmark,
+  Briefcase,
+  CreditCard,
+  BarChart3,
+  LogOut,
+  PanelLeftClose,
+  Building2,
+} from "lucide-react";
+
+export const corporateMenuItems = [
+  { name: "Dashboard", href: "/corporate/dashboard", icon: LayoutDashboard },
+  { name: "Search Professionals", href: "/corporate/search", icon: UserSearch },
+  { name: "Shortlisted", href: "/corporate/shortlisted", icon: Bookmark },
+  { name: "Projects", href: "/corporate/projects", icon: Briefcase },
+  { name: "Subscriptions", href: "/corporate/subscriptions", icon: CreditCard },
+  { name: "Reports", href: "/corporate/reports", icon: BarChart3 },
+];
+
+interface CorporateSidebarProps {
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarProps) {
+  const pathname = usePathname();
+  const router = useRouter();
+
+  const handleLogout = () => {
+    if (confirm("Are you sure you want to log out of the Corporate Portal?")) {
+      router.push("/");
+    }
+  };
+
+  return (
+    <>
+      {/* Mobile Drawer Backdrop */}
+      {isOpen && (
+        <div
+          onClick={onToggle}
+          className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs z-40 lg:hidden animate-in fade-in duration-200"
+        />
+      )}
+
+      {/* Collapsible Blue Sidebar matching Professional Portal design system */}
+      <aside
+        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 px-4 shadow-2xl rounded-r-[2.5rem] select-none transition-all duration-300 ease-in-out overscroll-contain 
+          fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] 
+          lg:relative lg:z-40 lg:max-w-none 
+          ${
+            isOpen
+              ? "translate-x-0 lg:w-64"
+              : "-translate-x-full lg:-ml-64 lg:w-64 pointer-events-none"
+          }`}
+      >
+        <div className="flex flex-col min-h-0">
+          {/* Top Brand Row */}
+          <div className="flex items-center justify-between px-2 pt-1 pb-6 mb-3 shrink-0 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm shrink-0">
+                <Building2 className="w-5 h-5 text-white" />
+              </div>
+              <div className="leading-tight">
+                <span className="text-[17px] font-bold tracking-tight block text-white">
+                  Corporate
+                </span>
+                <span className="text-[10.5px] text-blue-200 tracking-wider uppercase font-semibold block">
+                  Talent Hub
+                </span>
+              </div>
+            </div>
+
+            <button
+              onClick={onToggle}
+              title="Close Menu"
+              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all border border-white/20 pointer-events-auto shadow-sm"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          </div>
+
+          {/* Navigation Items */}
+          <nav className="space-y-2 overflow-y-auto overscroll-y-contain pr-1 pt-2">
+            {corporateMenuItems.map((item) => {
+              const Icon = item.icon;
+              const isActive = pathname.startsWith(item.href);
+
+              return (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => {
+                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+                      onToggle();
+                    }
+                  }}
+                  className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14.5px] font-medium transition-all duration-200 ${
+                    isActive
+                      ? "bg-white text-[#0055F6] font-bold shadow-md shadow-black/10 translate-x-1"
+                      : "text-blue-100 hover:bg-white/10 hover:text-white"
+                  }`}
+                >
+                  <Icon
+                    className={`w-5 h-5 shrink-0 ${
+                      isActive ? "text-[#0055F6]" : "text-blue-200"
+                    }`}
+                  />
+                  <span className="truncate">{item.name}</span>
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        {/* Bottom Enterprise Card + Logout */}
+        <div className="pt-4 border-t border-white/15 shrink-0 mt-2 space-y-2">
+          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15">
+            <div className="w-8 h-8 rounded-full bg-white text-[#0055F6] font-black text-xs flex items-center justify-center shrink-0">
+              AC
+            </div>
+            <div className="min-w-0 leading-tight">
+              <p className="text-xs font-bold text-white truncate">Acme Corp Legal</p>
+              <p className="text-[10px] text-blue-200 truncate">Enterprise Account</p>
+            </div>
+          </div>
+
+          <button
+            onClick={handleLogout}
+            className="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-[14px] font-medium text-blue-200 hover:bg-red-500/20 hover:text-white transition-all"
+          >
+            <LogOut className="w-5 h-5 shrink-0" />
+            <span>Logout</span>
+          </button>
+        </div>
+      </aside>
+    </>
+  );
+}
