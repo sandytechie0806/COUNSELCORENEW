@@ -9,7 +9,6 @@ import {
   Download,
   TrendingDown,
   MapPin,
-  AlertTriangle,
   Activity,
   Scale,
   ShieldCheck,
@@ -409,23 +408,10 @@ export default function CorporateReportsPage() {
           </div>
         </div>
 
-        {/* Critical Forecasts */}
+        {/* Forecasts & Insights */}
         <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Critical Forecasts</h2>
-            <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-full">
-              Risk: Moderate
-            </span>
-          </div>
-
-          <div className="p-4 rounded-2xl bg-rose-50/70 border border-rose-200/80 space-y-1">
-            <p className="text-xs font-extrabold text-rose-700 flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4" />
-              <span>Budget Overrun Alert</span>
-            </p>
-            <p className="text-xs text-rose-900/80 leading-relaxed">
-              Litigation spend is projected to exceed Q3 allocation by 15% due to unforeseen discovery requirements.
-            </p>
+            <h2 className="text-lg font-extrabold text-slate-900">Forecasts &amp; Insights</h2>
           </div>
 
           <div className="space-y-3">
