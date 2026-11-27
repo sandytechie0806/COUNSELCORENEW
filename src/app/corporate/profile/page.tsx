@@ -44,14 +44,22 @@ export default function CorporateProfilePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [formData, setFormData] = useState<CorporateProfileData>(INITIAL_CORPORATE_PROFILE);
+  const [savedData, setSavedData] = useState<CorporateProfileData>(INITIAL_CORPORATE_PROFILE);
   const [fieldErrors, setFieldErrors] = useState<CorporateValidationErrors>({});
 
   useEffect(() => {
     const saved = loadCorporateProfileLocally();
     if (saved) {
-      setFormData((prev) => ({ ...prev, ...saved }));
+      const merged = { ...INITIAL_CORPORATE_PROFILE, ...saved };
+      setFormData(merged);
+      setSavedData(merged);
     }
   }, []);
+
+  const hasChanges = useMemo(
+    () => JSON.stringify(formData) !== JSON.stringify(savedData),
+    [formData, savedData]
+  );
 
   const validation = useMemo(() => validateCorporateProfile(formData), [formData]);
   const { completedCount, totalRequiredCount, percentage } = validation;
@@ -109,7 +117,7 @@ export default function CorporateProfilePage() {
   };
 
   const handleSave = async () => {
-    if (isSaving) return;
+    if (isSaving || !hasChanges) return;
     setAttemptedSave(true);
 
     const check = validateCorporateProfile(formData);
@@ -133,6 +141,7 @@ export default function CorporateProfilePage() {
     try {
       await new Promise((r) => setTimeout(r, 350));
       saveCorporateProfileLocally(formData);
+      setSavedData(formData);
       setIsSaving(false);
       setShowSuccessModal(true);
     } catch {
@@ -202,8 +211,12 @@ export default function CorporateProfilePage() {
         <button
           type="button"
           onClick={handleSave}
-          disabled={isSaving}
-          className="px-6 py-3 rounded-full bg-[#0055F6] hover:bg-[#0047D4] disabled:opacity-70 active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all shrink-0"
+          disabled={isSaving || !hasChanges}
+          className={`px-6 py-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shrink-0 ${
+            hasChanges
+              ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/25 cursor-pointer"
+              : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+          }`}
         >
           {isSaving ? (
             <>
@@ -724,8 +737,12 @@ export default function CorporateProfilePage() {
           <button
             type="button"
             onClick={handleSave}
-            disabled={isSaving}
-            className="px-7 py-3 rounded-full bg-[#0055F6] hover:bg-[#0047D4] disabled:opacity-70 active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
+            disabled={isSaving || !hasChanges}
+            className={`px-7 py-3 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+              hasChanges
+                ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/25 cursor-pointer"
+                : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
+            }`}
           >
             {isSaving ? (
               <>
