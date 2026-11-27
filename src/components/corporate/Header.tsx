@@ -165,7 +165,7 @@ export default function CorporateHeader({
                 </p>
               </div>
               <Link
-                href="/corporate/onboarding"
+                href="/corporate/profile"
                 onClick={() => setShowDropdown(false)}
                 className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-slate-700 hover:bg-blue-50 hover:text-[#0055F6]"
               >
