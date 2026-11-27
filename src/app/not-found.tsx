@@ -7,7 +7,7 @@ import Logo from "@/components/ui/Logo";
 
 export default function NotFound() {
   return (
-    <div className="min-h-dvh w-full max-w-full overflow-x-hidden overscroll-none bg-[#F8FAFD] flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[#F8FAFD] flex flex-col justify-between selection:bg-blue-500 selection:text-white">
       {/* Top Header */}
       <header className="w-full px-6 py-4 bg-white border-b border-slate-200/80 flex items-center justify-between">
         <Link href="/" className="inline-flex items-center">
