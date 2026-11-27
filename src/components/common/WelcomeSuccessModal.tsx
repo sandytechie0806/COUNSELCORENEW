@@ -13,7 +13,7 @@ interface WelcomeSuccessModalProps {
 /**
  * Full-screen Welcome Success Animation shown strictly after accepting
  * Terms & Conditions before entering the Corporate or Professional Dashboard.
- * Features a distinct concentric pulse + geometric shield-check animation.
+ * Uses the exact same blue circular outline + checkmark symbol on pure white (#FFFFFF).
  */
 export default function WelcomeSuccessModal({
   isOpen,
@@ -80,54 +80,40 @@ export default function WelcomeSuccessModal({
           pointer-events: none !important;
         }
 
-        @keyframes rippleExpand {
+        @keyframes drawCircleClockwise {
           0% {
-            transform: scale(0.65);
-            opacity: 0.45;
-          }
-          100% {
-            transform: scale(1.45);
-            opacity: 0;
-          }
-        }
-
-        @keyframes drawShield {
-          0% {
-            stroke-dashoffset: 320;
+            stroke-dashoffset: 252;
           }
           100% {
             stroke-dashoffset: 0;
           }
         }
 
-        @keyframes drawWelcomeTick {
+        @keyframes drawCheckmark {
           0% {
-            stroke-dashoffset: 65;
+            stroke-dashoffset: 60;
           }
           100% {
             stroke-dashoffset: 0;
           }
         }
 
-        @keyframes welcomeSpringIn {
+        @keyframes subtleScalePop {
           0% {
-            transform: scale(0.86);
-            opacity: 0;
+            transform: scale(1);
           }
-          60% {
-            transform: scale(1.05);
-            opacity: 1;
+          50% {
+            transform: scale(1.08);
           }
           100% {
             transform: scale(1);
-            opacity: 1;
           }
         }
 
-        @keyframes welcomeTextSlide {
+        @keyframes welcomeTextFade {
           0% {
             opacity: 0;
-            transform: translateY(10px);
+            transform: translateY(6px);
           }
           100% {
             opacity: 1;
@@ -135,69 +121,61 @@ export default function WelcomeSuccessModal({
           }
         }
 
-        .animate-ripple-1 {
-          animation: rippleExpand 1.4s 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .animate-ripple-2 {
-          animation: rippleExpand 1.4s 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-
-        .animate-shield-outline {
-          stroke-dasharray: 320;
-          stroke-dashoffset: 320;
-          animation: drawShield 0.75s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+        .animate-welcome-circle {
+          stroke-dasharray: 252;
+          stroke-dashoffset: 252;
+          animation: drawCircleClockwise 0.65s cubic-bezier(0.65, 0, 0.45, 1) forwards;
         }
 
         .animate-welcome-tick {
-          stroke-dasharray: 65;
-          stroke-dashoffset: 65;
-          animation: drawWelcomeTick 0.35s 0.65s cubic-bezier(0.65, 0, 0.45, 1) forwards;
+          stroke-dasharray: 60;
+          stroke-dashoffset: 60;
+          animation: drawCheckmark 0.35s 0.65s cubic-bezier(0.65, 0, 0.45, 1) forwards;
         }
 
-        .animate-welcome-icon {
-          animation: welcomeSpringIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        .animate-welcome-pop {
+          transform-origin: center;
+          animation: subtleScalePop 0.3s 0.95s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
         }
 
         .animate-welcome-title {
           opacity: 0;
-          animation: welcomeTextSlide 0.4s 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          animation: welcomeTextFade 0.35s 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         .animate-welcome-sub {
           opacity: 0;
-          animation: welcomeTextSlide 0.4s 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+          animation: welcomeTextFade 0.35s 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
       `}</style>
 
       <div className="flex flex-col items-center justify-center text-center px-6">
-        {/* Distinct Concentric Ripple + Geometric Shield Checkmark */}
-        <div className="relative flex items-center justify-center animate-welcome-icon">
-          <div className="animate-ripple-1 absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-[#0055F6]/30 pointer-events-none" />
-          <div className="animate-ripple-2 absolute w-28 h-28 sm:w-32 sm:h-32 rounded-full border-2 border-[#0055F6]/20 pointer-events-none" />
-
+        {/* Exact Blue Circular Outline + Checkmark SVG */}
+        <div className="relative flex items-center justify-center animate-welcome-pop">
           <svg
-            className="relative w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32"
+            className="w-24 h-24 sm:w-28 sm:h-28 md:w-32 md:h-32"
             viewBox="0 0 100 100"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
           >
-            {/* Geometric Shield Outline */}
-            <path
-              className="animate-shield-outline"
-              d="M50 10 L84 24 V50 C84 71 69 86 50 92 C31 86 16 71 16 50 V24 L50 10 Z"
-              stroke="#0055F6"
-              strokeWidth="4.5"
+            {/* Blue Circular Outline animated clockwise with rounded stroke caps */}
+            <circle
+              className="animate-welcome-circle"
+              cx="50"
+              cy="50"
+              r="40"
+              stroke="#007BFF"
+              strokeWidth="5"
               strokeLinecap="round"
-              strokeLinejoin="round"
-              fill="#F0F6FF"
+              fill="none"
+              transform="rotate(-90 50 50)"
             />
 
-            {/* Crisp Checkmark inside Shield */}
+            {/* Blue Checkmark (✓) inside circle animated sequentially */}
             <path
               className="animate-welcome-tick"
-              d="M34 51 L45 62 L67 39"
-              stroke="#0055F6"
+              d="M 31 52 L 44 65 L 69 39"
+              stroke="#007BFF"
               strokeWidth="5.5"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -207,7 +185,7 @@ export default function WelcomeSuccessModal({
         </div>
 
         {/* Welcome Message */}
-        <h2 className="animate-welcome-title text-2xl sm:text-3xl font-black text-[#0055F6] tracking-tight mt-6">
+        <h2 className="animate-welcome-title text-2xl sm:text-3xl font-black text-[#007BFF] tracking-tight mt-5">
           Welcome!
         </h2>
         <p className="animate-welcome-sub text-sm sm:text-base md:text-lg font-bold text-slate-800 mt-1.5 max-w-md">
