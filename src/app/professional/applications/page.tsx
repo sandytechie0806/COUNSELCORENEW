@@ -1,288 +1,444 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
+import Link from "next/link";
 import {
   Calendar,
   Search,
-  ArrowUpDown,
   Building2,
-  CheckCircle2,
   Clock,
-  XCircle,
-  FileText,
-  IndianRupee,
   Briefcase,
+  Layers,
+  ArrowUpDown,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  Trash2,
+  Eye,
+  DollarSign,
+  ArrowRight,
+  Send,
+  Check,
 } from "lucide-react";
-import { MOCK_APPLICATIONS, MockApplication } from "@/lib/mockData";
-import Modal from "@/components/common/Modal";
-import EmptyState from "@/components/common/EmptyState";
+import { Application } from "@/data/mock";
+import { getApplications, removeApplication } from "@/lib/mockStore";
+import { useToast } from "@/components/ui/Toast";
+import Modal from "@/components/ui/Modal";
+import EmptyState from "@/components/ui/EmptyState";
+import PageHeader from "@/components/ui/PageHeader";
+import StatusBadge from "@/components/ui/StatusBadge";
 
 export default function ProfessionalApplicationsPage() {
-  const [filter, setFilter] = useState<"all" | "pending" | "accepted" | "rejected">("all");
+  const { showToast } = useToast();
+  const [applications, setApplications] = useState<Application[]>([]);
+  const [activeTab, setActiveTab] = useState<"job" | "project">("job");
+
+  // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
-  const [sortBy, setSortBy] = useState<"newest" | "highest_rate" | "lowest_rate">("newest");
-  const [selectedApp, setSelectedApp] = useState<MockApplication | null>(null);
+  const [statusFilter, setStatusFilter] = useState<string>("All");
+  const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest");
 
-  const applications = MOCK_APPLICATIONS;
+  // Status Stepper Modal
+  const [selectedAppForStatus, setSelectedAppForStatus] = useState<Application | null>(null);
 
-  // Filter and sort computation
+  // Withdraw Confirmation Modal
+  const [appToWithdraw, setAppToWithdraw] = useState<Application | null>(null);
+
+  useEffect(() => {
+    function loadData() {
+      setApplications(getApplications());
+    }
+    loadData();
+    window.addEventListener("counselcore_store_updated", loadData);
+    return () => window.removeEventListener("counselcore_store_updated", loadData);
+  }, []);
+
+  const jobApplications = useMemo(
+    () => applications.filter((a) => a.type === "job"),
+    [applications]
+  );
+
+  const projectApplications = useMemo(
+    () => applications.filter((a) => a.type === "project"),
+    [applications]
+  );
+
+  const currentTabApps = activeTab === "job" ? jobApplications : projectApplications;
+
   const filteredApps = useMemo(() => {
-    return applications
+    return currentTabApps
       .filter((app) => {
-        if (filter !== "all" && app.status.toLowerCase() !== filter) return false;
+        if (statusFilter !== "All" && app.status !== statusFilter) return false;
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
-          return (
-            app.title.toLowerCase().includes(q) ||
-            app.company.toLowerCase().includes(q) ||
-            app.id.toLowerCase().includes(q)
-          );
+          const matchTitle = app.title.toLowerCase().includes(q);
+          const matchCorp = (app.corporateName || app.company || "").toLowerCase().includes(q);
+          const matchArea = (app.practiceArea || "").toLowerCase().includes(q);
+          if (!matchTitle && !matchCorp && !matchArea) return false;
         }
         return true;
       })
       .sort((a, b) => {
-        if (sortBy === "highest_rate") return b.numericRate - a.numericRate;
-        if (sortBy === "lowest_rate") return a.numericRate - b.numericRate;
-        // Default newest
-        return b.id.localeCompare(a.id);
+        if (sortBy === "oldest") {
+          return new Date(a.appliedDate).getTime() - new Date(b.appliedDate).getTime();
+        }
+        return new Date(b.appliedDate).getTime() - new Date(a.appliedDate).getTime();
       });
-  }, [applications, filter, searchQuery, sortBy]);
+  }, [currentTabApps, statusFilter, searchQuery, sortBy]);
 
-  const allCount = applications.length;
-  const pendingCount = applications.filter((a) => a.status === "Pending").length;
-  const acceptedCount = applications.filter((a) => a.status === "Accepted").length;
-  const rejectedCount = applications.filter((a) => a.status === "Rejected").length;
+  const handleConfirmWithdraw = () => {
+    if (!appToWithdraw) return;
+    removeApplication(appToWithdraw.id);
+    showToast(`Application for "${appToWithdraw.title}" has been withdrawn.`, "info");
+    setAppToWithdraw(null);
+  };
+
+  const getStepState = (appStatus: Application["status"], stepIndex: number) => {
+    // 0: Applied, 1: Under Review, 2: Shortlisted / Interview, 3: Accepted (or Rejected)
+    const statusMap: Record<Application["status"], number> = {
+      Applied: 0,
+      "Under Review": 1,
+      Shortlisted: 2,
+      Accepted: 3,
+      Rejected: 3,
+    };
+    const currentStep = statusMap[appStatus] ?? 0;
+
+    if (appStatus === "Rejected" && stepIndex === 3) return "rejected";
+    if (stepIndex < currentStep) return "completed";
+    if (stepIndex === currentStep) return "active";
+    return "pending";
+  };
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
-      {/* Title & Subtitle */}
-      <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Applications & Proposals
-        </h1>
-        <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
-          Review, track, and manage all your submitted enterprise proposals in one place.
-        </p>
+    <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Page Header */}
+      <PageHeader
+        title="My Applications & Proposals"
+        description="Track review progress, corporate HR interviews, and statutory proposal decisions"
+      />
+
+      {/* Segmented Tab Switcher */}
+      <div className="flex border-b border-slate-200">
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("job");
+            setStatusFilter("All");
+          }}
+          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            activeTab === "job"
+              ? "border-[#0055F6] text-[#0055F6]"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Briefcase className="w-4 h-4" />
+          <span>Jobs Applied ({jobApplications.length})</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setActiveTab("project");
+            setStatusFilter("All");
+          }}
+          className={`py-3 px-6 text-sm font-bold border-b-2 transition-all flex items-center gap-2 ${
+            activeTab === "project"
+              ? "border-[#0055F6] text-[#0055F6]"
+              : "border-transparent text-slate-500 hover:text-slate-800"
+          }`}
+        >
+          <Layers className="w-4 h-4" />
+          <span>Projects Applied ({projectApplications.length})</span>
+        </button>
       </div>
 
-      {/* Search Bar & Sort Dropdown */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div className="relative flex-1 max-w-md">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search proposals by title, client, or ID..."
-            className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0055F6] shadow-2xs"
-          />
+      {/* Search & Filter Bar */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          {/* Search Box */}
+          <div className="relative flex-1 max-w-md">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={`Search ${activeTab === "job" ? "job" : "project"} applications...`}
+              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0055F6] focus:bg-white"
+            />
+          </div>
+
+          {/* Status Dropdown Filter + Sort */}
+          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="px-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#0055F6]"
+            >
+              <option value="All">All Statuses</option>
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Shortlisted">Shortlisted</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+
+            <select
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as any)}
+              className="px-3.5 py-2 rounded-full border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#0055F6]"
+            >
+              <option value="newest">Sort: Most Recent</option>
+              <option value="oldest">Sort: Oldest</option>
+            </select>
+
+            {(searchQuery || statusFilter !== "All") && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setStatusFilter("All");
+                }}
+                className="text-xs font-semibold text-red-600 hover:underline px-1"
+              >
+                Reset
+              </button>
+            )}
+          </div>
         </div>
-
-        <div className="flex items-center gap-2 self-end sm:self-auto">
-          <ArrowUpDown className="w-4 h-4 text-slate-500 shrink-0" />
-          <select
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value as any)}
-            className="px-4 py-2.5 rounded-full border border-slate-200 bg-white text-xs sm:text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0055F6] shadow-2xs"
-          >
-            <option value="newest">Sort: Newest First</option>
-            <option value="highest_rate">Sort: Highest Rate</option>
-            <option value="lowest_rate">Sort: Lowest Rate</option>
-          </select>
-        </div>
       </div>
 
-      {/* Tabs Filter Bar (Counts match mock data exactly) */}
-      <div className="flex flex-wrap gap-2 sm:gap-2.5">
-        {[
-          { key: "all", label: `All (${allCount})` },
-          { key: "pending", label: `Pending (${pendingCount})` },
-          { key: "accepted", label: `Accepted (${acceptedCount})` },
-          { key: "rejected", label: `Rejected (${rejectedCount})` },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setFilter(tab.key as any)}
-            className={`px-4 sm:px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all ${
-              filter === tab.key
-                ? "bg-[#0055F6] text-white shadow-md shadow-blue-500/25"
-                : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:border-slate-300"
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* Applications List Card */}
+      {/* Applications List */}
       {filteredApps.length === 0 ? (
         <EmptyState
-          title="No Applications Found"
+          title={`No ${activeTab === "job" ? "job applications" : "project proposals"} found`}
           description={
-            searchQuery
-              ? `No proposals match "${searchQuery}". Try adjusting your keywords.`
-              : "No proposals found in this category tab."
+            statusFilter !== "All" || searchQuery
+              ? "No applications matched your filter criteria."
+              : activeTab === "job"
+              ? "You haven't applied to any corporate openings yet. Browse verified openings to get hired."
+              : "You haven't submitted any project proposals yet. Explore active fixed-scope mandates."
           }
-          actionText="Reset Filters"
+          actionLabel={activeTab === "job" ? "Browse Openings" : "Browse Projects"}
           onAction={() => {
-            setSearchQuery("");
-            setFilter("all");
+            window.location.href = activeTab === "job" ? "/professional/jobs" : "/professional/projects";
           }}
         />
       ) : (
-        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm">
-          <div className="divide-y divide-slate-100">
-            {filteredApps.map((app) => (
-              <div
-                key={app.id}
-                className="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 first:pt-1 last:pb-1 hover:bg-slate-50/70 p-3 rounded-2xl transition-colors"
-              >
-                <div className="min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs font-bold text-slate-500">
+        <div className="space-y-3.5">
+          {filteredApps.map((app) => (
+            <div
+              key={app.id}
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-[#0055F6]/40 hover:shadow-md transition-all space-y-4"
+            >
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div className="space-y-1 min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-slate-600 font-mono bg-slate-100 px-2 py-0.5 rounded">
                       {app.id}
                     </span>
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 truncate">
-                      {app.title}
-                    </h3>
+                    <span className="text-xs font-bold text-[#0055F6] bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full">
+                      {app.type === "job" ? "Corporate Job" : "Fixed-Scope Project"}
+                    </span>
+                    <StatusBadge status={app.status} />
                   </div>
-                  <p className="text-xs sm:text-sm font-medium text-slate-500 mt-0.5">
-                    {app.company}
+
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
+                    {app.title}
+                  </h3>
+
+                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 flex-wrap">
+                    <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                    <span>{app.corporateName || app.company}</span>
+                    {app.practiceArea && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500 font-normal">{app.practiceArea}</span>
+                      </>
+                    )}
+                    {app.location && (
+                      <>
+                        <span className="text-slate-300">•</span>
+                        <span className="text-slate-500 font-normal">{app.location}</span>
+                      </>
+                    )}
                   </p>
-                  <div className="flex items-center gap-2 sm:gap-4 mt-2 text-xs font-semibold text-slate-500 flex-wrap">
-                    <span className="flex items-center gap-1">
-                      <Calendar className="w-3.5 h-3.5 text-slate-400" /> {app.appliedDate}
-                    </span>
-                    <span>•</span>
-                    <span className="text-slate-800 font-bold">
-                      Proposed: {app.proposedRate}
-                    </span>
-                  </div>
                 </div>
 
-                <div className="flex items-center gap-3 sm:gap-4 justify-between sm:justify-end shrink-0 pt-2 sm:pt-0">
-                  <span
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-bold border ${app.statusColor}`}
+                <div className="sm:text-right shrink-0">
+                  <p className="text-base sm:text-lg font-black text-slate-900">{app.proposedAmount}</p>
+                  <p className="text-xs text-slate-500 font-medium">Proposed / Offered Pay</p>
+                </div>
+              </div>
+
+              {app.notes && (
+                <p className="text-xs text-slate-500 font-medium bg-slate-50 p-2.5 rounded-xl border border-slate-100 line-clamp-2">
+                  {app.notes}
+                </p>
+              )}
+
+              {/* Bottom Actions */}
+              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <span className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
+                  <Clock className="w-3.5 h-3.5 text-slate-400" />
+                  <span>Applied on {new Date(app.appliedDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
+                </span>
+
+                <div className="flex items-center gap-2 self-end sm:self-auto">
+                  <button
+                    type="button"
+                    onClick={() => setAppToWithdraw(app)}
+                    className="px-3 py-1.5 rounded-full text-slate-500 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors flex items-center gap-1"
                   >
-                    {app.displayStatus}
-                  </span>
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>Withdraw</span>
+                  </button>
 
                   <button
-                    onClick={() => setSelectedApp(app)}
-                    className="px-5 py-2 rounded-full border border-slate-200 hover:border-[#0055F6] hover:bg-blue-50/40 text-slate-700 hover:text-[#0055F6] text-xs font-bold transition-all"
+                    type="button"
+                    onClick={() => setSelectedAppForStatus(app)}
+                    className="px-4 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1"
                   >
-                    View Status
+                    <Eye className="w-3.5 h-3.5" />
+                    <span>View Status</span>
                   </button>
                 </div>
               </div>
-            ))}
-          </div>
+            </div>
+          ))}
         </div>
       )}
 
-      {/* Details & Status Stepper Modal */}
-      {selectedApp && (
-        <Modal
-          isOpen={!!selectedApp}
-          onClose={() => setSelectedApp(null)}
-          title={selectedApp.title}
-          subtitle={`Application ID: ${selectedApp.id} • ${selectedApp.company}`}
-        >
+      {/* Visual Status Stepper Modal */}
+      <Modal
+        isOpen={Boolean(selectedAppForStatus)}
+        onClose={() => setSelectedAppForStatus(null)}
+        title="Application Status Tracker"
+        maxWidth="max-w-lg"
+      >
+        {selectedAppForStatus && (
           <div className="space-y-6">
-            {/* Status Stepper (Applied -> Shortlisted -> Under Review -> Accepted) */}
-            <div>
-              <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">
-                Proposal Lifecycle
+            <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 space-y-0.5 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-mono font-bold text-slate-600">{selectedAppForStatus.id}</span>
+                <StatusBadge status={selectedAppForStatus.status} />
+              </div>
+              <h4 className="text-sm font-bold text-slate-900">{selectedAppForStatus.title}</h4>
+              <p className="text-slate-600">
+                {selectedAppForStatus.corporateName || selectedAppForStatus.company}
+                {selectedAppForStatus.practiceArea ? ` • ${selectedAppForStatus.practiceArea}` : ""}
               </p>
-              {selectedApp.status === "Rejected" ? (
-                <div className="p-4 rounded-2xl bg-red-50 border border-red-200 flex items-start gap-3">
-                  <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
-                  <div>
-                    <h4 className="text-sm font-bold text-red-900">Application Closed</h4>
-                    <p className="text-xs text-red-700 font-medium mt-0.5">
-                      {selectedApp.notes}
-                    </p>
+            </div>
+
+            {/* 4-Step Stepper */}
+            <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200">
+              {[
+                { label: "Application Submitted", desc: "Your credentials and pitch were received by the corporate HR team." },
+                { label: "Under Statutory Review", desc: "Corporate legal counsel is reviewing your Bar / ICAI credentials and practice track record." },
+                { label: "Shortlisted / Interview Round", desc: "Selected for technical discussion or partner interview." },
+                {
+                  label: selectedAppForStatus.status === "Rejected" ? "Application Closed" : "Offer / Retainer Executed",
+                  desc: selectedAppForStatus.status === "Rejected"
+                    ? "Corporate client selected another candidate for this mandate."
+                    : "Retainer finalized with milestone escrow funded.",
+                },
+              ].map((step, idx) => {
+                const state = getStepState(selectedAppForStatus.status, idx);
+
+                return (
+                  <div key={idx} className="relative">
+                    {/* Circle Icon */}
+                    <div
+                      className={`absolute -left-[30px] top-0 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-all shadow-xs ${
+                        state === "completed"
+                          ? "bg-emerald-500 text-white"
+                          : state === "active"
+                          ? "bg-[#0055F6] text-white ring-4 ring-blue-100"
+                          : state === "rejected"
+                          ? "bg-red-500 text-white"
+                          : "bg-slate-100 text-slate-400 border border-slate-300"
+                      }`}
+                    >
+                      {state === "completed" ? (
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      ) : state === "rejected" ? (
+                        <XCircle className="w-3.5 h-3.5" />
+                      ) : (
+                        idx + 1
+                      )}
+                    </div>
+
+                    <div className="space-y-0.5">
+                      <p
+                        className={`text-xs sm:text-sm font-bold ${
+                          state === "active"
+                            ? "text-[#0055F6]"
+                            : state === "rejected"
+                            ? "text-red-600"
+                            : state === "completed"
+                            ? "text-slate-900"
+                            : "text-slate-400"
+                        }`}
+                      >
+                        {step.label}
+                      </p>
+                      <p className="text-xs text-slate-500 font-medium leading-relaxed">{step.desc}</p>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="relative">
-                  <div className="grid grid-cols-4 gap-2 text-center relative z-10">
-                    {[
-                      { step: 1, label: "Applied" },
-                      { step: 2, label: "Shortlisted" },
-                      { step: 3, label: "Under Review" },
-                      { step: 4, label: "Accepted" },
-                    ].map((s) => {
-                      const isDone = selectedApp.step >= s.step;
-                      const isCurrent = selectedApp.step === s.step;
-                      return (
-                        <div key={s.step} className="flex flex-col items-center">
-                          <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center font-bold text-xs transition-colors ${
-                              isDone
-                                ? "bg-[#0055F6] text-white shadow-sm shadow-blue-500/25"
-                                : "bg-slate-100 text-slate-400"
-                            }`}
-                          >
-                            {isDone ? <CheckCircle2 className="w-4 h-4" /> : s.step}
-                          </div>
-                          <span
-                            className={`text-xs mt-1.5 font-bold ${
-                              isCurrent
-                                ? "text-[#0055F6]"
-                                : isDone
-                                ? "text-slate-800"
-                                : "text-slate-400"
-                            }`}
-                          >
-                            {s.label}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+                );
+              })}
             </div>
 
-            {/* Proposal Details Table */}
-            <div className="space-y-2.5 text-xs sm:text-sm">
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Corporate Entity</span>
-                <span className="font-bold text-slate-900">{selectedApp.company}</span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Submission Date</span>
-                <span className="font-bold text-slate-900">{selectedApp.appliedDate}</span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Proposed Compensation</span>
-                <span className="font-bold text-slate-900">{selectedApp.proposedRate}</span>
-              </div>
-              <div className="flex justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium">Current Status</span>
-                <span className="font-bold text-[#0055F6]">{selectedApp.displayStatus}</span>
-              </div>
-            </div>
-
-            {/* Status Notes */}
-            <div className="p-4 bg-slate-50 rounded-2xl border border-slate-100 text-xs text-slate-600 space-y-1">
-              <p className="font-bold text-slate-900">Enterprise Review Notes:</p>
-              <p className="leading-relaxed font-medium">{selectedApp.notes}</p>
-            </div>
-
-            {/* Bottom Actions */}
-            <div className="pt-2 flex justify-end">
+            <div className="pt-3 border-t border-slate-100 flex justify-end">
               <button
-                onClick={() => setSelectedApp(null)}
-                className="px-6 py-2.5 rounded-full bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4] transition-all shadow-sm shadow-blue-500/20"
+                type="button"
+                onClick={() => setSelectedAppForStatus(null)}
+                className="px-5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold"
               >
-                Done
+                Close
               </button>
             </div>
           </div>
-        </Modal>
-      )}
+        )}
+      </Modal>
+
+      {/* Withdraw Confirmation Modal */}
+      <Modal
+        isOpen={Boolean(appToWithdraw)}
+        onClose={() => setAppToWithdraw(null)}
+        title="Confirm Application Withdrawal"
+        maxWidth="max-w-md"
+      >
+        {appToWithdraw && (
+          <div className="space-y-4 text-xs">
+            <p className="text-slate-700 font-medium leading-relaxed">
+              Are you sure you want to withdraw your application for{" "}
+              <strong className="text-slate-900">&quot;{appToWithdraw.title}&quot;</strong> at{" "}
+              <strong className="text-slate-900">{appToWithdraw.corporateName || appToWithdraw.company}</strong>?
+            </p>
+            <p className="text-slate-500">
+              This action cannot be undone. You will need to re-apply if the opening remains available.
+            </p>
+
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+              <button
+                type="button"
+                onClick={() => setAppToWithdraw(null)}
+                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmWithdraw}
+                className="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold shadow-xs"
+              >
+                Confirm Withdrawal
+              </button>
+            </div>
+          </div>
+        )}
+      </Modal>
     </div>
   );
 }

@@ -3,14 +3,15 @@
 import React from "react";
 import Link from "next/link";
 import { ArrowLeft, Home, LayoutDashboard } from "lucide-react";
+import Logo from "@/components/ui/Logo";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-[#F8FAFD] flex flex-col justify-between selection:bg-blue-500 selection:text-white">
+    <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[#F8FAFD] flex flex-col justify-between selection:bg-blue-500 selection:text-white">
       {/* Top Header */}
-      <header className="w-full px-6 py-4 bg-white border-b border-slate-100 flex items-center justify-between">
-        <Link href="/" className="text-xl sm:text-2xl font-black tracking-tight text-slate-900">
-          Counsel<span className="text-[#0055F6]">Core</span>
+      <header className="w-full px-6 py-4 bg-white border-b border-slate-200/80 flex items-center justify-between">
+        <Link href="/" className="inline-flex items-center">
+          <Logo size="md" />
         </Link>
         <Link
           href="/"

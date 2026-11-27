@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Logo } from "@/components/ui/Logo";
 import {
   ShieldCheck,
   Check,
@@ -89,7 +90,7 @@ export default function TermsAndConditionsPage() {
 
       // Requirement 10: Redirect to Professional Dashboard
       router.push("/professional/dashboard");
-    } catch (err: any) {
+    } catch (err: unknown) {
       setIsSubmitting(false);
       setErrorMessage("Network error occurred. Please try again.");
     }
@@ -111,9 +112,7 @@ export default function TermsAndConditionsPage() {
       {/* Top Header */}
       <header className="w-full px-4 sm:px-12 lg:px-16 py-4 sm:py-5 bg-white border-b border-slate-100 flex items-center justify-between">
         <Link href="/" className="flex items-center select-none">
-          <span className="text-xl sm:text-2xl font-black tracking-tight text-black">
-            Counsel<span className="text-[#0055F6]">Core</span>
-          </span>
+          <Logo size="sm" />
         </Link>
         <div className="flex items-center gap-2 sm:gap-3">
           <span className="text-xs font-semibold text-slate-500 hidden sm:inline">

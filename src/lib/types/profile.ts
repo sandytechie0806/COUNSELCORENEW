@@ -81,17 +81,39 @@ export interface SupportingDocument {
   uploadedAt: string;
 }
 
+export interface WorkExperience {
+  id: string;
+  title: string;
+  organization: string;
+  startYear: string;
+  endYear: string; // "Present" or year string
+  description?: string;
+}
+
+export interface EducationEntry {
+  id: string;
+  degree: string;
+  institution: string;
+  completionYear: string;
+}
+
 // Common Profile Fields across ALL roles
 export interface CommonProfileFields {
   fullName: string;
   photoUrl: string;
   email: string;
   phone: string;
+  dialCode?: string;
   location: string;
   country?: string;
   state?: string;
   city?: string;
   bio: string;
+  resumeName?: string;
+  resumeSize?: number;
+  resumeUrl?: string;
+  workExperiences?: WorkExperience[];
+  educationEntries?: EducationEntry[];
   supportingDocuments: SupportingDocument[];
   isEmailVerified?: boolean;
   isPhoneVerified?: boolean;

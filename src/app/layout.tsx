@@ -12,6 +12,16 @@ const inter = Inter({
 export const metadata: Metadata = {
   title: "CounselCore | Connecting Corporates with Legal & Business Experts",
   description: "CounselCore connects companies with top-tier legal, compliance, and business professionals.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
 };
 
 export default function RootLayout({

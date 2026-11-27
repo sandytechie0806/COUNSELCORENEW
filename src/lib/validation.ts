@@ -86,13 +86,20 @@ export function validateEmail(email: string): string | null {
 }
 
 /**
- * 4. Phone Number: 10 digits for Indian mobile numbers starting with 6-9.
+ * 4. Phone Number: 10 digits for Indian mobile numbers starting with 6-9; 6-15 digits for international.
  */
-export function validatePhone(phone: string): string | null {
+export function validatePhone(phone: string, dialCode: string = "+91"): string | null {
   const trimmed = (phone || "").trim().replace(/\D/g, "");
   if (!trimmed) return "Phone Number is required.";
-  if (!/^[6-9]\d{9}$/.test(trimmed)) {
-    return "Phone number must be exactly 10 digits starting with 6, 7, 8, or 9.";
+  const cleanDial = dialCode.replace(/\D/g, "");
+  if (cleanDial === "91") {
+    if (!/^[6-9]\d{9}$/.test(trimmed)) {
+      return "Indian mobile numbers must be 10 digits starting with 6, 7, 8, or 9.";
+    }
+  } else {
+    if (trimmed.length < 6 || trimmed.length > 15) {
+      return "Phone number must be between 6 and 15 digits.";
+    }
   }
   return null;
 }
@@ -414,10 +421,10 @@ export function validateSkills(skills: string[]): string | null {
  * Returns list of field keys required for a given role
  */
 export function getRequiredFieldKeysForRole(role: ProfessionalRole | ""): string[] {
+  // Photo and Resume are optional; exclude from required completion
   const common = [
     "role",
     "fullName",
-    "photoUrl",
     "email",
     "phone",
     "location",
@@ -550,15 +557,18 @@ export function validateDynamicProfile(
   if (errName) errors.fullName = errName;
   status.fullName = !errName;
 
-  const errPhoto = validateProfilePhoto(data.photoUrl || "", fileMeta);
-  if (errPhoto) errors.photoUrl = errPhoto;
-  status.photoUrl = !errPhoto;
+  // Photo is optional: only validate format/size if user provided one
+  if (data.photoUrl && data.photoUrl.trim()) {
+    const errPhoto = validateProfilePhoto(data.photoUrl, fileMeta);
+    if (errPhoto) errors.photoUrl = errPhoto;
+  }
+  status.photoUrl = true;
 
   const errEmail = validateEmail(data.email || "");
   if (errEmail) errors.email = errEmail;
   status.email = !errEmail;
 
-  const errPhone = validatePhone(data.phone || "");
+  const errPhone = validatePhone(data.phone || "", data.dialCode || "+91");
   if (errPhone) errors.phone = errPhone;
   status.phone = !errPhone;
 
@@ -870,11 +880,17 @@ export function cleanRoleSpecificData(
     photoUrl: (formData.photoUrl || "").trim(),
     email: (formData.email || "").trim().toLowerCase(),
     phone: (formData.phone || "").trim().replace(/\D/g, ""),
+    dialCode: formData.dialCode || "+91",
     location: locationClean,
     country: countryClean,
     state: stateClean,
     city: cityClean,
     bio: (formData.bio || "").trim(),
+    resumeName: formData.resumeName || "",
+    resumeSize: formData.resumeSize,
+    resumeUrl: formData.resumeUrl || "",
+    workExperiences: Array.isArray(formData.workExperiences) ? formData.workExperiences : [],
+    educationEntries: Array.isArray(formData.educationEntries) ? formData.educationEntries : [],
     supportingDocuments: Array.isArray(formData.supportingDocuments) ? formData.supportingDocuments : [],
     isEmailVerified: Boolean(formData.isEmailVerified),
     isPhoneVerified: Boolean(formData.isPhoneVerified),
