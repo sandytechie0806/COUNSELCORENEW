@@ -305,10 +305,15 @@ export default function JobsPage() {
             <button
               type="button"
               onClick={() => setIsMobileFilterOpen(true)}
-              className="md:hidden flex-1 py-2.5 px-3 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-slate-50"
+              title="Open Filters"
+              className={`py-2.5 px-4 rounded-full border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all shrink-0 ${
+                hasActiveFilters
+                  ? "bg-[#0055F6] text-white border-[#0055F6] shadow-sm shadow-blue-500/20"
+                  : "bg-white border-slate-200 text-slate-700 hover:border-[#0055F6] hover:text-[#0055F6]"
+              }`}
             >
-              <Filter className="w-3.5 h-3.5" />
-              <span>Filters {hasActiveFilters && "•"}</span>
+              <SlidersHorizontal className="w-4 h-4" />
+              <span>Filters</span>
             </button>
             <button
               type="button"
@@ -316,10 +321,10 @@ export default function JobsPage() {
                 // Focus triggers memo filter automatically
                 setVisibleCount(10);
               }}
-              className="w-full py-2.5 px-5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-blue-500/20 active:scale-95 transition-all"
+              className="flex-1 py-2.5 px-5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-blue-500/20 active:scale-95 transition-all"
             >
               <Search className="w-3.5 h-3.5" />
-              <span>Search Jobs</span>
+              <span>Search</span>
             </button>
           </div>
         </div>
@@ -408,145 +413,8 @@ export default function JobsPage() {
         )}
       </div>
 
-      {/* Main Grid: Left Filters + Right Job Cards */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Filter Sidebar (Desktop) */}
-        <aside className="hidden lg:block lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 space-y-6">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <h3 className="text-sm font-extrabold text-slate-900 flex items-center gap-1.5">
-              <SlidersHorizontal className="w-4 h-4 text-[#0055F6]" />
-              <span>Filters</span>
-            </h3>
-            {hasActiveFilters && (
-              <button
-                type="button"
-                onClick={clearAllFilters}
-                className="text-xs font-semibold text-slate-500 hover:text-red-600"
-              >
-                Reset
-              </button>
-            )}
-          </div>
-
-          {/* 1. Practice Area */}
-          <div className="space-y-2.5">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Practice Area</h4>
-            <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1">
-              {PRACTICE_AREAS.map((area) => {
-                const checked = selectedPracticeAreas.includes(area);
-                const count = jobs.filter((j) => j.practiceArea === area).length;
-                return (
-                  <label
-                    key={area}
-                    className="flex items-center justify-between text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
-                  >
-                    <span className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={(e) => {
-                          if (e.target.checked) {
-                            setSelectedPracticeAreas((prev) => [...prev, area]);
-                          } else {
-                            setSelectedPracticeAreas((prev) => prev.filter((a) => a !== area));
-                          }
-                        }}
-                        className="rounded text-[#0055F6] focus:ring-[#0055F6] w-3.5 h-3.5"
-                      />
-                      <span>{area}</span>
-                    </span>
-                    <span className="text-[11px] text-slate-400 font-mono">({count})</span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 2. Work Mode */}
-          <div className="space-y-2.5 pt-3 border-t border-slate-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Work Mode</h4>
-            <div className="space-y-1.5">
-              {WORK_MODES.map((mode) => {
-                const checked = selectedWorkModes.includes(mode);
-                return (
-                  <label
-                    key={mode}
-                    className="flex items-center gap-2 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedWorkModes((prev) => [...prev, mode]);
-                        } else {
-                          setSelectedWorkModes((prev) => prev.filter((m) => m !== mode));
-                        }
-                      }}
-                      className="rounded text-[#0055F6] focus:ring-[#0055F6] w-3.5 h-3.5"
-                    />
-                    <span>{mode}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 3. Employment Type */}
-          <div className="space-y-2.5 pt-3 border-t border-slate-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Employment Type</h4>
-            <div className="space-y-1.5">
-              {EMPLOYMENT_TYPES.map((type) => {
-                const checked = selectedEmploymentTypes.includes(type);
-                return (
-                  <label
-                    key={type}
-                    className="flex items-center gap-2 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={(e) => {
-                        if (e.target.checked) {
-                          setSelectedEmploymentTypes((prev) => [...prev, type]);
-                        } else {
-                          setSelectedEmploymentTypes((prev) => prev.filter((t) => t !== type));
-                        }
-                      }}
-                      className="rounded text-[#0055F6] focus:ring-[#0055F6] w-3.5 h-3.5"
-                    />
-                    <span>{type}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* 4. Experience Level */}
-          <div className="space-y-2.5 pt-3 border-t border-slate-100">
-            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-700">Experience Level</h4>
-            <div className="space-y-1.5">
-              {EXPERIENCE_LEVELS.map((exp) => (
-                <label
-                  key={exp.value}
-                  className="flex items-center gap-2 text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer"
-                >
-                  <input
-                    type="radio"
-                    name="expLevel"
-                    checked={selectedExperience === exp.value}
-                    onChange={() => setSelectedExperience(exp.value)}
-                    className="text-[#0055F6] focus:ring-[#0055F6] w-3.5 h-3.5"
-                  />
-                  <span>{exp.label}</span>
-                </label>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        {/* Right Content Area: Results List */}
-        <div className="lg:col-span-9 space-y-4">
+      {/* Full-Width Job Cards Results List */}
+      <div className="space-y-4">
           {/* Top Results Bar */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3.5 px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="text-xs sm:text-sm font-semibold text-slate-600">
@@ -708,8 +576,136 @@ export default function JobsPage() {
               </button>
             </div>
           )}
-        </div>
       </div>
+
+      {/* Filter Modal inside Filter Icon */}
+      <Modal
+        isOpen={isMobileFilterOpen}
+        onClose={() => setIsMobileFilterOpen(false)}
+        title="Filter Job Openings"
+        maxWidth="max-w-lg"
+      >
+        <div className="space-y-5">
+          {/* Practice Area */}
+          <div className="space-y-2">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Practice Area</h4>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-44 overflow-y-auto pr-1">
+              {PRACTICE_AREAS.map((area) => {
+                const checked = selectedPracticeAreas.includes(area);
+                const count = jobs.filter((j) => j.practiceArea === area).length;
+                return (
+                  <label
+                    key={area}
+                    className="flex items-center justify-between text-xs font-medium text-slate-700 hover:text-slate-900 cursor-pointer p-2 rounded-xl bg-slate-50/70 border border-slate-100"
+                  >
+                    <span className="flex items-center gap-2 truncate">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => {
+                          if (e.target.checked) {
+                            setSelectedPracticeAreas((prev) => [...prev, area]);
+                          } else {
+                            setSelectedPracticeAreas((prev) => prev.filter((a) => a !== area));
+                          }
+                        }}
+                        className="rounded text-[#0055F6] focus:ring-[#0055F6] w-3.5 h-3.5 shrink-0"
+                      />
+                      <span className="truncate">{area}</span>
+                    </span>
+                    <span className="text-[11px] text-slate-400 font-mono ml-1">({count})</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Work Mode & Employment Type */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Work Mode</h4>
+              <div className="space-y-1.5">
+                {WORK_MODES.map((mode) => (
+                  <label key={mode} className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedWorkModes.includes(mode)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedWorkModes((prev) => [...prev, mode]);
+                        } else {
+                          setSelectedWorkModes((prev) => prev.filter((m) => m !== mode));
+                        }
+                      }}
+                      className="rounded text-[#0055F6] w-3.5 h-3.5"
+                    />
+                    <span>{mode}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Employment Type</h4>
+              <div className="space-y-1.5">
+                {EMPLOYMENT_TYPES.map((type) => (
+                  <label key={type} className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedEmploymentTypes.includes(type)}
+                      onChange={(e) => {
+                        if (e.target.checked) {
+                          setSelectedEmploymentTypes((prev) => [...prev, type]);
+                        } else {
+                          setSelectedEmploymentTypes((prev) => prev.filter((t) => t !== type));
+                        }
+                      }}
+                      className="rounded text-[#0055F6] w-3.5 h-3.5"
+                    />
+                    <span>{type}</span>
+                  </label>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Experience Level */}
+          <div className="space-y-2 pt-2 border-t border-slate-100">
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500">Experience Level</h4>
+            <div className="grid grid-cols-2 gap-2">
+              {EXPERIENCE_LEVELS.map((exp) => (
+                <label key={exp.value} className="flex items-center gap-2 text-xs font-medium text-slate-700 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="expLevelModal"
+                    checked={selectedExperience === exp.value}
+                    onChange={() => setSelectedExperience(exp.value)}
+                    className="text-[#0055F6] w-3.5 h-3.5"
+                  />
+                  <span>{exp.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+            <button
+              type="button"
+              onClick={clearAllFilters}
+              className="text-xs font-bold text-slate-500 hover:text-red-600"
+            >
+              Reset All
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsMobileFilterOpen(false)}
+              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold shadow-sm"
+            >
+              Show {filteredJobs.length} Openings
+            </button>
+          </div>
+        </div>
+      </Modal>
 
       {/* Apply Modal */}
       <Modal
