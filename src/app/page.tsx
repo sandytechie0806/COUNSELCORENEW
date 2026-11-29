@@ -198,7 +198,7 @@ export default function LandingPage() {
           </Link>
 
           {/* Center White Translucent Capsule Pill (Desktop) */}
-          <nav className="hidden md:flex items-center gap-1 sm:gap-1.5 px-2.5 py-1.5 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5">
+          <nav className="hidden md:flex items-center gap-2 sm:gap-3.5 px-3.5 py-2 rounded-full bg-white/90 backdrop-blur-xl border border-white/90 shadow-lg shadow-slate-900/5">
             {navItems.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -209,10 +209,10 @@ export default function LandingPage() {
                     e.preventDefault();
                     handleNavClick(item.id);
                   }}
-                  className={`px-4 py-1.5 rounded-full text-xs sm:text-[13.5px] transition-all duration-200 select-none ${
+                  className={`px-4 sm:px-5 py-1.5 rounded-full text-sm sm:text-[15.5px] tracking-tight transition-all duration-200 select-none ${
                     isActive
                       ? "bg-white text-[#0055F6] font-bold shadow-xs border border-slate-200/90"
-                      : "text-slate-600 font-medium hover:text-slate-900 hover:bg-slate-100/70"
+                      : "text-slate-600 font-semibold hover:text-slate-900 hover:bg-slate-100/70"
                   }`}
                 >
                   {item.label}
@@ -221,19 +221,11 @@ export default function LandingPage() {
             })}
           </nav>
 
-          {/* Right Action Pill Buttons */}
+          {/* Right Action Pill Button (Log In removed) */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <Link
-              href="/auth?mode=login"
-              className="hidden lg:inline-flex px-4 py-2 rounded-full bg-white/85 backdrop-blur-xl border border-white/90 text-slate-700 text-xs sm:text-[13px] font-semibold hover:bg-white hover:text-black transition-all shadow-md shadow-slate-900/5"
-            >
-              Log In
-            </Link>
-
-            {/* Vibrant Pill CTA Button (Shown on tablets and desktops, hidden on small mobile to give full room to menu) */}
-            <Link
               href="/select-role"
-              className="hidden sm:inline-flex px-5 sm:px-6 py-2 sm:py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[13.5px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 items-center gap-1.5 whitespace-nowrap"
+              className="hidden sm:inline-flex px-5 sm:px-6 py-2.5 rounded-full bg-gradient-to-r from-blue-600 via-[#0055F6] to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white text-xs sm:text-[14px] font-bold transition-all shadow-lg shadow-blue-600/30 hover:shadow-blue-500/50 active:scale-95 items-center gap-1.5 whitespace-nowrap"
             >
               <span>Get Started</span>
               <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 ml-0.5 shrink-0" />
@@ -272,18 +264,11 @@ export default function LandingPage() {
               })}
             </div>
 
-            <div className="pt-2.5 border-t border-slate-100 grid grid-cols-2 gap-2">
-              <Link
-                href="/auth?mode=login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-800 text-center text-xs font-semibold hover:bg-slate-100 transition-all"
-              >
-                Log In
-              </Link>
+            <div className="pt-2.5 border-t border-slate-100">
               <Link
                 href="/select-role"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-[#0055F6] text-white text-center text-xs font-bold hover:bg-[#0047D4] transition-all shadow-sm"
+                className="block w-full py-2.5 rounded-xl bg-[#0055F6] text-white text-center text-xs font-bold hover:bg-[#0047D4] transition-all shadow-sm"
               >
                 Get Started
               </Link>
@@ -292,10 +277,10 @@ export default function LandingPage() {
         )}
       </header>
 
-      {/* Main Full-Width Edge-to-Edge Hero Section - Matches Reference Design Exactly */}
+      {/* Main Full-Width Edge-to-Edge Hero Section - Reduced extra bottom white space */}
       <main
         id="home"
-        className="relative w-full min-h-[580px] sm:min-h-[640px] lg:min-h-[720px] pt-20 sm:pt-24 flex items-center overflow-hidden bg-white scroll-mt-24 border-b border-slate-100"
+        className="relative w-full min-h-[520px] sm:min-h-[580px] lg:min-h-[640px] pt-20 sm:pt-24 flex items-center overflow-hidden bg-white scroll-mt-24 border-b border-slate-100"
       >
         {/* Full-Screen Master Background Image (Edge-to-Edge, Full Resolution, No Pixel Drop) */}
         <div className="absolute inset-0 w-full h-full select-none pointer-events-none bg-white">
@@ -323,7 +308,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content Container (Centered on Mobile, Left-Aligned on Desktop over frosted glass area) */}
-        <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-12 sm:py-20 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
+        <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
           <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
             <ScrollReveal delay={100} direction="up" className="w-full">
               <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-black tracking-tight text-slate-900 leading-[1.12] break-words">
@@ -365,11 +350,11 @@ export default function LandingPage() {
       </main>
 
       {/* 1. FEATURES SECTION */}
-      <section id="features" className="w-full bg-white py-20 px-4 sm:px-6 lg:px-10 scroll-mt-24">
+      <section id="features" className="w-full bg-white pt-10 pb-16 sm:pt-12 sm:pb-20 px-4 sm:px-6 lg:px-10 scroll-mt-24">
         <div className="w-full max-w-[1600px] mx-auto">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
-            <div className="text-center max-w-2xl mx-auto mb-14">
+            <div className="text-center max-w-2xl mx-auto mb-10">
               <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6] mb-2">
                 Core Capabilities
               </p>

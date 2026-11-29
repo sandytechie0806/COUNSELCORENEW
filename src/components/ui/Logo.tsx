@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
+import React from "react";
 
 interface LogoProps {
   variant?: "full" | "icon" | "white";
@@ -16,60 +15,66 @@ export function Logo({
   iconOnly = false,
   className = "",
 }: LogoProps) {
-  const [hasImageError, setHasImageError] = useState(false);
+  const isWhite = variant === "white";
+  const iconSize = size === "sm" ? "w-7 h-7" : size === "lg" ? "w-10 h-10" : "w-8 h-8";
+  const textSize =
+    size === "sm"
+      ? "text-[19px] sm:text-[21px]"
+      : size === "lg"
+      ? "text-2xl sm:text-3xl"
+      : "text-xl sm:text-2xl";
 
-  // Height and dimensions based on size
-  const heightPx = size === "sm" ? 28 : size === "lg" ? 44 : 34;
+  const emblem = (
+    <span
+      className={`${iconSize} rounded-xl flex items-center justify-center shrink-0 ${
+        isWhite
+          ? "bg-white text-[#0055F6]"
+          : "bg-gradient-to-br from-[#0055F6] to-[#003EA8] text-white shadow-xs shadow-blue-600/20"
+      }`}
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        className="w-[58%] h-[58%]"
+        aria-hidden="true"
+      >
+        <path
+          d="M4 7.5L12 3.5L20 7.5"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M7 10.5V17.5M12 10.5V17.5M17 10.5V17.5"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        <path
+          d="M4 20H20"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
 
-  if (hasImageError) {
-    if (iconOnly) {
-      return (
-        <div
-          className={`flex items-center justify-center rounded-xl ${
-            variant === "white" ? "bg-white text-[#0055F6]" : "bg-[#0055F6] text-white"
-          } font-black text-sm w-9 h-9 shadow-xs shrink-0 ${className}`}
-        >
-          CC
-        </div>
-      );
-    }
-
-    return (
-      <div className={`flex items-center select-none shrink-0 ${className}`}>
-        <span
-          className={`font-black tracking-tight ${
-            size === "sm"
-              ? "text-lg sm:text-xl"
-              : size === "lg"
-              ? "text-2xl sm:text-3xl"
-              : "text-xl sm:text-2xl"
-          } ${variant === "white" ? "text-white" : "text-slate-900"}`}
-        >
-          Counsel<span className={variant === "white" ? "text-blue-200" : "text-[#0055F6]"}>Core</span>
-        </span>
-      </div>
-    );
+  if (iconOnly) {
+    return <div className={`inline-flex items-center select-none shrink-0 ${className}`}>{emblem}</div>;
   }
 
-  const src =
-    variant === "white"
-      ? iconOnly
-        ? "/images/logo-icon-white.svg"
-        : "/images/logo-white.svg"
-      : iconOnly
-      ? "/images/logo-icon.svg"
-      : "/images/logo.svg";
-
   return (
-    <div className={`inline-flex items-center select-none shrink-0 ${className}`}>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src={src}
-        alt="CounselCore Logo"
-        style={{ height: `${heightPx}px`, width: "auto" }}
-        className="object-contain max-w-full drop-shadow-xs"
-        onError={() => setHasImageError(true)}
-      />
+    <div
+      className={`inline-flex items-center gap-2.5 select-none shrink-0 ${className}`}
+      style={{ fontFamily: 'var(--font-brand), "Plus Jakarta Sans", sans-serif' }}
+    >
+      {emblem}
+      <span className={`${textSize} font-extrabold tracking-[-0.035em] leading-none flex items-baseline`}>
+        <span className={isWhite ? "text-white" : "text-slate-950"}>Counsel</span>
+        <span className={isWhite ? "text-blue-200" : "text-[#0055F6]"}>Core</span>
+      </span>
     </div>
   );
 }
