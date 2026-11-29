@@ -13,8 +13,8 @@ import {
   BarChart3,
   LogOut,
   PanelLeftClose,
-  Building2,
 } from "@/components/ui/Icons";
+import { Logo } from "@/components/ui/Logo";
 
 export const corporateMenuItems = [
   { name: "Dashboard", href: "/corporate/dashboard", icon: LayoutDashboard },
@@ -85,26 +85,20 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
           }`}
       >
         <div className="flex flex-col min-h-0">
-          {/* Top Brand Row */}
-          <div className="flex items-center justify-between px-2 pt-1 pb-6 mb-3 shrink-0 border-b border-white/10">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/20 shadow-sm shrink-0">
-                <Building2 className="w-5 h-5 text-white" />
-              </div>
-              <div className="leading-tight">
-                <span className="text-[17px] font-bold tracking-tight block text-white">
-                  Corporate
-                </span>
-                <span className="text-[10.5px] text-blue-200 tracking-wider uppercase font-semibold block">
-                  Talent Hub
-                </span>
-              </div>
-            </div>
+          {/* Top Header Card Row with Logo + Corporate Portal caption */}
+          <div className="flex items-center justify-between px-2 pt-1 pb-5 mb-3 shrink-0 border-b border-white/10">
+            <Link href="/corporate/dashboard" className="flex flex-col min-w-0 pr-2">
+              <Logo variant="white" size="sm" />
+              <span className="text-xs text-blue-200 tracking-wider font-semibold block mt-1">
+                Corporate Portal
+              </span>
+            </Link>
 
+            {/* Toggle Icon button to collapse menu */}
             <button
               onClick={onToggle}
               title="Close Menu"
-              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all border border-white/20 pointer-events-auto shadow-sm"
+              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all border border-white/20 pointer-events-auto shadow-sm shrink-0"
             >
               <PanelLeftClose className="w-4 h-4" />
             </button>

@@ -15,6 +15,7 @@ import {
   BarChart3,
   ArrowLeftRight,
 } from "@/components/ui/Icons";
+import { Logo } from "@/components/ui/Logo";
 
 interface CorporateHeaderProps {
   isSidebarOpen?: boolean;
@@ -71,8 +72,8 @@ export default function CorporateHeader({
 
   return (
     <header className="w-full flex items-center justify-between gap-3 py-2.5 sm:py-4 px-3 sm:px-6 lg:px-8 border-b border-slate-100 bg-white/80 backdrop-blur-md sticky top-0 z-20 shrink-0">
-      {/* Left: Toggle + Brand */}
-      <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+      {/* Left side: Toggle button + Logo */}
+      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
@@ -84,14 +85,12 @@ export default function CorporateHeader({
             <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         )}
-        <div className="leading-tight">
-          <span className="text-xs sm:text-base font-bold text-slate-800 tracking-tight">
-            CounselCore
+        <Link href="/corporate/dashboard" className="flex items-center gap-2">
+          <Logo size="sm" />
+          <span className="text-xs text-slate-500 font-semibold hidden md:inline border-l border-slate-200 pl-2">
+            Corporate Portal
           </span>
-          <span className="text-xs text-slate-400 font-semibold ml-2 hidden md:inline">
-            • Corporate Portal
-          </span>
-        </div>
+        </Link>
       </div>
 
       {/* Center: Quick Search Input (Desktop/Tablet) */}

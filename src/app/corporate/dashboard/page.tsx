@@ -168,8 +168,7 @@ export default function CorporateDashboardPage() {
       </div>
 
       {/* Semantic Search Banner */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 sm:p-8 text-white shadow-xl shadow-blue-600/20">
-        <div className="absolute -right-12 -top-12 w-48 h-48 rounded-full bg-white/10 blur-2xl pointer-events-none" />
+      <div className="relative overflow-hidden rounded-3xl bg-[#0F5DF5] p-6 sm:p-8 text-white shadow-xl shadow-blue-600/20">
         <div className="relative z-10 max-w-4xl space-y-3">
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
             Smart Semantic Search
@@ -186,13 +185,13 @@ export default function CorporateDashboardPage() {
             className="pt-2 flex flex-col sm:flex-row gap-2.5 sm:gap-3"
           >
             <div className="relative flex-1">
-              <Search className="w-4 h-4 text-blue-200 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="w-4 h-4 text-blue-100 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={semanticQuery}
                 onChange={(e) => setSemanticQuery(e.target.value)}
                 placeholder="Describe the expertise, jurisdiction, or years of experience you need..."
-                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-blue-200 text-sm focus:outline-none focus:bg-white/20 focus:border-white transition-all"
+                className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-blue-100/80 text-sm focus:outline-none focus:bg-white/20 focus:border-white transition-all"
               />
             </div>
             <button
