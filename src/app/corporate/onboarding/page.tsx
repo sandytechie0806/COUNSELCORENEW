@@ -718,7 +718,7 @@ export default function CorporateOnboardingPage() {
                   />
                 </label>
                 <div>
-                  <p className="text-sm font-bold text-slate-900">Profile Photo (Optional)</p>
+                  <p className="text-sm font-bold text-slate-900">Profile Photo</p>
                   <p className="text-xs text-slate-500">PNG or JPG up to 2 MB</p>
                 </div>
               </div>
