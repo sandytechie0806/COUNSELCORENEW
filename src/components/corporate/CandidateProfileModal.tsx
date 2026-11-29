@@ -21,6 +21,7 @@ interface CandidateProfileModalProps {
   onClose: () => void;
   onToggleShortlist: (id: string) => void;
   onScheduleInterview?: (professional: CorporateProfessional) => void;
+  showMatchScore?: boolean;
 }
 
 export default function CandidateProfileModal({
@@ -29,6 +30,7 @@ export default function CandidateProfileModal({
   onClose,
   onToggleShortlist,
   onScheduleInterview,
+  showMatchScore = false,
 }: CandidateProfileModalProps) {
   const [interviewScheduled, setInterviewScheduled] = useState(false);
 
@@ -91,12 +93,14 @@ export default function CandidateProfileModal({
             </div>
           </div>
 
-          <div className="px-3.5 py-2 rounded-2xl bg-blue-50 border border-blue-100 text-center shrink-0">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
-              AI Match Score
-            </p>
-            <p className="text-xl font-black text-[#0055F6]">{professional.aiMatch}%</p>
-          </div>
+          {showMatchScore && (
+            <div className="px-3.5 py-2 rounded-2xl bg-blue-50 border border-blue-100 text-center shrink-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
+                AI Match Score
+              </p>
+              <p className="text-xl font-black text-[#0055F6]">{professional.aiMatch}%</p>
+            </div>
+          )}
         </div>
 
         {/* Bio */}
@@ -152,6 +156,40 @@ export default function CandidateProfileModal({
                 {skill}
               </span>
             ))}
+          </div>
+        </div>
+
+        {/* Experience */}
+        <div>
+          <h4 className="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">
+            Experience ({professional.experienceYears}+ Years)
+          </h4>
+          <div className="space-y-2.5">
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-slate-900">{professional.title}</p>
+                <p className="text-xs font-medium text-slate-500 mt-0.5">
+                  Independent &amp; Enterprise Advisory • {professional.location}
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600 shrink-0">
+                Present ({Math.max(2, Math.floor(professional.experienceYears / 2))} yrs)
+              </span>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
+              <div>
+                <p className="text-sm font-bold text-slate-900">
+                  Senior Associate — {professional.practiceArea}
+                </p>
+                <p className="text-xs font-medium text-slate-500 mt-0.5">
+                  {professional.profession} Practice • Corporate &amp; Regulatory Matters
+                </p>
+              </div>
+              <span className="px-2.5 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold text-slate-600 shrink-0">
+                {Math.max(2, professional.experienceYears - Math.floor(professional.experienceYears / 2))} yrs
+              </span>
+            </div>
           </div>
         </div>
 
