@@ -38,6 +38,8 @@ export interface MockUser {
   email: string;
   password?: string;
   role: string;
+  mobileNumber?: string;
+  companyName?: string;
   createdAt: string;
 }
 

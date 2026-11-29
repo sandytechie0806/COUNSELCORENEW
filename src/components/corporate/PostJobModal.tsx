@@ -1,21 +1,27 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
 import { AvailabilityType, CorporateJob } from "@/lib/corporateData";
-import { PlusCircle } from "@/components/ui/Icons";
+import { PlusCircle, Save } from "@/components/ui/Icons";
 
 interface PostJobModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateJob: (job: CorporateJob) => void;
+  onUpdateJob?: (job: CorporateJob) => void;
+  jobToEdit?: CorporateJob | null;
 }
 
 export default function PostJobModal({
   isOpen,
   onClose,
   onCreateJob,
+  onUpdateJob,
+  jobToEdit,
 }: PostJobModalProps) {
+  const isEditing = Boolean(jobToEdit);
+
   const [title, setTitle] = useState("");
   const [department, setDepartment] = useState("Corporate Law & M&A");
   const [workMode, setWorkMode] = useState<AvailabilityType>("Hybrid");
@@ -23,14 +29,62 @@ export default function PostJobModal({
   const [experienceLevel, setExperienceLevel] = useState<CorporateJob["experienceLevel"]>("5 - 8 years");
   const [compensation, setCompensation] = useState("");
   const [location, setLocation] = useState("");
+  const [openings, setOpenings] = useState("1");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<"Active" | "Draft">("Active");
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (jobToEdit) {
+      setTitle(jobToEdit.title);
+      setDepartment(jobToEdit.department);
+      setWorkMode(jobToEdit.workMode);
+      setEmploymentType(jobToEdit.employmentType);
+      setExperienceLevel(jobToEdit.experienceLevel);
+      setCompensation(jobToEdit.compensation);
+      setLocation(jobToEdit.location);
+      setOpenings(jobToEdit.openings ? String(jobToEdit.openings) : "1");
+      setDescription(jobToEdit.description);
+      setStatus(jobToEdit.status === "Draft" ? "Draft" : "Active");
+      setError("");
+    } else {
+      setTitle("");
+      setDepartment("Corporate Law & M&A");
+      setWorkMode("Hybrid");
+      setEmploymentType("Full-time");
+      setExperienceLevel("5 - 8 years");
+      setCompensation("");
+      setLocation("");
+      setOpenings("1");
+      setDescription("");
+      setStatus("Active");
+      setError("");
+    }
+  }, [jobToEdit, isOpen]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !compensation.trim() || !location.trim() || !description.trim()) {
       setError("Please fill in the job title, compensation, location, and role description.");
+      return;
+    }
+
+    if (isEditing && jobToEdit && onUpdateJob) {
+      const updated: CorporateJob = {
+        ...jobToEdit,
+        title: title.trim(),
+        department,
+        workMode,
+        employmentType,
+        experienceLevel,
+        compensation: compensation.trim(),
+        location: location.trim(),
+        openings: Math.max(1, parseInt(openings, 10) || 1),
+        description: description.trim(),
+        status,
+      };
+      onUpdateJob(updated);
+      onClose();
       return;
     }
 
@@ -43,6 +97,7 @@ export default function PostJobModal({
       experienceLevel,
       compensation: compensation.trim(),
       location: location.trim(),
+      openings: Math.max(1, parseInt(openings, 10) || 1),
       description: description.trim(),
       status,
       postedAt: status === "Draft" ? "Saved just now" : "Posted just now",
@@ -50,11 +105,6 @@ export default function PostJobModal({
     };
 
     onCreateJob(newJob);
-    setTitle("");
-    setCompensation("");
-    setLocation("");
-    setDescription("");
-    setError("");
     onClose();
   };
 
@@ -62,7 +112,7 @@ export default function PostJobModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Post a New Job Opening"
+      title={isEditing ? "Edit Job" : "Post a New Job Opening"}
       maxWidth="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -156,10 +206,10 @@ export default function PostJobModal({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="sm:col-span-1">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-              Compensation Range
+              Compensation
             </label>
             <input
               type="text"
@@ -170,7 +220,7 @@ export default function PostJobModal({
             />
           </div>
 
-          <div>
+          <div className="sm:col-span-1">
             <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
               Location
             </label>
@@ -179,6 +229,19 @@ export default function PostJobModal({
               value={location}
               onChange={(e) => setLocation(e.target.value)}
               placeholder="e.g., Mumbai, MH"
+              className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#0055F6]"
+            />
+          </div>
+
+          <div className="sm:col-span-1">
+            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+              Openings
+            </label>
+            <input
+              type="number"
+              min="1"
+              value={openings}
+              onChange={(e) => setOpenings(e.target.value)}
               className="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm text-slate-800 focus:outline-none focus:border-[#0055F6]"
             />
           </div>
@@ -233,8 +296,8 @@ export default function PostJobModal({
               type="submit"
               className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20"
             >
-              <PlusCircle className="w-4 h-4" />
-              <span>{status === "Draft" ? "Save Draft" : "Publish Job"}</span>
+              {isEditing ? <Save className="w-4 h-4" /> : <PlusCircle className="w-4 h-4" />}
+              <span>{isEditing ? "Save Changes" : status === "Draft" ? "Save Draft" : "Publish Job"}</span>
             </button>
           </div>
         </div>

@@ -596,9 +596,10 @@ export default function CorporateProfilePage() {
                   onChange={(e) =>
                     handleFieldChange("registrationNumber", e.target.value.toUpperCase())
                   }
-                  placeholder="e.g., CHEA12345B"
+                  placeholder="e.g., CHEM12345A"
                   className={inputClass("registrationNumber")}
                 />
+                {renderError("registrationNumber")}
               </div>
 
               <div>

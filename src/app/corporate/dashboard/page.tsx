@@ -222,7 +222,7 @@ export default function CorporateDashboardPage() {
       <div className="relative overflow-hidden rounded-3xl bg-[#0F5DF5] p-6 sm:p-8 text-white shadow-xl shadow-blue-600/20">
         <div className="relative z-10 max-w-4xl space-y-3">
           <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-            Smart Semantic Search
+            Find Professionals
           </h2>
           <p className="text-xs sm:text-sm text-blue-100 font-medium leading-relaxed max-w-2xl">
             Find your next legal expert using natural language queries. Example:{" "}
@@ -339,6 +339,21 @@ export default function CorporateDashboardPage() {
           </div>
 
           <div className="space-y-2.5">
+            <button
+              onClick={() => setIsPostJobModalOpen(true)}
+              className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50/70 hover:border-blue-200 transition-all group text-left"
+            >
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-white text-[#0055F6] border border-slate-200/70 flex items-center justify-center shadow-2xs">
+                  <FileText className="w-4 h-4" />
+                </div>
+                <span className="text-sm font-bold text-slate-800 group-hover:text-[#0055F6]">
+                  Post a Job
+                </span>
+              </div>
+              <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-[#0055F6]" />
+            </button>
+
             <button
               onClick={() => setIsPostModalOpen(true)}
               className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50/70 hover:border-blue-200 transition-all group text-left"

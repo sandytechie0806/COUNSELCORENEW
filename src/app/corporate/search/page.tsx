@@ -196,7 +196,7 @@ function SearchProfessionalsContent() {
                 onChange={(e) => setSortBy(e.target.value as any)}
                 className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800 focus:outline-none focus:border-[#0055F6]"
               >
-                <option value="relevance">AI Relevance</option>
+                <option value="relevance">Best Match</option>
                 <option value="experience">Highest Experience</option>
               </select>
             </div>

@@ -255,10 +255,7 @@ export default function ShortlistedCandidatesPage() {
                   <Bookmark className="w-5 h-5 text-[#0055F6] fill-[#0055F6] shrink-0" />
                 </div>
 
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-[#0055F6]">
-                    Match Score: {cand.score}/10
-                  </span>
+                <div className="flex items-center">
                   <span className="text-xs font-bold text-slate-500">
                     {cand.experienceYears}Y EXP • {cand.location}
                   </span>

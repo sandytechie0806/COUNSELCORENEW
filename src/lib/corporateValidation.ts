@@ -3,34 +3,51 @@
  */
 
 export const INDUSTRY_TYPES = [
-  "Information Technology",
-  "Software & SaaS",
-  "Artificial Intelligence & Data",
-  "Finance & Banking",
-  "FinTech & Payments",
-  "Insurance",
-  "Manufacturing",
-  "Automotive & Mobility",
-  "Aerospace & Defense",
-  "Healthcare & Pharma",
-  "Biotechnology & Life Sciences",
-  "E-Commerce & Retail",
-  "Consumer Goods (FMCG)",
-  "Real Estate & Infrastructure",
-  "Construction & Engineering",
-  "Energy, Oil & Gas",
-  "Renewable Energy & Cleantech",
-  "Telecommunications",
-  "Media, Entertainment & Gaming",
-  "Education & EdTech",
-  "Logistics, Supply Chain & Transportation",
-  "Hospitality, Travel & Tourism",
-  "Agriculture & AgriTech",
-  "Chemicals & Materials",
-  "Legal & Professional Services",
+  "Aerospace & Defence",
+  "Agriculture & Agri-business",
+  "Automotive",
+  "Aviation",
+  "Banking",
+  "Biotechnology",
+  "BPO / KPO / Shared Services",
+  "Chemicals",
+  "Construction & Infrastructure",
   "Consulting & Advisory",
+  "Consumer Goods (FMCG)",
+  "Education & EdTech",
+  "Energy - Oil & Gas",
+  "Energy - Power & Utilities",
+  "Renewable Energy",
+  "Engineering & Manufacturing",
+  "Entertainment & Media",
+  "Environmental Services",
+  "Fashion & Apparel",
+  "Financial Services (NBFC)",
+  "Fintech",
+  "Food & Beverages",
   "Government & Public Sector",
-  "Non-Profit & NGO",
+  "Healthcare & Hospitals",
+  "Hospitality & Tourism",
+  "Human Resources & Staffing",
+  "Information Technology",
+  "Insurance",
+  "Legal Services",
+  "Logistics & Supply Chain",
+  "Manufacturing (General)",
+  "Marine & Shipping",
+  "Metals & Mining",
+  "Non-Profit / NGO",
+  "Packaging",
+  "Pharmaceuticals",
+  "Real Estate",
+  "Research & Development",
+  "Retail & E-commerce",
+  "Software & SaaS",
+  "Telecommunications",
+  "Textiles",
+  "Trading & Distribution",
+  "Transportation",
+  "Travel",
   "Other",
 ] as const;
 
@@ -107,6 +124,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 const CIN_REGEX = /^[LU][0-9]{5}[A-Z]{2}[0-9]{4}[A-Z]{3}[0-9]{6}$/;
 const PAN_REGEX = /^[A-Z]{5}[0-9]{4}[A-Z]{1}$/;
+const TAN_REGEX = /^[A-Z]{4}[0-9]{5}[A-Z]$/;
 const URL_REGEX = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([/\w .-]*)*\/?$/i;
 
 export function validateCorporateImage(file: File): { valid: boolean; error?: string } {
@@ -191,6 +209,9 @@ export function validateCorporateProfile(data: CorporateProfileData): {
   }
   if (data.companyPan.trim() && !PAN_REGEX.test(data.companyPan.trim().toUpperCase())) {
     errors.companyPan = "Invalid 10-character PAN format (e.g., AABCU9603R).";
+  }
+  if (data.registrationNumber.trim() && !TAN_REGEX.test(data.registrationNumber.trim().toUpperCase())) {
+    errors.registrationNumber = "Invalid 10-character TAN format (e.g., CHEM12345A).";
   }
 
   // 4. Authorized Person Details (Required: authFullName, authDesignation, authDepartment, authEmail, authPhone)

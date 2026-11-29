@@ -34,6 +34,7 @@ import {
 } from "@/lib/locationData";
 import { Logo } from "@/components/ui/Logo";
 import { useToast } from "@/components/common/Toast";
+import { getSession } from "@/lib/mockStore";
 
 const TABS = [
   { id: 1, label: "Basic Info", icon: Building2 },
@@ -54,9 +55,21 @@ export default function CorporateOnboardingPage() {
 
   useEffect(() => {
     const saved = loadCorporateProfileLocally();
-    if (saved) {
-      setFormData((prev) => ({ ...prev, ...saved }));
-    }
+    const session = getSession();
+    const user = session?.user;
+
+    setFormData((prev) => {
+      const base = saved ? { ...prev, ...saved } : { ...prev };
+      if (user) {
+        if (!base.companyName && user.companyName) base.companyName = user.companyName;
+        if (!base.officialEmail && user.email) base.officialEmail = user.email;
+        if (!base.phone && user.mobileNumber) base.phone = `+91 ${user.mobileNumber}`;
+        if (!base.authFullName && user.fullName) base.authFullName = user.fullName;
+        if (!base.authEmail && user.email) base.authEmail = user.email;
+        if (!base.authPhone && user.mobileNumber) base.authPhone = `+91 ${user.mobileNumber}`;
+      }
+      return base;
+    });
   }, []);
 
   const validation = useMemo(() => validateCorporateProfile(formData), [formData]);
@@ -615,9 +628,10 @@ export default function CorporateOnboardingPage() {
                     onChange={(e) =>
                       handleFieldChange("registrationNumber", e.target.value.toUpperCase())
                     }
-                    placeholder="e.g., CHEA12345B"
+                    placeholder="e.g., CHEM12345A"
                     className={inputClass("registrationNumber")}
                   />
+                  {renderError("registrationNumber")}
                 </div>
 
                 <div>

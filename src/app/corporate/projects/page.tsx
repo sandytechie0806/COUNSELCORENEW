@@ -25,22 +25,10 @@ import {
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
+import { formatDateDDMMMYYYY, formatRelativeOrDate } from "@/lib/dateUtils";
 
 function formatPostedDateDDMMMYYYY(postedAt: string): string {
-  if (/\d{2}-[A-Za-z]{3}-\d{4}/.test(postedAt)) return postedAt;
-  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const now = new Date();
-  const daysMatch = postedAt.match(/(\d+)\s+day/i);
-  if (daysMatch) {
-    now.setDate(now.getDate() - parseInt(daysMatch[1], 10));
-  } else if (/1\s+week/i.test(postedAt)) {
-    now.setDate(now.getDate() - 7);
-  }
-  const dd = String(now.getDate()).padStart(2, "0");
-  const mmm = months[now.getMonth()];
-  const yyyy = now.getFullYear();
-  const prefix = postedAt.toLowerCase().startsWith("saved") ? "Saved" : "Posted";
-  return `${prefix} ${dd}-${mmm}-${yyyy}`;
+  return formatRelativeOrDate(postedAt);
 }
 
 export default function CorporateProjectsPage() {

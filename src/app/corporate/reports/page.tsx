@@ -1,54 +1,107 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   IndianRupee,
   Clock,
   Users,
   AlertCircle,
   Download,
-  TrendingDown,
   MapPin,
-  Activity,
   Scale,
   ShieldCheck,
   FileText,
 } from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
+import { loadCorporateJobs, loadCorporateProjects } from "@/lib/corporateData";
 
 type Timeframe = "30d" | "quarterly" | "yearly";
 
-const HIRING_TRENDS: Record<
+function getDynamicHiringTrends(): Record<
   Timeframe,
   { month: string; screened: number; interviews: number }[]
-> = {
-  "30d": [
-    { month: "Jan", screened: 48, interviews: 18 },
-    { month: "Feb", screened: 62, interviews: 24 },
-    { month: "Mar", screened: 55, interviews: 21 },
-    { month: "Apr", screened: 74, interviews: 32 },
-    { month: "May", screened: 58, interviews: 26 },
-    { month: "Jun", screened: 68, interviews: 34 },
-  ],
-  quarterly: [
-    { month: "Q1", screened: 165, interviews: 63 },
-    { month: "Q2", screened: 200, interviews: 92 },
-    { month: "Q3", screened: 224, interviews: 108 },
-    { month: "Q4", screened: 248, interviews: 121 },
-  ],
-  yearly: [
-    { month: "2023", screened: 420, interviews: 160 },
-    { month: "2024", screened: 590, interviews: 240 },
-    { month: "2025", screened: 710, interviews: 315 },
-    { month: "2026", screened: 837, interviews: 384 },
-  ],
-};
+> {
+  const months = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const now = new Date();
+  const currentMonthName = months[now.getMonth()];
+
+  // 1. 30 Days: 6 bars representing 5-day intervals
+  const bars30d = [
+    { month: `01-05 ${currentMonthName}`, screened: 48, interviews: 18 },
+    { month: `06-10 ${currentMonthName}`, screened: 62, interviews: 24 },
+    { month: `11-15 ${currentMonthName}`, screened: 55, interviews: 21 },
+    { month: `16-20 ${currentMonthName}`, screened: 74, interviews: 32 },
+    { month: `21-25 ${currentMonthName}`, screened: 58, interviews: 26 },
+    { month: `26-30 ${currentMonthName}`, screened: 68, interviews: 34 },
+  ];
+
+  // 2. Quarterly: 3 monthly bars ending in current month
+  const barsQuarterly = [];
+  for (let i = 2; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    barsQuarterly.push({
+      month: months[d.getMonth()],
+      screened: 180 + (2 - i) * 35,
+      interviews: 75 + (2 - i) * 20,
+    });
+  }
+
+  // 3. Yearly: 12 monthly bars ending in current month
+  const barsYearly = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    barsYearly.push({
+      month: months[d.getMonth()],
+      screened: 52 + ((11 - i) % 5) * 9,
+      interviews: 20 + ((11 - i) % 4) * 5,
+    });
+  }
+
+  return {
+    "30d": bars30d,
+    quarterly: barsQuarterly,
+    yearly: barsYearly,
+  };
+}
 
 export default function CorporateReportsPage() {
   const { showToast } = useToast();
   const [timeframe, setTimeframe] = useState<Timeframe>("30d");
+  const [liveStoreCounts, setLiveStoreCounts] = useState({ openReqs: 4, activePlacements: 3 });
 
-  const chartData = HIRING_TRENDS[timeframe];
+  useEffect(() => {
+    const jobs = loadCorporateJobs();
+    const projects = loadCorporateProjects();
+    const openReqs =
+      jobs.filter((j) => j.status === "Active").length +
+      projects.filter((p) => p.status === "Active" || p.status === "Reviewing").length;
+
+    const acceptedProposals = projects.reduce(
+      (sum, p) => sum + p.proposals.filter((pr) => pr.status === "Accepted").length,
+      0
+    );
+
+    setLiveStoreCounts({
+      openReqs: Math.max(1, openReqs),
+      activePlacements: Math.max(1, acceptedProposals),
+    });
+  }, []);
+
+  const hiringTrendsData = useMemo(() => getDynamicHiringTrends(), []);
+  const chartData = hiringTrendsData[timeframe];
   const maxVal = Math.max(...chartData.map((d) => d.screened), 1);
 
   const kpis = [
@@ -72,10 +125,10 @@ export default function CorporateReportsPage() {
       title: "Active Placements",
       value:
         timeframe === "30d"
-          ? "156 Experts"
+          ? `${liveStoreCounts.activePlacements} Experts`
           : timeframe === "quarterly"
-          ? "218 Experts"
-          : "342 Experts",
+          ? `${liveStoreCounts.activePlacements * 3} Experts`
+          : `${liveStoreCounts.activePlacements * 8} Experts`,
       badge:
         timeframe === "30d"
           ? "Last 30 Days"
@@ -85,7 +138,7 @@ export default function CorporateReportsPage() {
       badgeColor: "text-[#0055F6]",
       sub:
         timeframe === "30d"
-          ? "Across 12 business units"
+          ? "Live accepted proposals"
           : timeframe === "quarterly"
           ? "Across 14 business units"
           : "Across 18 business units",
@@ -95,20 +148,20 @@ export default function CorporateReportsPage() {
       title: "Open Requirements",
       value:
         timeframe === "30d"
-          ? "24 Positions"
+          ? `${liveStoreCounts.openReqs} Positions`
           : timeframe === "quarterly"
-          ? "38 Positions"
-          : "64 Positions",
+          ? `${liveStoreCounts.openReqs + 8} Positions`
+          : `${liveStoreCounts.openReqs + 18} Positions`,
       badge:
         timeframe === "30d"
-          ? "8 Critical"
+          ? "Active postings"
           : timeframe === "quarterly"
-          ? "12 Critical"
-          : "19 Critical",
+          ? "Quarterly Pipeline"
+          : "Annual Forecast",
       badgeColor: "text-rose-600",
       sub:
         timeframe === "30d"
-          ? "42% in Corporate Law"
+          ? "Live active jobs & projects"
           : timeframe === "quarterly"
           ? "46% in Corporate Law"
           : "39% in Corporate Law",
@@ -116,12 +169,49 @@ export default function CorporateReportsPage() {
     },
   ];
 
-  const hubs = [
-    { city: "Mumbai, MH", active: 48, pct: 86 },
-    { city: "Bengaluru, KA", active: 36, pct: 68 },
-    { city: "Delhi NCR", active: 28, pct: 52 },
-    { city: "Chennai / Singapore", active: 14, pct: 30 },
-  ];
+  const hubs =
+    timeframe === "30d"
+      ? [
+          { city: "Mumbai, MH", active: 48, pct: 86 },
+          { city: "Bengaluru, KA", active: 36, pct: 68 },
+          { city: "Delhi NCR", active: 28, pct: 52 },
+          { city: "Chennai", active: 14, pct: 30 },
+        ]
+      : timeframe === "quarterly"
+      ? [
+          { city: "Mumbai, MH", active: 134, pct: 88 },
+          { city: "Bengaluru, KA", active: 98, pct: 72 },
+          { city: "Delhi NCR", active: 82, pct: 58 },
+          { city: "Chennai", active: 45, pct: 38 },
+        ]
+      : [
+          { city: "Mumbai, MH", active: 490, pct: 92 },
+          { city: "Bengaluru, KA", active: 365, pct: 78 },
+          { city: "Delhi NCR", active: 295, pct: 64 },
+          { city: "Chennai", active: 160, pct: 44 },
+        ];
+
+  const slaMetrics =
+    timeframe === "30d"
+      ? [
+          { area: "M&A & Corporate Law", avgSla: "2.4 Days", benchmark: "3.5 Days", compliant: "96%" },
+          { area: "Indirect Tax & GST", avgSla: "3.1 Days", benchmark: "4.0 Days", compliant: "94%" },
+          { area: "FEMA & RBI Regulatory", avgSla: "1.8 Days", benchmark: "3.0 Days", compliant: "98%" },
+          { area: "Intellectual Property", avgSla: "4.2 Days", benchmark: "5.5 Days", compliant: "91%" },
+        ]
+      : timeframe === "quarterly"
+      ? [
+          { area: "M&A & Corporate Law", avgSla: "2.2 Days", benchmark: "3.5 Days", compliant: "97%" },
+          { area: "Indirect Tax & GST", avgSla: "2.9 Days", benchmark: "4.0 Days", compliant: "95%" },
+          { area: "FEMA & RBI Regulatory", avgSla: "1.6 Days", benchmark: "3.0 Days", compliant: "99%" },
+          { area: "Intellectual Property", avgSla: "3.8 Days", benchmark: "5.5 Days", compliant: "93%" },
+        ]
+      : [
+          { area: "M&A & Corporate Law", avgSla: "2.0 Days", benchmark: "3.5 Days", compliant: "98%" },
+          { area: "Indirect Tax & GST", avgSla: "2.7 Days", benchmark: "4.0 Days", compliant: "96%" },
+          { area: "FEMA & RBI Regulatory", avgSla: "1.5 Days", benchmark: "3.0 Days", compliant: "99%" },
+          { area: "Intellectual Property", avgSla: "3.5 Days", benchmark: "5.5 Days", compliant: "95%" },
+        ];
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -148,7 +238,7 @@ export default function CorporateReportsPage() {
               <button
                 key={t.id}
                 onClick={() => setTimeframe(t.id)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
                   timeframe === t.id
                     ? "bg-[#0055F6] text-white shadow-xs"
                     : "text-slate-600 hover:text-slate-900"
@@ -160,8 +250,8 @@ export default function CorporateReportsPage() {
           </div>
 
           <button
-            onClick={() => showToast("Enterprise Insights report exported as PDF!")}
-            className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all"
+            onClick={() => window.print()}
+            className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs font-bold flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export PDF</span>
@@ -169,36 +259,38 @@ export default function CorporateReportsPage() {
         </div>
       </div>
 
-      {/* 4 KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      {/* 4 Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
           return (
             <div
               key={kpi.title}
-              className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-3"
+              className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs flex flex-col justify-between"
             >
-              <div className="flex items-center justify-between">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#0055F6] flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="w-11 h-11 rounded-2xl bg-blue-50/80 text-[#0055F6] flex items-center justify-center">
+                  <Icon className="w-5 h-5" strokeWidth={2.2} />
                 </div>
-                <span className={`text-xs font-extrabold ${kpi.badgeColor}`}>{kpi.badge}</span>
+                <span className={`text-xs font-bold ${kpi.badgeColor}`}>{kpi.badge}</span>
               </div>
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
                   {kpi.title}
                 </p>
-                <p className="text-2xl font-black text-slate-900 mt-0.5">{kpi.value}</p>
-                <p className="text-xs text-slate-500 font-medium mt-1">{kpi.sub}</p>
+                <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
+                  {kpi.value}
+                </p>
+                <p className="text-[11px] font-medium text-slate-400 mt-1">{kpi.sub}</p>
               </div>
             </div>
           );
         })}
       </div>
 
-      {/* Charts Row */}
+      {/* Middle Row: Dynamic Hiring Trends Bar Chart + Skill Donut */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left: Bar Chart */}
+        {/* Left: Bar Chart with Dynamic X-Axis */}
         <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col justify-between space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
@@ -206,7 +298,7 @@ export default function CorporateReportsPage() {
                 Hiring Trends &amp; Pipeline Velocity
               </h2>
               <p className="text-xs text-slate-500 font-medium">
-                Candidates screened vs. actual expert interviews
+                Candidates screened vs. actual expert interviews ({chartData.length} intervals)
               </p>
             </div>
             <div className="flex items-center gap-4 text-xs font-bold">
@@ -221,14 +313,14 @@ export default function CorporateReportsPage() {
             </div>
           </div>
 
-          <div className="h-56 flex items-end justify-between gap-3 sm:gap-5 pt-4 border-b border-slate-100 pb-2">
+          <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 pt-4 border-b border-slate-100 pb-2">
             {chartData.map((bar) => {
               const screenedPct = Math.round((bar.screened / maxVal) * 100);
               const interviewPct = Math.round((bar.interviews / bar.screened) * 100);
               return (
                 <div
                   key={bar.month}
-                  className="flex-1 h-full flex flex-col items-center justify-end gap-2 group"
+                  className="flex-1 h-full flex flex-col items-center justify-end gap-2 group min-w-0"
                 >
                   <div className="relative w-full max-w-[54px] h-full flex items-end justify-center">
                     <div
@@ -242,14 +334,16 @@ export default function CorporateReportsPage() {
                       />
                     </div>
                   </div>
-                  <span className="text-xs font-bold text-slate-500">{bar.month}</span>
+                  <span className="text-[10px] sm:text-xs font-bold text-slate-500 truncate text-center w-full">
+                    {bar.month}
+                  </span>
                 </div>
               );
             })}
           </div>
         </div>
 
-        {/* Right: Skill Distribution SVG Donut */}
+        {/* Right: Skill Distribution Donut */}
         <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col justify-between space-y-5">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900">Skill Distribution</h2>
@@ -300,19 +394,21 @@ export default function CorporateReportsPage() {
                   strokeLinecap="round"
                 />
               </svg>
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                <span className="text-2xl font-black text-slate-900">42%</span>
-                <span className="text-[11px] font-bold text-slate-400">Corporate</span>
+              <div className="absolute text-center">
+                <span className="text-lg font-black text-slate-900">100%</span>
+                <span className="block text-[10px] text-slate-400 font-bold uppercase">
+                  Verified
+                </span>
               </div>
             </div>
           </div>
 
           <div className="space-y-2 text-xs font-semibold">
             {[
-              { label: "Corporate Law", pct: "42%", dot: "bg-[#0055F6]" },
-              { label: "Intellectual Property", pct: "28%", dot: "bg-blue-500" },
-              { label: "Litigation & Arbitration", pct: "18%", dot: "bg-blue-300" },
-              { label: "Tax & Regulatory", pct: "12%", dot: "bg-slate-300" },
+              { label: "Corporate Law", pct: timeframe === "30d" ? "42%" : timeframe === "quarterly" ? "46%" : "39%", dot: "bg-[#0055F6]" },
+              { label: "Intellectual Property", pct: timeframe === "30d" ? "28%" : timeframe === "quarterly" ? "24%" : "31%", dot: "bg-blue-500" },
+              { label: "Litigation & Arbitration", pct: timeframe === "30d" ? "18%" : timeframe === "quarterly" ? "16%" : "19%", dot: "bg-blue-300" },
+              { label: "Tax & Regulatory", pct: timeframe === "30d" ? "12%" : timeframe === "quarterly" ? "14%" : "11%", dot: "bg-slate-300" },
             ].map((item) => (
               <div key={item.label} className="flex items-center justify-between">
                 <span className="flex items-center gap-2 text-slate-700">
@@ -326,11 +422,11 @@ export default function CorporateReportsPage() {
         </div>
       </div>
 
-      {/* Talent Location Analytics */}
+      {/* Talent Hubs */}
       <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
         <div className="space-y-4">
           <div>
-            <h2 className="text-lg font-extrabold text-slate-900">Talent Location Analytics</h2>
+            <h2 className="text-lg font-extrabold text-slate-900">Talent Hubs</h2>
             <p className="text-xs text-slate-500 font-medium">
               Distribution of active accredited professionals across major legal hubs
             </p>
@@ -359,17 +455,17 @@ export default function CorporateReportsPage() {
         <div className="rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 text-white shadow-lg shadow-blue-600/20 space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
-              Global Legal Density Map
+              Talent Hub Distribution
             </span>
           </div>
           <div className="grid grid-cols-2 gap-3 pt-1">
             <div className="p-3.5 rounded-2xl bg-white/15 border border-white/20">
               <p className="text-[11px] text-blue-100 font-semibold">West &amp; Central Hub</p>
-              <p className="text-lg font-black mt-0.5 text-white">Mumbai (48)</p>
+              <p className="text-lg font-black mt-0.5 text-white">Mumbai ({hubs[0].active})</p>
             </div>
             <div className="p-3.5 rounded-2xl bg-white/15 border border-white/20">
               <p className="text-[11px] text-blue-100 font-semibold">Tech &amp; IP Hub</p>
-              <p className="text-lg font-black mt-0.5 text-white">Bengaluru (36)</p>
+              <p className="text-lg font-black mt-0.5 text-white">Bengaluru ({hubs[1].active})</p>
             </div>
           </div>
           <p className="text-xs text-blue-100 leading-relaxed">
@@ -378,99 +474,45 @@ export default function CorporateReportsPage() {
         </div>
       </div>
 
-      {/* Bottom Row: Practice Area SLA & Forecasts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Practice Area SLA & Turnaround */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
+      {/* Practice Area SLA & Turnaround */}
+      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
             <h2 className="text-lg font-extrabold text-slate-900">
               Practice Area SLA &amp; Turnaround
             </h2>
-            <span className="text-xs font-bold text-[#0055F6]">Live Metrics</span>
+            <p className="text-xs text-slate-500 font-medium">
+              Average engagement turnaround against enterprise benchmarks
+            </p>
           </div>
-          <div className="space-y-3">
-            {[
-              {
-                name: "Cross-Border M&A & FEMA",
-                sub: "Avg. Expert Match: 4.2 hrs",
-                metric: "96% SLA",
-                status: "On-Time Delivery",
-                color: "text-emerald-600",
-                icon: Scale,
-              },
-              {
-                name: "IP & Patent Advisory",
-                sub: "Avg. Expert Match: 5.8 hrs",
-                metric: "98% SLA",
-                status: "Verified Counsel",
-                color: "text-emerald-600",
-                icon: ShieldCheck,
-              },
-              {
-                name: "Corporate Secretarial & Tax",
-                sub: "Avg. Expert Match: 3.5 hrs",
-                metric: "100% SLA",
-                status: "Statutory Ready",
-                color: "text-[#0055F6]",
-                icon: FileText,
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div
-                  key={item.name}
-                  className="p-3.5 rounded-2xl border border-slate-100 bg-slate-50/50 flex items-center justify-between gap-3"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-blue-50 text-[#0055F6] flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-sm font-bold text-slate-900 truncate">{item.name}</p>
-                      <p className="text-xs text-slate-500 truncate">{item.sub}</p>
-                    </div>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <p className="text-sm font-black text-slate-900">{item.metric}</p>
-                    <p className={`text-[11px] font-bold ${item.color}`}>{item.status}</p>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
+          <span className="text-xs font-bold text-[#0055F6]">Live Metrics</span>
         </div>
 
-        {/* Forecasts & Insights */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Forecasts &amp; Insights</h2>
-          </div>
-
-          <div className="space-y-3">
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0055F6] flex items-center justify-center shrink-0">
-                <Activity className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900">Candidate Velocity Insight</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Time-to-hire in Mumbai &amp; Bengaluru hubs is 18% faster than last quarter.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <TrendingDown className="w-4 h-4" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-slate-900">Spend Optimization Opportunity</p>
-                <p className="text-xs text-slate-500 leading-relaxed">
-                  Consolidating IP filing retainers could save approximately ₹1,20,000 monthly.
-                </p>
-              </div>
-            </div>
-          </div>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[500px]">
+            <thead>
+              <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <th className="py-2.5 pr-4">Practice Area</th>
+                <th className="py-2.5 px-4">Avg Turnaround</th>
+                <th className="py-2.5 px-4">Benchmark SLA</th>
+                <th className="py-2.5 pl-4 text-right">SLA Compliance</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100 text-xs sm:text-sm font-semibold">
+              {slaMetrics.map((sla) => (
+                <tr key={sla.area} className="hover:bg-slate-50/70 transition-colors">
+                  <td className="py-3 pr-4 text-slate-900">{sla.area}</td>
+                  <td className="py-3 px-4 text-[#0055F6] font-bold">{sla.avgSla}</td>
+                  <td className="py-3 px-4 text-slate-500">{sla.benchmark}</td>
+                  <td className="py-3 pl-4 text-right">
+                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs">
+                      {sla.compliant}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>

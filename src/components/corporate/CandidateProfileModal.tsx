@@ -96,7 +96,7 @@ export default function CandidateProfileModal({
           {showMatchScore && (
             <div className="px-3.5 py-2 rounded-2xl bg-blue-50 border border-blue-100 text-center shrink-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-blue-600">
-                AI Match Score
+                Profile Match
               </p>
               <p className="text-xl font-black text-[#0055F6]">{professional.aiMatch}%</p>
             </div>

@@ -12,30 +12,50 @@ import {
   Search,
   ChevronRight,
   FileEdit,
+  Pencil,
+  Trash2,
+  RotateCcw,
 } from "@/components/ui/Icons";
 import {
   CorporateJob,
+  CorporateProfessional,
   loadCorporateJobs,
   saveCorporateJobs,
+  loadCorporateProfessionals,
+  saveCorporateProfessionals,
+  getApplicantsForJob,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
 import PostJobModal from "@/components/corporate/PostJobModal";
+import JobApplicantsModal from "@/components/corporate/JobApplicantsModal";
+import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
+import { formatDateDDMMMYYYY, formatRelativeOrDate } from "@/lib/dateUtils";
 
 export default function CorporateJobsPage() {
   const { showToast } = useToast();
   const [jobs, setJobs] = useState<CorporateJob[]>([]);
+  const [professionals, setProfessionals] = useState<CorporateProfessional[]>([]);
   const [activeTab, setActiveTab] = useState<"All" | "Active" | "Draft" | "Closed">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [editingJob, setEditingJob] = useState<CorporateJob | null>(null);
 
-  const syncJobs = () => {
+  // Applicants modal state
+  const [selectedJobForApplicants, setSelectedJobForApplicants] = useState<CorporateJob | null>(null);
+  const [inspectCandidate, setInspectCandidate] = useState<CorporateProfessional | null>(null);
+
+  // Undo delete tracking
+  const [recentlyDeletedJob, setRecentlyDeletedJob] = useState<CorporateJob | null>(null);
+
+  const syncData = () => {
     setJobs(loadCorporateJobs());
+    setProfessionals(loadCorporateProfessionals());
   };
 
   useEffect(() => {
-    syncJobs();
-    window.addEventListener("counselcore_corporate_updated", syncJobs);
-    return () => window.removeEventListener("counselcore_corporate_updated", syncJobs);
+    syncData();
+    window.addEventListener("counselcore_corporate_updated", syncData);
+    return () => window.removeEventListener("counselcore_corporate_updated", syncData);
   }, []);
 
   const handleCreateJob = (newJob: CorporateJob) => {
@@ -45,9 +65,42 @@ export default function CorporateJobsPage() {
     showToast(`Job "${newJob.title}" ${newJob.status === "Draft" ? "saved as draft" : "published"}!`);
   };
 
+  const handleUpdateJob = (updatedJob: CorporateJob) => {
+    const updated = jobs.map((j) => (j.id === updatedJob.id ? updatedJob : j));
+    setJobs(updated);
+    saveCorporateJobs(updated);
+    showToast(`Job "${updatedJob.title}" updated successfully!`);
+    setEditingJob(null);
+  };
+
+  const handleDeleteJob = (jobToDelete: CorporateJob) => {
+    if (!confirm(`Are you sure you want to delete "${jobToDelete.title}"?`)) return;
+
+    const updated = jobs.filter((j) => j.id !== jobToDelete.id);
+    setJobs(updated);
+    saveCorporateJobs(updated);
+    setRecentlyDeletedJob(jobToDelete);
+
+    showToast(`Job "${jobToDelete.title}" deleted.`);
+
+    // Auto-clear undo state after 5 seconds
+    setTimeout(() => {
+      setRecentlyDeletedJob((current) => (current?.id === jobToDelete.id ? null : current));
+    }, 5000);
+  };
+
+  const handleUndoDelete = () => {
+    if (!recentlyDeletedJob) return;
+    const restored = [recentlyDeletedJob, ...jobs];
+    setJobs(restored);
+    saveCorporateJobs(restored);
+    showToast(`Restored "${recentlyDeletedJob.title}"!`);
+    setRecentlyDeletedJob(null);
+  };
+
   const handlePublishDraft = (id: string) => {
     const updated = jobs.map((j) =>
-      j.id === id ? { ...j, status: "Active" as const, postedAt: "Posted just now" } : j
+      j.id === id ? { ...j, status: "Active" as const, postedAt: `Posted ${formatDateDDMMMYYYY()}` } : j
     );
     setJobs(updated);
     saveCorporateJobs(updated);
@@ -61,6 +114,20 @@ export default function CorporateJobsPage() {
     setJobs(updated);
     saveCorporateJobs(updated);
     showToast("Job posting marked as closed.");
+  };
+
+  const handleToggleShortlist = (id: string) => {
+    const updated = professionals.map((p) =>
+      p.id === id ? { ...p, shortlisted: !p.shortlisted } : p
+    );
+    setProfessionals(updated);
+    saveCorporateProfessionals(updated);
+    const target = updated.find((p) => p.id === id);
+    showToast(
+      target?.shortlisted
+        ? `${target.name} added to Shortlist`
+        : `${target?.name} removed from Shortlist`
+    );
   };
 
   const displayedJobs = jobs.filter((job) => {
@@ -110,6 +177,23 @@ export default function CorporateJobsPage() {
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
+      {/* Undo Notification Banner */}
+      {recentlyDeletedJob && (
+        <div className="p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between shadow-lg animate-in slide-in-from-top-2">
+          <span className="text-xs sm:text-sm font-semibold">
+            Job &ldquo;{recentlyDeletedJob.title}&rdquo; deleted.
+          </span>
+          <button
+            type="button"
+            onClick={handleUndoDelete}
+            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-all"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Undo (5s)</span>
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
         <div>
@@ -122,7 +206,10 @@ export default function CorporateJobsPage() {
         </div>
 
         <button
-          onClick={() => setIsPostModalOpen(true)}
+          onClick={() => {
+            setEditingJob(null);
+            setIsPostModalOpen(true);
+          }}
           className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all shrink-0"
         >
           <Plus className="w-4 h-4" />
@@ -217,17 +304,43 @@ export default function CorporateJobsPage() {
                     </h3>
                   </div>
 
-                  <span
-                    className={`px-3 py-1 rounded-full text-[11px] font-bold shrink-0 ${
-                      job.status === "Active"
-                        ? "bg-emerald-50 text-emerald-700"
-                        : job.status === "Draft"
-                        ? "bg-amber-50 text-amber-700"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {job.status}
-                  </span>
+                  {/* Top-Right: Status Chip + Edit & Delete Action Buttons */}
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold ${
+                        job.status === "Active"
+                          ? "bg-emerald-50 text-emerald-700"
+                          : job.status === "Draft"
+                          ? "bg-amber-50 text-amber-700"
+                          : "bg-slate-100 text-slate-600"
+                      }`}
+                    >
+                      {job.status}
+                    </span>
+
+                    <button
+                      type="button"
+                      aria-label="Edit Job"
+                      title="Edit Job"
+                      onClick={() => {
+                        setEditingJob(job);
+                        setIsPostModalOpen(true);
+                      }}
+                      className="w-7 h-7 rounded-xl border border-slate-200 hover:border-[#0055F6] hover:bg-blue-50 text-slate-500 hover:text-[#0055F6] flex items-center justify-center transition-all"
+                    >
+                      <Pencil className="w-3.5 h-3.5" />
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-label="Delete Job"
+                      title="Delete Job"
+                      onClick={() => handleDeleteJob(job)}
+                      className="w-7 h-7 rounded-xl border border-slate-200 hover:border-red-300 hover:bg-red-50 text-slate-400 hover:text-red-600 flex items-center justify-center transition-all"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
                 </div>
 
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
@@ -251,11 +364,20 @@ export default function CorporateJobsPage() {
                 </div>
               </div>
 
+              {/* Card Footer */}
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-extrabold text-slate-900">{job.compensation}</p>
-                  <p className="text-[11px] font-medium text-slate-400">
-                    {job.postedAt} • {job.applicantsCount} applicants
+                  <p className="text-[11px] font-medium text-slate-400 mt-0.5 flex items-center gap-1">
+                    <span>{formatRelativeOrDate(job.postedAt)}</span>
+                    <span>•</span>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedJobForApplicants(job)}
+                      className="font-bold text-[#0055F6] hover:underline cursor-pointer"
+                    >
+                      {job.applicantsCount} applicants
+                    </button>
                   </p>
                 </div>
 
@@ -291,10 +413,37 @@ export default function CorporateJobsPage() {
         )}
       </div>
 
+      {/* Post / Edit Job Modal */}
       <PostJobModal
         isOpen={isPostModalOpen}
-        onClose={() => setIsPostModalOpen(false)}
+        onClose={() => {
+          setIsPostModalOpen(false);
+          setEditingJob(null);
+        }}
         onCreateJob={handleCreateJob}
+        onUpdateJob={handleUpdateJob}
+        jobToEdit={editingJob}
+      />
+
+      {/* Job Applicants Modal */}
+      {selectedJobForApplicants && (
+        <JobApplicantsModal
+          isOpen={Boolean(selectedJobForApplicants)}
+          onClose={() => setSelectedJobForApplicants(null)}
+          job={selectedJobForApplicants}
+          applicants={getApplicantsForJob(selectedJobForApplicants.id, professionals)}
+          onViewProfile={(cand) => setInspectCandidate(cand)}
+          onToggleShortlist={handleToggleShortlist}
+        />
+      )}
+
+      {/* Candidate Profile Popup */}
+      <CandidateProfileModal
+        professional={inspectCandidate}
+        isOpen={Boolean(inspectCandidate)}
+        onClose={() => setInspectCandidate(null)}
+        onToggleShortlist={handleToggleShortlist}
+        showMatchScore={true}
       />
     </div>
   );

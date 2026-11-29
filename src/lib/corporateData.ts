@@ -4,7 +4,13 @@
  * Projects, Subscriptions, and Reports.
  */
 
-export type ProfessionType = "Advocate" | "Chartered Accountant (CA)" | "Company Secretary (CS)";
+export type ProfessionType =
+  | "Advocate"
+  | "Chartered Accountant (CA)"
+  | "Company Secretary (CS)"
+  | "Cost and Management Accountant (CMA)"
+  | "Lawyer / Legal Practitioner"
+  | "Legal Consultant";
 export type AvailabilityType = "Remote" | "Hybrid" | "Onsite";
 export type ShortlistStatus = "Shortlisted" | "Interview Scheduled" | "Interview Completed" | "Offered" | "Rejected";
 
@@ -69,14 +75,28 @@ export interface CorporateJob {
   status: "Active" | "Draft" | "Closed";
   postedAt: string;
   applicantsCount: number;
+  openings?: number;
 }
 
 export interface CorporateInvoice {
   id: string;
+  number?: string;
   date: string;
-  amount: string;
-  status: "Paid" | "Pending";
+  issueDate?: string;
+  billingPeriod?: string;
   planName: string;
+  plan?: string;
+  cycle?: "Monthly" | "Annual";
+  billToName?: string;
+  billToAddress?: string;
+  billToGstin?: string;
+  amount: string;
+  baseAmount?: number;
+  gstAmount?: number;
+  totalAmount?: number;
+  status: "Paid" | "Pending";
+  emailedTo?: string;
+  emailedAt?: string;
 }
 
 export const INITIAL_PROFESSIONALS: CorporateProfessional[] = [
@@ -253,6 +273,182 @@ export const INITIAL_PROFESSIONALS: CorporateProfessional[] = [
     bio: "Senior Chartered Accountant specializing in financial due diligence for Series B/C funding rounds, Ind-AS transitions, and international transfer pricing.",
     credentialId: "ICAI-MEM-441092",
     education: "FCA | DISA (ICAI)",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-113",
+    name: "Divya Nair",
+    title: "Cost & Management Advisory Lead",
+    profession: "Cost and Management Accountant (CMA)",
+    practiceArea: "Indirect Tax",
+    experienceYears: 7,
+    rating: 4.7,
+    reviewCount: 31,
+    aiMatch: 88,
+    score: 8.6,
+    verified: true,
+    location: "Chennai, TN",
+    availability: "Onsite",
+    compensation: "₹14L - ₹18L /yr",
+    skills: ["Cost Auditing", "GST Reconciliations", "Product Costing", "Statutory Reports"],
+    bio: "ACMA credentialed consultant helping discrete manufacturing and logistics enterprises with cost audit compliance and input tax credit maximization.",
+    credentialId: "ICMAI-41829",
+    education: "ACMA | B.Com, Madras Christian College",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-114",
+    name: "Karthik Subramanian",
+    title: "Commercial Contracts & Tech M&A Counsel",
+    profession: "Advocate",
+    practiceArea: "Corporate Law",
+    experienceYears: 10,
+    rating: 4.9,
+    reviewCount: 52,
+    aiMatch: 95,
+    score: 9.3,
+    verified: true,
+    location: "Bengaluru, KA",
+    availability: "Hybrid",
+    compensation: "₹22L - ₹28L /yr",
+    skills: ["M&A Due Diligence", "SaaS MSA Contracts", "Venture Equity", "Shareholder Pacts"],
+    bio: "Transactional lawyer with a decade of in-house and law firm expertise in enterprise master service agreements, venture funding documentation, and technology acquisitions.",
+    credentialId: "BAR/KAR/2016/3104",
+    education: "B.B.A. LL.B., Symbiosis Law School, Pune",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-115",
+    name: "Meera Sen",
+    title: "Direct Tax & Transfer Pricing Manager",
+    profession: "Chartered Accountant (CA)",
+    practiceArea: "Indirect Tax",
+    experienceYears: 6,
+    rating: 4.8,
+    reviewCount: 27,
+    aiMatch: 86,
+    score: 8.5,
+    verified: true,
+    location: "Kolkata, WB",
+    availability: "Remote",
+    compensation: "₹14L - ₹17L /yr",
+    skills: ["Transfer Pricing", "Corporate Tax Audit", "CIT Appeals", "BEPS Documentation"],
+    bio: "Chartered Accountant specializing in international tax benchmarking, Form 3CEB reporting, and handling corporate income tax scrutiny assessments.",
+    credentialId: "ICAI-MEM-592318",
+    education: "ACA | B.Com (Hons), St. Xavier's Kolkata",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-116",
+    name: "Aditya Verma",
+    title: "Commercial Arbitration & Dispute Counsel",
+    profession: "Advocate",
+    practiceArea: "Litigation & Arbitration",
+    experienceYears: 8,
+    rating: 4.7,
+    reviewCount: 44,
+    aiMatch: 90,
+    score: 8.8,
+    verified: true,
+    location: "New Delhi, DL",
+    availability: "Onsite",
+    compensation: "₹18L - ₹23L /yr",
+    skills: ["Domestic Arbitration", "Section 9 Petitions", "Contract Disputes", "NCLT Insolvency"],
+    bio: "Dispute resolution advocate practicing before the Delhi High Court and arbitral tribunals on high-stakes infrastructure, engineering, and supply-chain contract controversies.",
+    credentialId: "BAR/D/2018/1429",
+    education: "B.A. LL.B. (Hons.), NLU Delhi",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-117",
+    name: "Sunita Rao",
+    title: "Company Secretary & Governance Consultant",
+    profession: "Company Secretary (CS)",
+    practiceArea: "Corporate Law",
+    experienceYears: 9,
+    rating: 4.8,
+    reviewCount: 38,
+    aiMatch: 91,
+    score: 9.0,
+    verified: true,
+    location: "Hyderabad, TS",
+    availability: "Hybrid",
+    compensation: "₹16L - ₹20L /yr",
+    skills: ["MCA & ROC Filings", "Secretarial Audit", "ESOP Structuring", "Board Charters"],
+    bio: "FCS credentialed secretary managing corporate restructuring, secretarial audit certs under Section 204 of Companies Act, and board governance for public and private enterprises.",
+    credentialId: "ICSI-FCS-9812",
+    education: "FCS | LL.B., Osmania University",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-118",
+    name: "Rakesh Joshi",
+    title: "Senior GST Controversy & Appeals Partner",
+    profession: "Chartered Accountant (CA)",
+    practiceArea: "Indirect Tax",
+    experienceYears: 11,
+    rating: 4.9,
+    reviewCount: 65,
+    aiMatch: 94,
+    score: 9.2,
+    verified: true,
+    location: "Pune, MH",
+    availability: "Hybrid",
+    compensation: "₹22L - ₹27L /yr",
+    skills: ["GST Show Cause Notices", "Appellate Tribunals", "Input Tax Credit Defense", "Indirect Tax Audit"],
+    bio: "Chartered Accountant defending multinational FMCG and automotive suppliers in GST departmental summons, audit objections, and appellate authority submissions.",
+    credentialId: "ICAI-MEM-418902",
+    education: "FCA | B.Com, BMCC Pune",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-119",
+    name: "Pooja Chawla",
+    title: "Banking, FinTech & RBI Licensing Advisor",
+    profession: "Advocate",
+    practiceArea: "FEMA & Regulatory",
+    experienceYears: 7,
+    rating: 4.8,
+    reviewCount: 36,
+    aiMatch: 92,
+    score: 8.9,
+    verified: true,
+    location: "Mumbai, MH",
+    availability: "Hybrid",
+    compensation: "₹17L - ₹21L /yr",
+    skills: ["RBI NBFC Registration", "PA-PG Guidelines", "Lending Regulations", "Fintech Compliance"],
+    bio: "FinTech regulatory lawyer guiding digital lending apps, payment gateways, and NBFCs through RBI licensing applications, DPDP compliance, and co-lending frameworks.",
+    credentialId: "BAR/MAH/2019/5219",
+    education: "LL.M., Queen Mary University of London | LL.B., GLC Mumbai",
+    shortlisted: false,
+    shortlistStatus: "Shortlisted",
+  },
+  {
+    id: "PRO-120",
+    name: "Sandeep Kulkarni",
+    title: "Cost Auditor & Supply Chain Tax Strategist",
+    profession: "Cost and Management Accountant (CMA)",
+    practiceArea: "Indirect Tax",
+    experienceYears: 13,
+    rating: 4.9,
+    reviewCount: 49,
+    aiMatch: 90,
+    score: 9.1,
+    verified: true,
+    location: "Mumbai, MH",
+    availability: "Hybrid",
+    compensation: "₹24L - ₹30L /yr",
+    skills: ["Cost Audit CRA-4", "Supply Chain Structuring", "Customs Valuations", "EPC Contract Costing"],
+    bio: "Fellow CMA advising infrastructure and heavy engineering enterprises on cost record maintenance, inverted duty refund claims, and customs SVB proceedings.",
+    credentialId: "ICMAI-32910",
+    education: "FCMA | M.Com, Pune University",
     shortlisted: false,
     shortlistStatus: "Shortlisted",
   },
@@ -586,6 +782,84 @@ export function saveCorporatePlan(planId: string) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(CORP_PLAN_KEY, planId);
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export const JOB_APPLICANTS_MAP: Record<string, string[]> = {
+  "JOB-401": [
+    "PRO-101",
+    "PRO-102",
+    "PRO-104",
+    "PRO-105",
+    "PRO-106",
+    "PRO-107",
+    "PRO-108",
+    "PRO-109",
+    "PRO-110",
+    "PRO-111",
+    "PRO-113",
+    "PRO-114",
+    "PRO-116",
+    "PRO-119",
+  ],
+  "JOB-402": [
+    "PRO-101",
+    "PRO-103",
+    "PRO-105",
+    "PRO-107",
+    "PRO-110",
+    "PRO-112",
+    "PRO-114",
+    "PRO-117",
+    "PRO-119",
+  ],
+  "JOB-403": [
+    "PRO-103",
+    "PRO-104",
+    "PRO-108",
+    "PRO-109",
+    "PRO-111",
+    "PRO-112",
+    "PRO-113",
+    "PRO-115",
+    "PRO-116",
+    "PRO-118",
+    "PRO-120",
+  ],
+  "JOB-404": [],
+};
+
+export function getApplicantsForJob(
+  jobId: string,
+  prosList?: CorporateProfessional[]
+): CorporateProfessional[] {
+  const all = prosList || loadCorporateProfessionals();
+  const ids = JOB_APPLICANTS_MAP[jobId] || [];
+  return ids
+    .map((id) => all.find((p) => p.id === id))
+    .filter(Boolean) as CorporateProfessional[];
+}
+
+const CORP_INVOICES_KEY = "counselcore_corp_invoices_v1";
+
+export function loadCorporateInvoices(): CorporateInvoice[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = localStorage.getItem(CORP_INVOICES_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+export function saveCorporateInvoices(invoices: CorporateInvoice[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CORP_INVOICES_KEY, JSON.stringify(invoices));
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
