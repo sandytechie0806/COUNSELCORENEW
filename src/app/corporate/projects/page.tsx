@@ -15,6 +15,7 @@ import {
   UserPlus,
   ChevronRight,
   FileEdit,
+  Trash2,
 } from "@/components/ui/Icons";
 import {
   CorporateProject,
@@ -25,11 +26,29 @@ import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
 
+function formatPostedDateDDMMMYYYY(postedAt: string): string {
+  if (/\d{2}-[A-Za-z]{3}-\d{4}/.test(postedAt)) return postedAt;
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const now = new Date();
+  const daysMatch = postedAt.match(/(\d+)\s+day/i);
+  if (daysMatch) {
+    now.setDate(now.getDate() - parseInt(daysMatch[1], 10));
+  } else if (/1\s+week/i.test(postedAt)) {
+    now.setDate(now.getDate() - 7);
+  }
+  const dd = String(now.getDate()).padStart(2, "0");
+  const mmm = months[now.getMonth()];
+  const yyyy = now.getFullYear();
+  const prefix = postedAt.toLowerCase().startsWith("saved") ? "Saved" : "Posted";
+  return `${prefix} ${dd}-${mmm}-${yyyy}`;
+}
+
 export default function CorporateProjectsPage() {
   const { showToast } = useToast();
   const [projects, setProjects] = useState<CorporateProject[]>([]);
   const [activeTab, setActiveTab] = useState<"All" | "Active" | "Draft" | "Completed">("All");
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [editingProject, setEditingProject] = useState<CorporateProject | null>(null);
   const [inspectProject, setInspectProject] = useState<CorporateProject | null>(null);
 
   useEffect(() => {
@@ -43,9 +62,26 @@ export default function CorporateProjectsPage() {
     showToast(`Project "${newProj.title}" ${newProj.status === "Draft" ? "saved as draft" : "published"}!`);
   };
 
+  const handleUpdateProject = (updatedProj: CorporateProject) => {
+    const updated = projects.map((p) => (p.id === updatedProj.id ? updatedProj : p));
+    setProjects(updated);
+    saveCorporateProjects(updated);
+    showToast(`Project "${updatedProj.title}" updated!`);
+  };
+
+  const handleDeleteProject = (id: string, title: string) => {
+    if (!confirm(`Are you sure you want to delete "${title}"?`)) return;
+    const updated = projects.filter((p) => p.id !== id);
+    setProjects(updated);
+    saveCorporateProjects(updated);
+    showToast(`Project "${title}" deleted.`);
+  };
+
   const handlePublishDraft = (id: string) => {
     const updated = projects.map((p) =>
-      p.id === id ? { ...p, status: "Active" as const, postedAt: "Posted just now" } : p
+      p.id === id
+        ? { ...p, status: "Active" as const, postedAt: formatPostedDateDDMMMYYYY("Posted just now") }
+        : p
     );
     setProjects(updated);
     saveCorporateProjects(updated);
@@ -200,7 +236,12 @@ export default function CorporateProjectsPage() {
             displayedProjects.map((proj) => (
               <div
                 key={proj.id}
-                className={`rounded-3xl p-5 sm:p-6 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
+                onDoubleClick={() => {
+                  setEditingProject(proj);
+                  setIsPostModalOpen(true);
+                }}
+                title="Double-click to open & edit project details"
+                className={`rounded-3xl p-5 sm:p-6 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-5 cursor-pointer ${
                   proj.status === "Draft"
                     ? "bg-slate-50/70 border-dashed border-slate-300"
                     : "bg-white border-slate-100 shadow-xs hover:shadow-md hover:border-[#0055F6]/30"
@@ -239,7 +280,7 @@ export default function CorporateProjectsPage() {
                     </span>
                     <span className="inline-flex items-center gap-1.5">
                       <Calendar className="w-3.5 h-3.5 text-slate-400" />
-                      {proj.postedAt}
+                      {formatPostedDateDDMMMYYYY(proj.postedAt)}
                     </span>
                   </div>
                 </div>
@@ -261,6 +302,28 @@ export default function CorporateProjectsPage() {
                       View Proposals
                     </button>
                   )}
+
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingProject(proj);
+                        setIsPostModalOpen(true);
+                      }}
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] text-slate-600 text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                    >
+                      <FileEdit className="w-3.5 h-3.5" />
+                      <span>Edit</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteProject(proj.id, proj.title)}
+                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
                 </div>
               </div>
             ))
@@ -416,8 +479,13 @@ export default function CorporateProjectsPage() {
 
       <PostProjectModal
         isOpen={isPostModalOpen}
-        onClose={() => setIsPostModalOpen(false)}
+        onClose={() => {
+          setIsPostModalOpen(false);
+          setEditingProject(null);
+        }}
         onCreateProject={handleCreateProject}
+        editingProject={editingProject}
+        onUpdateProject={handleUpdateProject}
       />
     </div>
   );

@@ -1,20 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
 import { CorporateProject } from "@/lib/corporateData";
 import { PlusCircle } from "@/components/ui/Icons";
+
+function formatDateDDMMMYYYY(date = new Date()): string {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const dd = String(date.getDate()).padStart(2, "0");
+  const mmm = months[date.getMonth()];
+  const yyyy = date.getFullYear();
+  return `${dd}-${mmm}-${yyyy}`;
+}
 
 interface PostProjectModalProps {
   isOpen: boolean;
   onClose: () => void;
   onCreateProject: (project: CorporateProject) => void;
+  editingProject?: CorporateProject | null;
+  onUpdateProject?: (project: CorporateProject) => void;
 }
 
 export default function PostProjectModal({
   isOpen,
   onClose,
   onCreateProject,
+  editingProject = null,
+  onUpdateProject,
 }: PostProjectModalProps) {
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Corporate Law");
@@ -23,10 +35,51 @@ export default function PostProjectModal({
   const [status, setStatus] = useState<"Active" | "Draft">("Active");
   const [error, setError] = useState("");
 
+  useEffect(() => {
+    if (!isOpen) return;
+    if (editingProject) {
+      setTitle(editingProject.title);
+      setCategory(editingProject.category || "Corporate Law");
+      setBudgetRange(editingProject.budgetRange);
+      setDescription(editingProject.description);
+      setStatus(editingProject.status === "Draft" ? "Draft" : "Active");
+      setError("");
+    } else {
+      setTitle("");
+      setCategory("Corporate Law");
+      setBudgetRange("");
+      setDescription("");
+      setStatus("Active");
+      setError("");
+    }
+  }, [editingProject, isOpen]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !budgetRange.trim() || !description.trim()) {
       setError("Please fill in the project title, budget range, and scope description.");
+      return;
+    }
+
+    const formattedDate = formatDateDDMMMYYYY();
+
+    if (editingProject && onUpdateProject) {
+      onUpdateProject({
+        ...editingProject,
+        title: title.trim(),
+        category,
+        description: description.trim(),
+        status:
+          editingProject.status === "Reviewing" || editingProject.status === "Completed"
+            ? editingProject.status
+            : status,
+        budgetRange: budgetRange.trim(),
+        postedAt:
+          editingProject.status === "Draft" && status === "Active"
+            ? `Posted ${formattedDate}`
+            : editingProject.postedAt,
+      });
+      onClose();
       return;
     }
 
@@ -37,7 +90,7 @@ export default function PostProjectModal({
       description: description.trim(),
       status,
       budgetRange: budgetRange.trim(),
-      postedAt: status === "Draft" ? "Saved just now" : "Posted just now",
+      postedAt: status === "Draft" ? `Saved ${formattedDate}` : `Posted ${formattedDate}`,
       proposalsCount: 0,
       unreadProposals: 0,
       proposals: [],
@@ -55,7 +108,7 @@ export default function PostProjectModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title="Post a New Legal Project"
+      title={editingProject ? "Edit Legal Project" : "Post a New Legal Project"}
       maxWidth="max-w-xl"
     >
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -155,7 +208,13 @@ export default function PostProjectModal({
             className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>{status === "Draft" ? "Save Draft" : "Publish Project"}</span>
+            <span>
+              {editingProject
+                ? "Save Changes"
+                : status === "Draft"
+                ? "Save Draft"
+                : "Publish Project"}
+            </span>
           </button>
         </div>
       </form>
