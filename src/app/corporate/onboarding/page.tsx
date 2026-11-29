@@ -550,12 +550,12 @@ export default function CorporateOnboardingPage() {
             </div>
           )}
 
-          {/* TAB 3: Legal & Business Information (Optional) */}
+          {/* TAB 3: Legal & Business Information */}
           {currentTab === 3 && (
             <div className="space-y-5 animate-in fade-in duration-200">
               <div className="border-b border-slate-100 pb-3">
                 <h2 className="text-lg font-extrabold text-slate-900">
-                  3. Legal &amp; Business Information (Optional)
+                  3. Legal &amp; Business Information
                 </h2>
                 <p className="text-xs text-slate-500">
                   Used for tax invoicing &amp; business verification depending on engagement type. Not mandatory for initial setup.
@@ -565,7 +565,7 @@ export default function CorporateOnboardingPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    GST Number (Optional)
+                    GST Number
                   </label>
                   <input
                     type="text"
@@ -579,7 +579,7 @@ export default function CorporateOnboardingPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    CIN Number (Optional)
+                    CIN Number
                   </label>
                   <input
                     type="text"
@@ -593,7 +593,7 @@ export default function CorporateOnboardingPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Company PAN (Optional)
+                    Company PAN
                   </label>
                   <input
                     type="text"
@@ -607,21 +607,23 @@ export default function CorporateOnboardingPage() {
 
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                    Registration Number (Optional)
+                    Company TAN Number
                   </label>
                   <input
                     type="text"
                     value={formData.registrationNumber}
-                    onChange={(e) => handleFieldChange("registrationNumber", e.target.value)}
-                    placeholder="Business registration reference"
+                    onChange={(e) =>
+                      handleFieldChange("registrationNumber", e.target.value.toUpperCase())
+                    }
+                    placeholder="e.g., CHEA12345B"
                     className={inputClass("registrationNumber")}
                   />
                 </div>
 
-                <div className="sm:col-span-2">
+                <div>
                   <div className="flex items-center justify-between mb-1.5">
                     <label className="block text-xs font-bold text-slate-700">
-                      Registered Office Address (Optional)
+                      Office Address
                     </label>
                     {formData.address && (
                       <button
@@ -634,18 +636,50 @@ export default function CorporateOnboardingPage() {
                         }
                         className="text-[11px] font-bold text-[#0055F6] hover:underline"
                       >
+                        Same as Contact Address
+                      </button>
+                    )}
+                  </div>
+                  <textarea
+                    rows={3}
+                    value={formData.registeredOfficeAddress}
+                    onChange={(e) =>
+                      handleFieldChange("registeredOfficeAddress", e.target.value)
+                    }
+                    placeholder="Official registered office address..."
+                    className={`${inputClass("registeredOfficeAddress")} resize-none`}
+                  />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="block text-xs font-bold text-slate-700">
+                      Billing Address
+                    </label>
+                    {(formData.registeredOfficeAddress || formData.address) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          handleFieldChange(
+                            "billingAddress",
+                            formData.registeredOfficeAddress ||
+                              `${formData.address}, ${formData.city}, ${formData.state} - ${formData.pinCode}`
+                          )
+                        }
+                        className="text-[11px] font-bold text-[#0055F6] hover:underline"
+                      >
                         Same as Office Address
                       </button>
                     )}
                   </div>
                   <textarea
-                    rows={2}
-                    value={formData.registeredOfficeAddress}
+                    rows={3}
+                    value={formData.billingAddress || ""}
                     onChange={(e) =>
-                      handleFieldChange("registeredOfficeAddress", e.target.value)
+                      handleFieldChange("billingAddress", e.target.value)
                     }
-                    placeholder="Official registered business address..."
-                    className={`${inputClass("registeredOfficeAddress")} resize-none`}
+                    placeholder="Company billing address..."
+                    className={`${inputClass("billingAddress")} resize-none`}
                   />
                 </div>
               </div>

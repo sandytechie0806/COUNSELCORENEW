@@ -54,12 +54,13 @@ export interface CorporateProfileData {
   city: string;
   pinCode: string;
 
-  // 3. Legal & Business Information (Optional — format validated if entered)
+  // 3. Legal & Business Information
   gstNumber: string;
   cinNumber: string;
   companyPan: string;
   registrationNumber: string;
   registeredOfficeAddress: string;
+  billingAddress: string;
 
   // 4. Authorized Person Details
   authFullName: string;
@@ -93,6 +94,7 @@ export const INITIAL_CORPORATE_PROFILE: CorporateProfileData = {
   companyPan: "",
   registrationNumber: "",
   registeredOfficeAddress: "",
+  billingAddress: "",
   authFullName: "",
   authDesignation: "",
   authDepartment: "",
