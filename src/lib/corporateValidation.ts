@@ -2,6 +2,38 @@
  * CounselCore Corporate Profile Types, Validation & Persistence
  */
 
+export const INDUSTRY_TYPES = [
+  "Information Technology",
+  "Software & SaaS",
+  "Artificial Intelligence & Data",
+  "Finance & Banking",
+  "FinTech & Payments",
+  "Insurance",
+  "Manufacturing",
+  "Automotive & Mobility",
+  "Aerospace & Defense",
+  "Healthcare & Pharma",
+  "Biotechnology & Life Sciences",
+  "E-Commerce & Retail",
+  "Consumer Goods (FMCG)",
+  "Real Estate & Infrastructure",
+  "Construction & Engineering",
+  "Energy, Oil & Gas",
+  "Renewable Energy & Cleantech",
+  "Telecommunications",
+  "Media, Entertainment & Gaming",
+  "Education & EdTech",
+  "Logistics, Supply Chain & Transportation",
+  "Hospitality, Travel & Tourism",
+  "Agriculture & AgriTech",
+  "Chemicals & Materials",
+  "Legal & Professional Services",
+  "Consulting & Advisory",
+  "Government & Public Sector",
+  "Non-Profit & NGO",
+  "Other",
+] as const;
+
 export interface CorporateProfileData {
   // 1. Basic Company Information
   companyName: string;

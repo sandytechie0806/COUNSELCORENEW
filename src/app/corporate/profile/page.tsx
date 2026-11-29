@@ -17,6 +17,7 @@ import {
   CorporateProfileData,
   CorporateValidationErrors,
   INITIAL_CORPORATE_PROFILE,
+  INDUSTRY_TYPES,
   validateCorporateProfile,
   validateCorporateImage,
   saveCorporateProfileLocally,
@@ -278,7 +279,7 @@ export default function CorporateProfilePage() {
                 />
               </label>
               <div>
-                <p className="text-sm font-bold text-slate-900">Company Logo (Optional)</p>
+                <p className="text-sm font-bold text-slate-900">Company Logo</p>
                 <p className="text-xs text-slate-500">PNG or JPG up to 2 MB</p>
               </div>
             </div>
@@ -308,13 +309,11 @@ export default function CorporateProfilePage() {
                   className={inputClass("industryType")}
                 >
                   <option value="">Select Industry Type</option>
-                  <option value="Information Technology">Information Technology</option>
-                  <option value="Finance & Banking">Finance &amp; Banking</option>
-                  <option value="Manufacturing">Manufacturing</option>
-                  <option value="Healthcare & Pharma">Healthcare &amp; Pharma</option>
-                  <option value="E-Commerce & Retail">E-Commerce &amp; Retail</option>
-                  <option value="Real Estate & Infrastructure">Real Estate &amp; Infrastructure</option>
-                  <option value="Other">Other</option>
+                  {INDUSTRY_TYPES.map((industry) => (
+                    <option key={industry} value={industry}>
+                      {industry}
+                    </option>
+                  ))}
                 </select>
                 {renderError("industryType")}
               </div>
@@ -373,7 +372,7 @@ export default function CorporateProfilePage() {
 
               <div className="md:col-span-2 lg:col-span-3">
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Website URL (Optional)
+                  Website URL
                 </label>
                 <input
                   type="text"
@@ -387,7 +386,7 @@ export default function CorporateProfilePage() {
 
               <div className="md:col-span-2 lg:col-span-3">
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                  Company Description (Optional)
+                  Company Description
                 </label>
                 <textarea
                   rows={3}
