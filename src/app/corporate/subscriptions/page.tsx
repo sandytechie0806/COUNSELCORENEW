@@ -10,13 +10,18 @@ import {
   Filter,
   ArrowUpDown,
   Info,
+  Printer,
+  Mail,
 } from "@/components/ui/Icons";
+import { Logo } from "@/components/ui/Logo";
 import {
   SUBSCRIPTION_PLANS,
   INITIAL_INVOICES,
+  CorporateInvoice,
   loadCorporatePlan,
   saveCorporatePlan,
 } from "@/lib/corporateData";
+import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 
@@ -25,9 +30,25 @@ export default function CorporateSubscriptionsPage() {
   const [currentPlanId, setCurrentPlanId] = useState<string>("");
   const [extraCredits, setExtraCredits] = useState(0);
   const [isBackendPopupOpen, setIsBackendPopupOpen] = useState(false);
+  const [selectedInvoice, setSelectedInvoice] = useState<CorporateInvoice | null>(null);
+  const [corpDetails, setCorpDetails] = useState({
+    companyName: "Waydart Private Limited",
+    authName: "Kiruthika R",
+    email: "billing@company.com",
+    gstNumber: "",
+  });
 
   useEffect(() => {
     setCurrentPlanId(loadCorporatePlan());
+    const profile = loadCorporateProfileLocally();
+    if (profile) {
+      setCorpDetails({
+        companyName: profile.companyName || "Waydart Private Limited",
+        authName: profile.authFullName || "Kiruthika R",
+        email: profile.authEmail || profile.officialEmail || "billing@company.com",
+        gstNumber: profile.gstNumber || "",
+      });
+    }
   }, []);
 
   const currentPlan =
@@ -61,7 +82,7 @@ export default function CorporateSubscriptionsPage() {
         </div>
 
         <button
-          onClick={() => showToast("Downloading latest statement INV-2026-1014.pdf...")}
+          onClick={() => setSelectedInvoice(INITIAL_INVOICES[0])}
           className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all shrink-0"
         >
           <Download className="w-4 h-4" />
@@ -283,7 +304,7 @@ export default function CorporateSubscriptionsPage() {
                   </td>
                   <td className="py-3.5 pl-4 text-right">
                     <button
-                      onClick={() => showToast(`Downloading ${inv.id}.pdf...`)}
+                      onClick={() => setSelectedInvoice(inv)}
                       className="inline-flex items-center gap-1 text-xs font-bold text-[#0055F6] hover:underline"
                     >
                       <FileText className="w-3.5 h-3.5" />
@@ -319,6 +340,158 @@ export default function CorporateSubscriptionsPage() {
             OK
           </button>
         </div>
+      </Modal>
+
+      {/* Printable Subscription Invoice Modal */}
+      <Modal
+        isOpen={Boolean(selectedInvoice)}
+        onClose={() => setSelectedInvoice(null)}
+        title="Subscription Tax Invoice"
+        maxWidth="max-w-2xl"
+      >
+        {selectedInvoice && (
+          <div className="space-y-6">
+            <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl space-y-6 text-slate-900">
+              {/* Header */}
+              <div className="flex items-start justify-between pb-4 border-b border-slate-200">
+                <div>
+                  <Logo size="md" />
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Institutional Legal &amp; Financial Talent Platform
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    CIN: U74140DL2026PTC398210 • GSTIN: 07AAACC4921E1Z8
+                  </p>
+                </div>
+                <div className="text-right space-y-0.5">
+                  <span className="text-xs font-bold uppercase tracking-wider text-[#0055F6] bg-blue-50 px-2.5 py-0.5 rounded border border-blue-100 inline-block">
+                    Subscription Invoice
+                  </span>
+                  <p className="font-mono text-sm font-bold text-slate-900 mt-1">
+                    {selectedInvoice.id}
+                  </p>
+                  <p className="text-xs text-slate-500">Date: {selectedInvoice.date}</p>
+                </div>
+              </div>
+
+              {/* Billed To / Issued By */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Billed To (Customer)
+                  </p>
+                  <p className="font-bold text-slate-900 text-sm">{corpDetails.companyName}</p>
+                  <p className="text-slate-500">Attn: {corpDetails.authName}</p>
+                  <p className="text-slate-500">{corpDetails.email}</p>
+                  {corpDetails.gstNumber && (
+                    <p className="text-slate-500">GSTIN: {corpDetails.gstNumber}</p>
+                  )}
+                </div>
+
+                <div className="sm:text-right">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1">
+                    Issued By
+                  </p>
+                  <p className="font-bold text-slate-900 text-sm">CounselCore Inc.</p>
+                  <p className="text-slate-500">Enterprise Subscriptions Division</p>
+                  <p className="text-slate-500">billing@counselcore.in</p>
+                </div>
+              </div>
+
+              {/* Line Items Table */}
+              <div className="border border-slate-200 rounded-xl overflow-hidden text-xs">
+                <table className="w-full text-left">
+                  <thead className="bg-slate-50 border-b border-slate-200 font-bold text-slate-700">
+                    <tr>
+                      <th className="py-2.5 px-3">Subscription Plan / Description</th>
+                      <th className="py-2.5 px-3 text-right">Amount Paid</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 font-medium">
+                    <tr>
+                      <td className="py-3 px-3">
+                        <p className="font-bold text-slate-800">
+                          CounselCore {selectedInvoice.planName}
+                        </p>
+                        <p className="text-[11px] text-slate-500">
+                          Recurring Enterprise Subscription (Monthly / Annual Billing)
+                        </p>
+                      </td>
+                      <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">
+                        {selectedInvoice.amount}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Summary */}
+              <div className="flex justify-end">
+                <div className="w-full sm:w-72 space-y-2 text-xs">
+                  <div className="flex justify-between py-1 border-b border-slate-100">
+                    <span className="text-slate-600">Subscription Fee</span>
+                    <span className="font-mono font-bold text-slate-900">
+                      {selectedInvoice.amount}
+                    </span>
+                  </div>
+                  <div className="flex justify-between py-1 border-b border-slate-100">
+                    <span className="text-slate-600">Taxes (GST Included)</span>
+                    <span className="font-mono font-bold text-slate-700">Included</span>
+                  </div>
+                  <div className="flex justify-between py-1.5 border-t border-slate-200 text-sm font-black text-slate-900 bg-slate-50 px-2 rounded-lg">
+                    <span>Total Paid</span>
+                    <span className="font-mono text-emerald-700">{selectedInvoice.amount}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Footer */}
+              <div className="pt-4 border-t border-slate-200 text-[11px] text-slate-500 flex flex-col sm:flex-row justify-between gap-2">
+                <div>
+                  <p className="font-semibold text-slate-700">
+                    Payment Status: {selectedInvoice.status}
+                  </p>
+                  <p>Receipt Ref: CC-SUB-{selectedInvoice.id.replace(/\D/g, "")}</p>
+                </div>
+                <div className="sm:text-right">
+                  <p className="font-semibold text-emerald-700 flex items-center gap-1 sm:justify-end">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> Payment Verified
+                  </p>
+                  <p>Computer-generated tax invoice. Automatically dispatched via email.</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Actions */}
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+              <button
+                type="button"
+                onClick={() => setSelectedInvoice(null)}
+                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
+              >
+                Close
+              </button>
+              <button
+                type="button"
+                onClick={() =>
+                  showToast(`Invoice ${selectedInvoice.id} sent to ${corpDetails.email}!`)
+                }
+                className="px-4 py-2 rounded-full border border-blue-200 bg-blue-50 text-[#0055F6] hover:bg-blue-100 text-xs font-bold flex items-center gap-1.5"
+              >
+                <Mail className="w-3.5 h-3.5" />
+                <span>Send to Email</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => window.print()}
+                className="px-5 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 active:scale-95"
+              >
+                <Printer className="w-3.5 h-3.5" />
+                <span>Print / Save PDF</span>
+              </button>
+            </div>
+          </div>
+        )}
       </Modal>
     </div>
   );
