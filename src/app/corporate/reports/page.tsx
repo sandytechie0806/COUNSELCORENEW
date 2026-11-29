@@ -378,38 +378,40 @@ export default function CorporateReportsPage() {
         </div>
       </div>
 
-      {/* Bottom Row: Top Budget Allocations & Critical Forecasts */}
+      {/* Bottom Row: Practice Area SLA & Forecasts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Top Budget Allocations */}
+        {/* Practice Area SLA & Turnaround */}
         <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
-            <h2 className="text-lg font-extrabold text-slate-900">Top Budget Allocations</h2>
-            <span className="text-xs font-bold text-[#0055F6]">FY 2026-27</span>
+            <h2 className="text-lg font-extrabold text-slate-900">
+              Practice Area SLA &amp; Turnaround
+            </h2>
+            <span className="text-xs font-bold text-[#0055F6]">Live Metrics</span>
           </div>
           <div className="space-y-3">
             {[
               {
-                name: "Arbitration Panel B",
-                sub: "Project: Cross-Border Merger",
-                amt: "₹12,45,000",
-                status: "88% Utilized",
+                name: "Cross-Border M&A & FEMA",
+                sub: "Avg. Expert Match: 4.2 hrs",
+                metric: "96% SLA",
+                status: "On-Time Delivery",
                 color: "text-emerald-600",
                 icon: Scale,
               },
               {
-                name: "IP Protection Group",
-                sub: "Project: Global Patent Licensing",
-                amt: "₹8,20,000",
-                status: "42% Utilized",
+                name: "IP & Patent Advisory",
+                sub: "Avg. Expert Match: 5.8 hrs",
+                metric: "98% SLA",
+                status: "Verified Counsel",
                 color: "text-emerald-600",
                 icon: ShieldCheck,
               },
               {
-                name: "Contract Compliance",
-                sub: "Project: Annual Secretarial Audit",
-                amt: "₹4,52,000",
-                status: "105% Over",
-                color: "text-rose-600",
+                name: "Corporate Secretarial & Tax",
+                sub: "Avg. Expert Match: 3.5 hrs",
+                metric: "100% SLA",
+                status: "Statutory Ready",
+                color: "text-[#0055F6]",
                 icon: FileText,
               },
             ].map((item) => {
@@ -429,7 +431,7 @@ export default function CorporateReportsPage() {
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-black text-slate-900">{item.amt}</p>
+                    <p className="text-sm font-black text-slate-900">{item.metric}</p>
                     <p className={`text-[11px] font-bold ${item.color}`}>{item.status}</p>
                   </div>
                 </div>
