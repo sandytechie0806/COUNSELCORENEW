@@ -6,7 +6,6 @@ import {
   Search,
   SlidersHorizontal,
   RotateCcw,
-  Star,
   MapPin,
   Calendar,
   IndianRupee,
@@ -40,7 +39,7 @@ function SearchProfessionalsContent() {
   const [locationQuery, setLocationQuery] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState<"All" | AvailabilityType>("All");
   const [verifiedOnly, setVerifiedOnly] = useState(true);
-  const [sortBy, setSortBy] = useState<"relevance" | "experience" | "rating">("relevance");
+  const [sortBy, setSortBy] = useState<"relevance" | "experience">("relevance");
   const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -118,7 +117,6 @@ function SearchProfessionalsContent() {
       })
       .sort((a, b) => {
         if (sortBy === "experience") return b.experienceYears - a.experienceYears;
-        if (sortBy === "rating") return b.rating - a.rating;
         return b.aiMatch - a.aiMatch;
       });
   }, [
@@ -200,7 +198,6 @@ function SearchProfessionalsContent() {
               >
                 <option value="relevance">AI Relevance</option>
                 <option value="experience">Highest Experience</option>
-                <option value="rating">Highest Rating</option>
               </select>
             </div>
           </div>
@@ -235,15 +232,10 @@ function SearchProfessionalsContent() {
                     className="relative bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs hover:shadow-lg hover:border-[#0055F6]/30 transition-all"
                   >
                     <div className="flex flex-col md:flex-row gap-5">
-                      {/* Left Avatar + Rating */}
+                      {/* Left Avatar */}
                       <div className="flex md:flex-col items-center md:items-center gap-3 shrink-0">
                         <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] text-white font-black text-lg flex items-center justify-center shadow-md shadow-blue-500/20">
                           {initials}
-                        </div>
-                        <div className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-100 text-xs font-bold text-slate-800">
-                          <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                          <span>{pro.rating}</span>
-                          <span className="text-slate-400 font-medium">({pro.reviewCount})</span>
                         </div>
                       </div>
 

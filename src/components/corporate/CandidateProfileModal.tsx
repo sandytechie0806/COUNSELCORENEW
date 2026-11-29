@@ -7,7 +7,6 @@ import {
   BadgeCheck,
   MapPin,
   Briefcase,
-  Star,
   Bookmark,
   GraduationCap,
   ShieldCheck,
@@ -80,10 +79,6 @@ export default function CandidateProfileModal({
                 {professional.title}
               </p>
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-medium mt-1.5">
-                <span className="inline-flex items-center gap-1">
-                  <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                  <strong className="text-slate-800">{professional.rating}</strong> ({professional.reviewCount} reviews)
-                </span>
                 <span className="inline-flex items-center gap-1">
                   <MapPin className="w-3.5 h-3.5 text-slate-400" />
                   {professional.location}
