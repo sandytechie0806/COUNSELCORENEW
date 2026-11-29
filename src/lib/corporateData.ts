@@ -56,6 +56,21 @@ export interface CorporateProject {
   proposals: ProjectProposal[];
 }
 
+export interface CorporateJob {
+  id: string;
+  title: string;
+  department: string;
+  workMode: AvailabilityType;
+  employmentType: "Full-time" | "Part-time" | "Contract" | "Retainer";
+  experienceLevel: "< 3 years" | "3 - 5 years" | "5 - 8 years" | "8+ years";
+  compensation: string;
+  location: string;
+  description: string;
+  status: "Active" | "Draft" | "Closed";
+  postedAt: string;
+  applicantsCount: number;
+}
+
 export interface CorporateInvoice {
   id: string;
   date: string;
@@ -429,7 +444,71 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
 // Persistence Keys
 const CORP_PROS_KEY = "counselcore_corp_professionals_v1";
 const CORP_PROJECTS_KEY = "counselcore_corp_projects_v1";
+const CORP_JOBS_KEY = "counselcore_corp_jobs_v1";
 const CORP_PLAN_KEY = "counselcore_corp_plan_v1";
+
+export const INITIAL_CORPORATE_JOBS: CorporateJob[] = [
+  {
+    id: "JOB-401",
+    title: "Senior Corporate Legal Counsel",
+    department: "Corporate Law & M&A",
+    workMode: "Hybrid",
+    employmentType: "Full-time",
+    experienceLevel: "8+ years",
+    compensation: "₹28L - ₹36L /yr",
+    location: "Mumbai, MH",
+    description:
+      "Lead commercial contract negotiations, M&A due diligence, and board-level legal advisory for enterprise operations.",
+    status: "Active",
+    postedAt: "Posted 2 days ago",
+    applicantsCount: 14,
+  },
+  {
+    id: "JOB-402",
+    title: "FEMA & RBI Compliance Manager",
+    department: "Banking & Finance",
+    workMode: "Remote",
+    employmentType: "Full-time",
+    experienceLevel: "5 - 8 years",
+    compensation: "₹20L - ₹26L /yr",
+    location: "Bengaluru, KA",
+    description:
+      "Manage cross-border remittance filings, ODI/FDI reporting, and regulatory liaison with RBI and authorized dealer banks.",
+    status: "Active",
+    postedAt: "Posted 4 days ago",
+    applicantsCount: 9,
+  },
+  {
+    id: "JOB-403",
+    title: "Indirect Tax & GST Lead",
+    department: "GST & Indirect Taxes",
+    workMode: "Onsite",
+    employmentType: "Contract",
+    experienceLevel: "5 - 8 years",
+    compensation: "₹1.8L - ₹2.4L /mo",
+    location: "Chennai, TN",
+    description:
+      "Oversee multi-state GST audits, advance ruling representations, and quarterly indirect tax compliance reviews.",
+    status: "Active",
+    postedAt: "Posted 1 week ago",
+    applicantsCount: 11,
+  },
+  {
+    id: "JOB-404",
+    title: "Company Secretary (CS) - Secretarial Lead",
+    department: "Secretarial & Compliance",
+    workMode: "Hybrid",
+    employmentType: "Retainer",
+    experienceLevel: "3 - 5 years",
+    compensation: "₹1.2L - ₹1.6L /mo",
+    location: "New Delhi, DL",
+    description:
+      "Handle ROC filings, board meeting minutes, FEMA FC-GPR submissions, and statutory register maintenance.",
+    status: "Draft",
+    postedAt: "Saved 3 days ago",
+    applicantsCount: 0,
+  },
+];
 
 export function loadCorporateProfessionals(): CorporateProfessional[] {
   if (typeof window === "undefined") return INITIAL_PROFESSIONALS;
@@ -467,6 +546,27 @@ export function saveCorporateProjects(list: CorporateProject[]) {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(CORP_PROJECTS_KEY, JSON.stringify(list));
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadCorporateJobs(): CorporateJob[] {
+  if (typeof window === "undefined") return INITIAL_CORPORATE_JOBS;
+  try {
+    const raw = localStorage.getItem(CORP_JOBS_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch {
+    // ignore
+  }
+  return INITIAL_CORPORATE_JOBS;
+}
+
+export function saveCorporateJobs(list: CorporateJob[]) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CORP_JOBS_KEY, JSON.stringify(list));
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore

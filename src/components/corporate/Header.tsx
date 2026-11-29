@@ -28,6 +28,37 @@ export default function CorporateHeader({
 }: CorporateHeaderProps) {
   const router = useRouter();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [notifications, setNotifications] = useState([
+    {
+      id: "notif-1",
+      title: "New proposal on FEMA & M&A Advisory",
+      time: "2 hours ago",
+      href: "/corporate/projects",
+      unread: true,
+    },
+    {
+      id: "notif-2",
+      title: "Interview scheduled with Priya Sharma",
+      time: "5 hours ago",
+      href: "/corporate/shortlisted",
+      unread: true,
+    },
+    {
+      id: "notif-3",
+      title: "14 applicants for Senior Legal Counsel",
+      time: "1 day ago",
+      href: "/corporate/jobs",
+      unread: true,
+    },
+    {
+      id: "notif-4",
+      title: "Q3 Compliance Audit Report ready",
+      time: "2 days ago",
+      href: "/corporate/reports",
+      unread: false,
+    },
+  ]);
   const [quickQuery, setQuickQuery] = useState("");
   const [corpInfo, setCorpInfo] = useState({
     name: "Sarah Chen",
@@ -85,9 +116,9 @@ export default function CorporateHeader({
             <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
           </button>
         )}
-        <Link href="/corporate/dashboard" className="flex items-center gap-2">
+        <Link href="/corporate/dashboard" className="flex flex-col min-w-0">
           <Logo size="sm" />
-          <span className="text-xs text-slate-500 font-semibold hidden md:inline border-l border-slate-200 pl-2">
+          <span className="text-[11px] text-slate-500 tracking-wider font-semibold leading-tight mt-0.5 hidden md:block">
             Corporate Portal
           </span>
         </Link>
@@ -118,14 +149,80 @@ export default function CorporateHeader({
           <Search className="w-3.5 h-3.5" />
         </Link>
 
-        <Link
-          href="/corporate/projects"
-          title="Project Alerts & Proposals"
-          className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
-        >
-          <Bell className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0055F6] ring-2 ring-white" />
-        </Link>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => {
+              setShowNotifications((prev) => !prev);
+              setShowDropdown(false);
+            }}
+            title="Notifications"
+            className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 border border-slate-200/80 flex items-center justify-center text-slate-600 hover:bg-slate-100 transition-colors shrink-0"
+          >
+            <Bell className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
+            {notifications.some((n) => n.unread) && (
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0055F6] ring-2 ring-white" />
+            )}
+          </button>
+
+          {showNotifications && (
+            <div
+              onMouseLeave={() => setShowNotifications(false)}
+              className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2"
+            >
+              <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-extrabold text-slate-900">Notifications</span>
+                  {notifications.filter((n) => n.unread).length > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-blue-50 text-[#0055F6] text-[10px] font-bold">
+                      {notifications.filter((n) => n.unread).length} new
+                    </span>
+                  )}
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })))
+                  }
+                  className="text-[11px] font-bold text-[#0055F6] hover:underline"
+                >
+                  Mark all read
+                </button>
+              </div>
+
+              <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
+                {notifications.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setNotifications((prev) =>
+                        prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+                      );
+                      setShowNotifications(false);
+                      router.push(item.href);
+                    }}
+                    className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5 ${
+                      item.unread ? "bg-blue-50/30" : ""
+                    }`}
+                  >
+                    <span
+                      className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                        item.unread ? "bg-[#0055F6]" : "bg-slate-200"
+                      }`}
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-slate-800 leading-snug">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-slate-400 mt-0.5">{item.time}</p>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
 
         <div className="h-5 sm:h-6 w-[1px] bg-slate-200 hidden sm:block" />
 

@@ -7,6 +7,7 @@ import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
 import {
   LayoutDashboard,
   UserSearch,
+  FileText,
   Bookmark,
   Briefcase,
   CreditCard,
@@ -19,6 +20,7 @@ import { Logo } from "@/components/ui/Logo";
 export const corporateMenuItems = [
   { name: "Dashboard", href: "/corporate/dashboard", icon: LayoutDashboard },
   { name: "Search Professionals", href: "/corporate/search", icon: UserSearch },
+  { name: "Jobs", href: "/corporate/jobs", icon: FileText },
   { name: "Shortlisted", href: "/corporate/shortlisted", icon: Bookmark },
   { name: "Projects", href: "/corporate/projects", icon: Briefcase },
   { name: "Subscriptions", href: "/corporate/subscriptions", icon: CreditCard },

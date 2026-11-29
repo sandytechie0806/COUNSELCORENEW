@@ -10,10 +10,12 @@ import {
   Search,
   ArrowRight,
   ChevronRight,
+  ChevronDown,
   Plus,
   UserSearch,
   BarChart3,
   FilePlus2,
+  FileText,
   BadgeCheck,
   Filter,
   MoreHorizontal,
@@ -21,14 +23,18 @@ import {
 import {
   CorporateProfessional,
   CorporateProject,
+  CorporateJob,
   loadCorporateProfessionals,
   saveCorporateProfessionals,
   loadCorporateProjects,
   saveCorporateProjects,
+  loadCorporateJobs,
+  saveCorporateJobs,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
+import PostJobModal from "@/components/corporate/PostJobModal";
 
 export default function CorporateDashboardPage() {
   const router = useRouter();
@@ -36,14 +42,18 @@ export default function CorporateDashboardPage() {
 
   const [professionals, setProfessionals] = useState<CorporateProfessional[]>([]);
   const [projects, setProjects] = useState<CorporateProject[]>([]);
+  const [jobs, setJobs] = useState<CorporateJob[]>([]);
   const [semanticQuery, setSemanticQuery] = useState("");
   const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
+  const [isPostJobModalOpen, setIsPostJobModalOpen] = useState(false);
+  const [showPostDropdown, setShowPostDropdown] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Reviewing">("All");
 
   const syncData = () => {
     setProfessionals(loadCorporateProfessionals());
     setProjects(loadCorporateProjects());
+    setJobs(loadCorporateJobs());
   };
 
   useEffect(() => {
@@ -82,6 +92,13 @@ export default function CorporateDashboardPage() {
     showToast(`Project "${newProj.title}" ${newProj.status === "Draft" ? "saved as draft" : "published"}!`);
   };
 
+  const handleCreateJob = (newJob: CorporateJob) => {
+    const updated = [newJob, ...jobs];
+    setJobs(updated);
+    saveCorporateJobs(updated);
+    showToast(`Job "${newJob.title}" ${newJob.status === "Draft" ? "saved as draft" : "published"}!`);
+  };
+
   const activeProjectsList = projects.filter(
     (p) => p.status === "Active" || p.status === "Reviewing"
   );
@@ -93,7 +110,7 @@ export default function CorporateDashboardPage() {
   const shortlistedList = professionals.filter((p) => p.shortlisted);
   const verifiedShortlistedCount = shortlistedList.filter((p) => p.verified).length;
   const interviewsCount = shortlistedList.filter(
-    (p) => p.shortlistStatus === "Interview Scheduled" || p.shortlistStatus === "Interview Completed"
+    (p) => p.shortlistStatus === "Interview Scheduled"
   ).length;
 
   const stats = [
@@ -111,7 +128,7 @@ export default function CorporateDashboardPage() {
     },
     {
       title: "Upcoming Interviews",
-      value: Math.max(interviewsCount, 3).toString().padStart(2, "0"),
+      value: interviewsCount.toString().padStart(2, "0"),
       icon: Calendar,
       href: "/corporate/shortlisted",
     },
@@ -130,13 +147,47 @@ export default function CorporateDashboardPage() {
           </p>
         </div>
 
-        <button
-          onClick={() => setIsPostModalOpen(true)}
-          className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all shrink-0"
-        >
-          <Plus className="w-4 h-4" />
-          <span>Post a Project</span>
-        </button>
+        <div className="relative shrink-0">
+          <button
+            type="button"
+            onClick={() => setShowPostDropdown((prev) => !prev)}
+            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all"
+          >
+            <Plus className="w-4 h-4" />
+            <span>Post</span>
+            <ChevronDown className="w-4 h-4" />
+          </button>
+
+          {showPostDropdown && (
+            <div
+              onMouseLeave={() => setShowPostDropdown(false)}
+              className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl border border-slate-100 py-1.5 z-30 animate-in fade-in slide-in-from-top-2"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPostDropdown(false);
+                  setIsPostJobModalOpen(true);
+                }}
+                className="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-[#0055F6] flex items-center gap-2.5 transition-colors"
+              >
+                <FileText className="w-4 h-4 text-[#0055F6]" />
+                <span>Post a Job</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setShowPostDropdown(false);
+                  setIsPostModalOpen(true);
+                }}
+                className="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-[#0055F6] flex items-center gap-2.5 transition-colors"
+              >
+                <Briefcase className="w-4 h-4 text-[#0055F6]" />
+                <span>Post a Project</span>
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* 3 KPI Cards */}
@@ -433,6 +484,12 @@ export default function CorporateDashboardPage() {
         isOpen={isPostModalOpen}
         onClose={() => setIsPostModalOpen(false)}
         onCreateProject={handleCreateProject}
+      />
+
+      <PostJobModal
+        isOpen={isPostJobModalOpen}
+        onClose={() => setIsPostJobModalOpen(false)}
+        onCreateJob={handleCreateJob}
       />
     </div>
   );
