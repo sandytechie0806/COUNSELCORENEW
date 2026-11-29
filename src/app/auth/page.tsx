@@ -13,6 +13,11 @@ import {
   isProfileComplete,
   isTermsAccepted,
 } from "@/lib/mockStore";
+import {
+  loadCorporateProfileLocally,
+  validateCorporateProfile,
+  isCorporateTermsAcceptedLocally,
+} from "@/lib/corporateValidation";
 
 function checkEmailTypo(email: string): string | null {
   const parts = email.split("@");
@@ -47,6 +52,7 @@ function AuthContent() {
 
   const initialMode = searchParams.get("mode") === "login" ? "login" : "signup";
   const [mode, setMode] = useState<"signup" | "login">(initialMode);
+  const roleParam = searchParams.get("role")?.toLowerCase() === "corporate" ? "Corporate" : "Professional";
 
   // Sync mode with search param
   useEffect(() => {
@@ -145,7 +151,7 @@ function AuthContent() {
         fullName: fullName.trim(),
         email: email.trim(),
         password,
-        role: "Professional",
+        role: roleParam,
       });
 
       setSession({
@@ -154,18 +160,24 @@ function AuthContent() {
         loginTime: new Date().toISOString(),
       });
 
-      showToast("Account created successfully! Let's set up your profile.", "success");
-      router.push("/onboarding/profile");
+      if (roleParam === "Corporate") {
+        showToast("Account created successfully! Let's set up your corporate profile.", "success");
+        router.push("/corporate/onboarding");
+      } else {
+        showToast("Account created successfully! Let's set up your profile.", "success");
+        router.push("/onboarding/profile");
+      }
     } else {
       // Login mode
       const user = findUserByEmail(email.trim());
+      let resolvedRole = roleParam;
       if (!user) {
         // For smooth demo experience, allow creating session if password is valid
         const fallbackUser = registerUser({
           fullName: email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
           email: email.trim(),
           password,
-          role: "Professional",
+          role: roleParam,
         });
 
         setSession({
@@ -179,6 +191,12 @@ function AuthContent() {
           return;
         }
 
+        resolvedRole = searchParams.get("role")
+          ? roleParam
+          : user.role === "Corporate"
+          ? "Corporate"
+          : "Professional";
+
         setSession({
           user,
           token: `mock_jwt_${Date.now()}`,
@@ -188,13 +206,27 @@ function AuthContent() {
 
       showToast("Logged in successfully!", "success");
 
-      // Check where user should go
-      if (isProfileComplete() && isTermsAccepted()) {
-        router.push("/professional/dashboard");
-      } else if (isProfileComplete()) {
-        router.push("/onboarding/terms");
+      if (resolvedRole === "Corporate") {
+        const corpProfile = loadCorporateProfileLocally();
+        const corpValid = corpProfile ? validateCorporateProfile(corpProfile).isValid : false;
+        const corpTerms = isCorporateTermsAcceptedLocally("2026.1");
+
+        if (corpValid && corpTerms) {
+          router.push("/corporate/dashboard");
+        } else if (corpValid) {
+          router.push("/corporate/terms");
+        } else {
+          router.push("/corporate/onboarding");
+        }
       } else {
-        router.push("/onboarding/profile");
+        // Check where Professional user should go
+        if (isProfileComplete() && isTermsAccepted()) {
+          router.push("/professional/dashboard");
+        } else if (isProfileComplete()) {
+          router.push("/onboarding/terms");
+        } else {
+          router.push("/onboarding/profile");
+        }
       }
     }
   };
@@ -223,11 +255,19 @@ function AuthContent() {
               <Logo size="md" />
             </div>
             <h1 className="text-2xl font-extrabold text-slate-900 tracking-tight">
-              {mode === "signup" ? "Create Your Account" : "Welcome Back"}
+              {mode === "signup"
+                ? roleParam === "Corporate"
+                  ? "Create Corporate Account"
+                  : "Create Your Account"
+                : "Welcome Back"}
             </h1>
             <p className="text-xs sm:text-sm text-slate-500 mt-1 font-medium">
               {mode === "signup"
-                ? "Join India's premier network of accredited legal & finance professionals"
+                ? roleParam === "Corporate"
+                  ? "Set up your enterprise account to engage vetted legal & finance professionals"
+                  : "Join India's premier network of accredited legal & finance professionals"
+                : roleParam === "Corporate"
+                ? "Log in to manage your corporate engagements and legal counsel"
                 : "Log in to manage your active engagements and client proposals"}
             </p>
           </div>

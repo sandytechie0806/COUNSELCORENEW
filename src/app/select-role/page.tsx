@@ -40,9 +40,9 @@ export default function SelectRolePage() {
 
         {/* 2 Role Cards */}
         <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 items-stretch">
-          {/* Card 1: Corporate (Links to Corporate Profile Onboarding & Validation) */}
+          {/* Card 1: Corporate (Links to Sign Up / Log In for Corporate) */}
           <Link
-            href="/corporate/onboarding"
+            href="/auth?mode=signup&role=corporate"
             className="group relative rounded-2xl p-6 sm:p-8 transition-all duration-200 flex flex-col justify-between cursor-pointer select-none bg-white border border-slate-200/90 shadow-sm hover:border-[#0055F6] hover:shadow-lg hover:shadow-blue-500/10"
           >
             {/* Card Content */}
@@ -81,7 +81,7 @@ export default function SelectRolePage() {
 
           {/* Card 2: Professional (Always Filled Blue Button) */}
           <Link
-            href="/auth?mode=signup"
+            href="/auth?mode=signup&role=professional"
             className="group relative rounded-2xl p-6 sm:p-8 transition-all duration-200 flex flex-col justify-between cursor-pointer select-none bg-white border border-slate-200/90 shadow-sm hover:border-[#0055F6] hover:shadow-lg hover:shadow-blue-500/10"
           >
             {/* Card Content */}
