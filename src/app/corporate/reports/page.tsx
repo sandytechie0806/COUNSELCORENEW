@@ -70,18 +70,48 @@ export default function CorporateReportsPage() {
     },
     {
       title: "Active Placements",
-      value: "156 Experts",
-      badge: "Current",
+      value:
+        timeframe === "30d"
+          ? "156 Experts"
+          : timeframe === "quarterly"
+          ? "218 Experts"
+          : "342 Experts",
+      badge:
+        timeframe === "30d"
+          ? "Last 30 Days"
+          : timeframe === "quarterly"
+          ? "Quarterly"
+          : "Yearly",
       badgeColor: "text-[#0055F6]",
-      sub: "Across 12 business units",
+      sub:
+        timeframe === "30d"
+          ? "Across 12 business units"
+          : timeframe === "quarterly"
+          ? "Across 14 business units"
+          : "Across 18 business units",
       icon: Users,
     },
     {
       title: "Open Requirements",
-      value: "24 Positions",
-      badge: "8 Critical",
+      value:
+        timeframe === "30d"
+          ? "24 Positions"
+          : timeframe === "quarterly"
+          ? "38 Positions"
+          : "64 Positions",
+      badge:
+        timeframe === "30d"
+          ? "8 Critical"
+          : timeframe === "quarterly"
+          ? "12 Critical"
+          : "19 Critical",
       badgeColor: "text-rose-600",
-      sub: "42% in Corporate Law",
+      sub:
+        timeframe === "30d"
+          ? "42% in Corporate Law"
+          : timeframe === "quarterly"
+          ? "46% in Corporate Law"
+          : "39% in Corporate Law",
       icon: AlertCircle,
     },
   ];
