@@ -38,7 +38,7 @@ function SearchProfessionalsContent() {
   const [maxExp, setMaxExp] = useState("");
   const [locationQuery, setLocationQuery] = useState("");
   const [availabilityFilter, setAvailabilityFilter] = useState<"All" | AvailabilityType>("All");
-  const [verifiedOnly, setVerifiedOnly] = useState(true);
+  const [verifiedOnly, setVerifiedOnly] = useState(false);
   const [sortBy, setSortBy] = useState<"relevance" | "experience">("relevance");
   const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
@@ -50,7 +50,7 @@ function SearchProfessionalsContent() {
     (maxExp ? 1 : 0) +
     (locationQuery.trim() ? 1 : 0) +
     (availabilityFilter !== "All" ? 1 : 0) +
-    (!verifiedOnly ? 1 : 0);
+    (verifiedOnly ? 1 : 0);
 
   useEffect(() => {
     setProfessionals(loadCorporateProfessionals());
@@ -69,7 +69,7 @@ function SearchProfessionalsContent() {
     setMaxExp("");
     setLocationQuery("");
     setAvailabilityFilter("All");
-    setVerifiedOnly(true);
+    setVerifiedOnly(false);
     setSortBy("relevance");
   };
 
@@ -345,11 +345,15 @@ function SearchProfessionalsContent() {
       >
         <div className="space-y-5">
           {/* Profession */}
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
               Profession
             </label>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <select
+              value={professionFilter}
+              onChange={(e) => setProfessionFilter(e.target.value as "All" | ProfessionType)}
+              className="w-full px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-800 focus:outline-none focus:border-[#0055F6]"
+            >
               {(
                 [
                   "All",
@@ -358,21 +362,11 @@ function SearchProfessionalsContent() {
                   "Company Secretary (CS)",
                 ] as const
               ).map((prof) => (
-                <label
-                  key={prof}
-                  className="flex items-center gap-2.5 text-xs sm:text-sm font-medium text-slate-700 cursor-pointer p-2.5 rounded-xl border border-slate-100 bg-slate-50/70 hover:bg-white"
-                >
-                  <input
-                    type="radio"
-                    name="profession"
-                    checked={professionFilter === prof}
-                    onChange={() => setProfessionFilter(prof)}
-                    className="accent-[#0055F6] w-4 h-4"
-                  />
-                  <span>{prof === "All" ? "All Professions" : prof}</span>
-                </label>
+                <option key={prof} value={prof}>
+                  {prof === "All" ? "All Professions" : prof}
+                </option>
               ))}
-            </div>
+            </select>
           </div>
 
           {/* Practice Area */}
