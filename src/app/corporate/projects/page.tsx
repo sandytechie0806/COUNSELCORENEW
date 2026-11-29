@@ -105,6 +105,23 @@ export default function CorporateProjectsPage() {
     showToast("Proposal accepted! Engagement kickoff initiated.");
   };
 
+  const handleDeclineProposal = (projectId: string, proposalId: string) => {
+    const updated = projects.map((p) => {
+      if (p.id !== projectId) return p;
+      return {
+        ...p,
+        proposals: p.proposals.map((pr) =>
+          pr.id === proposalId ? { ...pr, status: "Declined" as const } : pr
+        ),
+      };
+    });
+    setProjects(updated);
+    saveCorporateProjects(updated);
+    const refreshed = updated.find((p) => p.id === projectId) || null;
+    setInspectProject(refreshed);
+    showToast("Proposal declined.");
+  };
+
   const activeAndReviewing = projects.filter(
     (p) => p.status === "Active" || p.status === "Reviewing" || p.status === "Draft"
   );
@@ -460,13 +477,27 @@ export default function CorporateProjectsPage() {
                         <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
                           ✓ Proposal Accepted
                         </span>
+                      ) : prop.status === "Declined" ? (
+                        <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">
+                          Declined
+                        </span>
                       ) : (
-                        <button
-                          onClick={() => handleAcceptProposal(inspectProject.id, prop.id)}
-                          className="px-4 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold transition-all"
-                        >
-                          Accept &amp; Engage
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleDeclineProposal(inspectProject.id, prop.id)}
+                            className="px-4 py-1.5 rounded-full border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition-all"
+                          >
+                            Decline
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleAcceptProposal(inspectProject.id, prop.id)}
+                            className="px-4 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold transition-all"
+                          >
+                            Accept &amp; Engage
+                          </button>
+                        </div>
                       )}
                     </div>
                   </div>

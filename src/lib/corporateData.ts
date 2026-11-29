@@ -40,7 +40,7 @@ export interface ProjectProposal {
   timeline: string;
   coverNote: string;
   submittedAt: string;
-  status: "Pending" | "Shortlisted" | "Accepted";
+  status: "Pending" | "Shortlisted" | "Accepted" | "Declined";
 }
 
 export interface CorporateProject {
