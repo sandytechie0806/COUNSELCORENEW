@@ -10,8 +10,6 @@ import {
   Printer,
   Mail,
   AlertCircle,
-  Check,
-  X,
 } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import {
@@ -125,25 +123,6 @@ export default function CorporateSubscriptionsPage() {
     setSubState(nextState);
     showToast("10 Extra Contact Credits added to your account!");
   };
-
-  const comparisonRows = [
-    { label: "Monthly Price", values: ["Free", "₹1,499", "₹3,999", "Custom"] },
-    { label: "Yearly Price (2 Months Free)", values: ["Free", "₹14,990", "₹39,990", "Custom"] },
-    { label: "Active Job & Project Limit (Combined)", values: ["1", "3", "10", "30"] },
-    { label: "Project Posting", values: [false, true, true, true] },
-    { label: "Applications / Month", values: ["5", "80", "450", "2,000"] },
-    { label: "Contact Credits / Month", values: ["5", "30", "100", "300"] },
-    { label: "Company Users", values: ["1", "1", "1", "Custom"] },
-    { label: "Candidate Profile Viewing", values: ["Limited", "Full", "Full", "Full"] },
-    { label: "Candidate Search", values: ["Basic", "Standard", "Advanced", "Advanced"] },
-    { label: "Applicant Filtering", values: ["Basic", "Advanced", "Advanced", "Advanced"] },
-    { label: "Candidate Shortlisting", values: [true, true, true, true] },
-    { label: "Hiring Analytics", values: ["Basic", "Standard", "Advanced", "Custom"] },
-    { label: "Downloadable Reports", values: [false, "Basic", true, true] },
-    { label: "Featured Listings", values: [false, "Paid Add-on", "Paid Add-on", "Custom"] },
-    { label: "API Integration", values: [false, false, false, "Optional"] },
-    { label: "Customer Support", values: ["Community", "Standard", "Priority", "Dedicated"] },
-  ];
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -436,50 +415,6 @@ export default function CorporateSubscriptionsPage() {
               </div>
             );
           })}
-        </div>
-      </div>
-
-      {/* Full Subscription Plan Comparison Table */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
-        <div>
-          <h2 className="text-lg font-extrabold text-slate-900">
-            Subscription Plan Comparison
-          </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Complete protocol limits and feature matrix enforced across the Corporate Portal
-          </p>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[640px] text-xs sm:text-sm">
-            <thead>
-              <tr className="border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                <th className="py-3 pr-4">Conditions</th>
-                <th className="py-3 px-4 text-center">Basic</th>
-                <th className="py-3 px-4 text-center text-[#0055F6]">Standard</th>
-                <th className="py-3 px-4 text-center">Business</th>
-                <th className="py-3 pl-4 text-center">Enterprise</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {comparisonRows.map((row) => (
-                <tr key={row.label} className="hover:bg-slate-50/70">
-                  <td className="py-3 pr-4 font-semibold text-slate-700">{row.label}</td>
-                  {row.values.map((val, idx) => (
-                    <td key={idx} className="py-3 px-4 text-center font-bold text-slate-800">
-                      {val === true ? (
-                        <Check className="w-4 h-4 text-emerald-600 mx-auto" strokeWidth={2.5} />
-                      ) : val === false ? (
-                        <X className="w-4 h-4 text-rose-500 mx-auto" strokeWidth={2.5} />
-                      ) : (
-                        val
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
         </div>
       </div>
 
