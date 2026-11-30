@@ -46,7 +46,7 @@ export default function PaymentSuccessCelebration({
   }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || !mounted) return;
 
     const canvas = canvasRef.current;
     const circleEl = circleRef.current;
@@ -71,32 +71,32 @@ export default function PaymentSuccessCelebration({
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    // Wait until the white tick draw completes (~450ms), then burst from exact circle center
+    // Wait until the white tick draw completes (~420ms), then burst from exact circle center
     startTimerId = setTimeout(() => {
       const rect = circleEl.getBoundingClientRect();
       const originX = rect.left + rect.width / 2;
       const originY = rect.top + rect.height / 2;
 
-      const count = 80;
+      const count = 110;
       particles = Array.from({ length: count }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
-        const speed = 2.6 + Math.random() * 5.2;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
+        const speed = 3.5 + Math.random() * 6.5;
         return {
           x: originX,
           y: originY,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.8,
-          size: 4.5 + Math.random() * 4.5,
+          vy: Math.sin(angle) * speed - 1.2,
+          size: 6 + Math.random() * 6,
           color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
           rotation: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.28,
+          vr: (Math.random() - 0.5) * 0.3,
           alpha: 1,
           shape: i % 4 === 0 ? "circle" : "rect",
         };
       });
 
       const startTime = performance.now();
-      const durationMs = 2400; // 2.4 seconds single burst, never repeats
+      const durationMs = 2600; // 2.6 seconds single burst, never repeats
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
@@ -105,14 +105,14 @@ export default function PaymentSuccessCelebration({
         const progress = Math.min(1, elapsed / durationMs);
 
         for (const p of particles) {
-          p.vx *= 0.945;
-          p.vy = p.vy * 0.945 + 0.14; // Tight firework halo + gentle gravity fall
+          p.vx *= 0.955;
+          p.vy = p.vy * 0.955 + 0.16; // Tight firework halo + gentle gravity fall
           p.x += p.vx;
           p.y += p.vy;
           p.rotation += p.vr;
 
-          if (progress > 0.5) {
-            p.alpha = Math.max(0, 1 - (progress - 0.5) / 0.5);
+          if (progress > 0.55) {
+            p.alpha = Math.max(0, 1 - (progress - 0.55) / 0.45);
           }
 
           if (p.alpha <= 0.01) continue;
@@ -141,14 +141,14 @@ export default function PaymentSuccessCelebration({
       };
 
       animFrameId = requestAnimationFrame(tick);
-    }, 450);
+    }, 420);
 
     return () => {
       clearTimeout(startTimerId);
       cancelAnimationFrame(animFrameId);
       window.removeEventListener("resize", resizeCanvas);
     };
-  }, [isOpen]);
+  }, [isOpen, mounted]);
 
   if (!isOpen || !mounted) return null;
 
@@ -162,7 +162,7 @@ export default function PaymentSuccessCelebration({
       {/* Confetti Canvas */}
       <canvas
         ref={canvasRef}
-        className="fixed inset-0 pointer-events-none z-10"
+        className="fixed inset-0 pointer-events-none z-30"
       />
 
       {/* Centered Cardless Celebration Content */}
