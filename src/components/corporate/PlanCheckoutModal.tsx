@@ -17,6 +17,7 @@ import {
   ArrowRight,
   ArrowLeft,
 } from "@/components/ui/Icons";
+import PaymentSuccessCelebration from "@/components/corporate/PaymentSuccessCelebration";
 
 interface PlanCheckoutModalProps {
   isOpen: boolean;
@@ -124,22 +125,26 @@ export default function PlanCheckoutModal({
   };
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={step === "processing" ? () => {} : onClose}
-      title={
-        step === "success"
-          ? isEnterprise
-            ? "Enterprise Plan Requested"
-            : "Plan Activated"
-          : isEnterprise
-          ? "Enterprise — Customize Your Plan"
-          : step === "payment"
-          ? `Complete Payment — ${plan.name} Plan`
-          : `${plan.name} Plan — Protocol Details`
-      }
-      maxWidth="max-w-2xl"
-    >
+    <>
+      {step === "success" ? (
+        <PaymentSuccessCelebration
+          isOpen={isOpen}
+          onContinue={onClose}
+          planName={plan.name}
+        />
+      ) : (
+        <Modal
+          isOpen={isOpen}
+          onClose={step === "processing" ? () => {} : onClose}
+          title={
+            isEnterprise
+              ? "Enterprise — Customize Your Plan"
+              : step === "payment"
+              ? `Complete Payment — ${plan.name} Plan`
+              : `${plan.name} Plan — Protocol Details`
+          }
+          maxWidth="max-w-2xl"
+        >
       {/* STEP 1A: Enterprise Custom Plan Builder (in CounselCore UI style) */}
       {step === "protocols" && isEnterprise && (
         <div className="space-y-5">
@@ -484,7 +489,7 @@ export default function PlanCheckoutModal({
             <p className="text-base font-extrabold text-slate-900">
               {isEnterprise
                 ? "Submitting Custom Quotation & Provisioning Enterprise..."
-                : "Processing Payment & Provisioning Protocols..."}
+                : "Verifying Payment & Provisioning Protocols..."}
             </p>
             <p className="text-xs text-slate-500 mt-1">
               Applying {plan.name} plan limits to your Corporate Portal
@@ -492,40 +497,8 @@ export default function PlanCheckoutModal({
           </div>
         </div>
       )}
-
-      {/* STEP 4: Blue Tick Animation Success */}
-      {step === "success" && (
-        <div className="py-8 flex flex-col items-center justify-center text-center space-y-5 animate-in zoom-in-95 duration-300">
-          <div className="relative flex items-center justify-center">
-            <div className="absolute w-24 h-24 rounded-full bg-blue-500/15 animate-ping" />
-            <div className="relative w-20 h-20 rounded-full bg-[#0055F6] flex items-center justify-center shadow-lg shadow-blue-500/30">
-              <Check className="w-10 h-10 text-white" strokeWidth={3} />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <h3 className="text-xl font-black text-slate-900">
-              {isEnterprise
-                ? "Enterprise Quotation Submitted!"
-                : `${plan.name} Plan Activated!`}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 max-w-md">
-              {isEnterprise
-                ? `Your custom Enterprise configuration (${entActivePosts} listings, ${entCredits} credits/mo, ${entUsers} users) has been saved & activated in demo mode.`
-                : `Your organization is now running on the ${plan.name} model.`}
-              {!isFree && !isEnterprise && " Your Tax Invoice has been added to Billing History."}
-            </p>
-          </div>
-
-          <button
-            type="button"
-            onClick={onClose}
-            className="px-8 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/20 transition-all"
-          >
-            Continue to Portal
-          </button>
-        </div>
+        </Modal>
       )}
-    </Modal>
+    </>
   );
 }
