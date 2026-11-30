@@ -71,32 +71,32 @@ export default function PaymentSuccessCelebration({
     resizeCanvas();
     window.addEventListener("resize", resizeCanvas);
 
-    // Wait until the white tick draw completes (~480ms), then burst from exact circle center
+    // Wait until the white tick draw completes (~450ms), then burst from exact circle center
     startTimerId = setTimeout(() => {
       const rect = circleEl.getBoundingClientRect();
       const originX = rect.left + rect.width / 2;
       const originY = rect.top + rect.height / 2;
 
-      const count = 90;
+      const count = 80;
       particles = Array.from({ length: count }, (_, i) => {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.28;
-        const speed = 3.2 + Math.random() * 7.8;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+        const speed = 2.6 + Math.random() * 5.2;
         return {
           x: originX,
           y: originY,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 1.5,
-          size: 5 + Math.random() * 6,
+          vy: Math.sin(angle) * speed - 0.8,
+          size: 4.5 + Math.random() * 4.5,
           color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
           rotation: Math.random() * Math.PI * 2,
-          vr: (Math.random() - 0.5) * 0.25,
+          vr: (Math.random() - 0.5) * 0.28,
           alpha: 1,
-          shape: i % 3 === 0 ? "circle" : "rect",
+          shape: i % 4 === 0 ? "circle" : "rect",
         };
       });
 
       const startTime = performance.now();
-      const durationMs = 2600; // 2.6 seconds single burst, never repeats
+      const durationMs = 2400; // 2.4 seconds single burst, never repeats
 
       const tick = (now: number) => {
         const elapsed = now - startTime;
@@ -105,14 +105,14 @@ export default function PaymentSuccessCelebration({
         const progress = Math.min(1, elapsed / durationMs);
 
         for (const p of particles) {
-          p.vx *= 0.985;
-          p.vy = p.vy * 0.985 + 0.22; // Smooth gravity pull downward
+          p.vx *= 0.945;
+          p.vy = p.vy * 0.945 + 0.14; // Tight firework halo + gentle gravity fall
           p.x += p.vx;
           p.y += p.vy;
           p.rotation += p.vr;
 
-          if (progress > 0.55) {
-            p.alpha = Math.max(0, 1 - (progress - 0.55) / 0.45);
+          if (progress > 0.5) {
+            p.alpha = Math.max(0, 1 - (progress - 0.5) / 0.5);
           }
 
           if (p.alpha <= 0.01) continue;
@@ -128,7 +128,7 @@ export default function PaymentSuccessCelebration({
             ctx.arc(0, 0, p.size * 0.45, 0, Math.PI * 2);
             ctx.fill();
           } else {
-            ctx.fillRect(-p.size / 2, -p.size * 0.3, p.size, p.size * 0.6);
+            ctx.fillRect(-p.size / 2, -p.size * 0.32, p.size, p.size * 0.64);
           }
           ctx.restore();
         }
@@ -141,7 +141,7 @@ export default function PaymentSuccessCelebration({
       };
 
       animFrameId = requestAnimationFrame(tick);
-    }, 480);
+    }, 450);
 
     return () => {
       clearTimeout(startTimerId);
