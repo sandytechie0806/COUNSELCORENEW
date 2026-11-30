@@ -7,6 +7,8 @@ interface PaymentSuccessCelebrationProps {
   isOpen: boolean;
   onContinue: () => void;
   planName?: string;
+  heading?: string;
+  description?: string;
 }
 
 interface ConfettiParticle {
@@ -36,6 +38,8 @@ export default function PaymentSuccessCelebration({
   isOpen,
   onContinue,
   planName,
+  heading = "Payment Successful!",
+  description = "Your subscription has been activated successfully.",
 }: PaymentSuccessCelebrationProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const circleRef = useRef<HTMLDivElement | null>(null);
@@ -195,10 +199,10 @@ export default function PaymentSuccessCelebration({
         {/* Heading & Description */}
         <div className="space-y-2">
           <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            Payment Successful!
+            {heading}
           </h2>
           <p className="text-sm sm:text-base text-slate-600 font-medium leading-relaxed">
-            Your subscription has been activated successfully.
+            {description}
           </p>
           {planName && (
             <p className="text-xs font-bold text-[#0055F6] pt-1">

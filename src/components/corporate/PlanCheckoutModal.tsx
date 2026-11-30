@@ -136,6 +136,12 @@ export default function PlanCheckoutModal({
             router.push("/corporate/subscriptions");
           }}
           planName={plan.name}
+          heading={isEnterprise ? "Custom Request Successfully Forwarded!" : undefined}
+          description={
+            isEnterprise
+              ? "Your custom enterprise requirements have been sent. Please wait for the quotation from our team."
+              : undefined
+          }
         />
       ) : (
         <Modal
@@ -292,7 +298,7 @@ export default function PlanCheckoutModal({
               onClick={handleCompleteActivation}
               className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
             >
-              <span>Submit Quotation &amp; Activate Demo</span>
+              <span>Submit Quotation Request</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
