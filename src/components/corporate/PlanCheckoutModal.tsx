@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import Modal from "@/components/common/Modal";
 import {
   BillingCycle,
@@ -39,6 +40,7 @@ export default function PlanCheckoutModal({
   billingCycle,
   onConfirmPayment,
 }: PlanCheckoutModalProps) {
+  const router = useRouter();
   const [step, setStep] = useState<"protocols" | "payment" | "processing" | "success">("protocols");
   const [cardName, setCardName] = useState("Kiruthika R");
   const [cardNumber, setCardNumber] = useState("4532 •••• •••• 8821");
@@ -129,7 +131,10 @@ export default function PlanCheckoutModal({
       {step === "success" ? (
         <PaymentSuccessCelebration
           isOpen={isOpen}
-          onContinue={onClose}
+          onContinue={() => {
+            onClose();
+            router.push("/corporate/subscriptions");
+          }}
           planName={plan.name}
         />
       ) : (
