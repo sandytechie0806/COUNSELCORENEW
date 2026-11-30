@@ -31,7 +31,6 @@ import {
 import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
-import BatteryUsageMeter from "@/components/corporate/BatteryUsageMeter";
 import PlanCheckoutModal from "@/components/corporate/PlanCheckoutModal";
 
 function formatInvoiceDate(date = new Date()): string {
@@ -236,22 +235,6 @@ export default function CorporateSubscriptionsPage() {
             </div>
           </div>
 
-          {/* Battery Usage Meters inside Active Plan Card */}
-          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/70 space-y-4">
-            <BatteryUsageMeter
-              label="Contact Credits Battery"
-              remaining={remainingContactCredits}
-              total={totalContactCredits}
-              unit="credits"
-            />
-            <BatteryUsageMeter
-              label="Active Job & Project Slots Battery"
-              remaining={remainingPostSlots}
-              total={currentPlan.activePostLimit}
-              unit="slots"
-            />
-          </div>
-
           <div className="flex flex-wrap gap-2 text-xs text-slate-600 font-semibold">
             <span className="px-3 py-1 rounded-full bg-slate-100">
               Project Posting: {currentPlan.projectPostingAllowed ? "Enabled" : "Locked"}
@@ -364,10 +347,17 @@ export default function CorporateSubscriptionsPage() {
                 ? `₹${plan.annualPrice?.toLocaleString("en-IN")}`
                 : `₹${plan.monthlyPrice.toLocaleString("en-IN")}`;
 
+            const batteryFillClass =
+              contactPct >= 50
+                ? "bg-emerald-500/15"
+                : contactPct >= 20
+                ? "bg-amber-400/20"
+                : "bg-rose-500/20";
+
             return (
               <div
                 key={plan.id}
-                className={`rounded-3xl p-6 flex flex-col justify-between border transition-all ${
+                className={`relative overflow-hidden rounded-3xl p-6 flex flex-col justify-between border transition-all ${
                   isCurrent
                     ? "bg-white border-[#0055F6] ring-2 ring-[#0055F6]/20 shadow-lg"
                     : plan.highlighted
@@ -375,7 +365,13 @@ export default function CorporateSubscriptionsPage() {
                     : "bg-white border-slate-100 shadow-xs hover:border-[#0055F6]/40"
                 }`}
               >
-                <div className="space-y-4">
+                {isCurrent && (
+                  <div
+                    className={`absolute bottom-0 left-0 right-0 transition-all duration-700 pointer-events-none ${batteryFillClass}`}
+                    style={{ height: `${contactPct}%` }}
+                  />
+                )}
+                <div className="relative z-10 space-y-4">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-lg font-extrabold text-slate-900">{plan.name}</h3>
                     {isCurrent ? (
@@ -425,7 +421,7 @@ export default function CorporateSubscriptionsPage() {
                 <button
                   onClick={() => setCheckoutPlan(plan)}
                   disabled={isCurrent}
-                  className={`mt-6 w-full py-2.5 rounded-full text-xs font-bold transition-all ${
+                  className={`relative z-10 mt-6 w-full py-2.5 rounded-full text-xs font-bold transition-all ${
                     isCurrent
                       ? "bg-blue-50 text-[#0055F6] border border-blue-200 cursor-default"
                       : "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-sm shadow-blue-500/20"
