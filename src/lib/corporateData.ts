@@ -729,6 +729,15 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
   },
 ];
 
+export interface EnterpriseCustomConfig {
+  activePostLimit: number;
+  applicationsPerMonth: number;
+  contactCreditsPerMonth: number;
+  companyUsers: number;
+  apiIntegration: boolean;
+  dedicatedSupport: boolean;
+}
+
 export interface CorporateSubscriptionState {
   planId: SubscriptionPlanId;
   billingCycle: BillingCycle;
@@ -736,6 +745,7 @@ export interface CorporateSubscriptionState {
   extraContactCredits: number;
   usedContactCredits: number;
   usedApplications: number;
+  customConfig?: EnterpriseCustomConfig;
 }
 
 export const DEFAULT_SUBSCRIPTION_STATE: CorporateSubscriptionState = {
@@ -1035,23 +1045,27 @@ export function canPostJobOrProject(type: "job" | "project"): {
   const state = loadSubscriptionState();
   const spec = getPlanSpec(state.planId);
   const currentCount = getCombinedActivePostCount();
+  const effectiveLimit =
+    state.planId === "enterprise" && state.customConfig
+      ? state.customConfig.activePostLimit
+      : spec.activePostLimit;
 
   if (type === "project" && !spec.projectPostingAllowed) {
     return {
       allowed: false,
       reason: `Project Posting is not included in the ${spec.name} (Free) plan. Upgrade to Standard or higher to post Legal Projects.`,
       currentCount,
-      limit: spec.activePostLimit,
+      limit: effectiveLimit,
       planName: spec.name,
     };
   }
 
-  if (currentCount >= spec.activePostLimit) {
+  if (currentCount >= effectiveLimit) {
     return {
       allowed: false,
-      reason: `You have reached your ${spec.name} plan limit of ${spec.activePostLimit} combined active Job & Project postings. Upgrade your plan to post more.`,
+      reason: `You have reached your ${spec.name} plan limit of ${effectiveLimit} combined active Job & Project postings. Upgrade your plan to post more.`,
       currentCount,
-      limit: spec.activePostLimit,
+      limit: effectiveLimit,
       planName: spec.name,
     };
   }
@@ -1059,7 +1073,7 @@ export function canPostJobOrProject(type: "job" | "project"): {
   return {
     allowed: true,
     currentCount,
-    limit: spec.activePostLimit,
+    limit: effectiveLimit,
     planName: spec.name,
   };
 }
@@ -1072,7 +1086,11 @@ export function consumeContactCredit(): {
 } {
   const state = loadSubscriptionState();
   const spec = getPlanSpec(state.planId);
-  const total = spec.contactCreditsPerMonth + state.extraContactCredits;
+  const baseCredits =
+    state.planId === "enterprise" && state.customConfig
+      ? state.customConfig.contactCreditsPerMonth
+      : spec.contactCreditsPerMonth;
+  const total = baseCredits + state.extraContactCredits;
   const remaining = Math.max(0, total - state.usedContactCredits);
 
   if (remaining <= 0) {

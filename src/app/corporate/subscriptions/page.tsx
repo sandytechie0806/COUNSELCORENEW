@@ -17,6 +17,7 @@ import {
   CorporateInvoice,
   CorporateSubscriptionState,
   DEFAULT_SUBSCRIPTION_STATE,
+  EnterpriseCustomConfig,
   SUBSCRIPTION_PLANS,
   SubscriptionPlanTier,
   addCorporateInvoice,
@@ -76,18 +77,32 @@ export default function CorporateSubscriptionsPage() {
 
   const currentPlan = getPlanSpec(subState.planId);
 
-  const totalContactCredits = currentPlan.contactCreditsPerMonth + subState.extraContactCredits;
+  const effectiveActivePostLimit =
+    subState.planId === "enterprise" && subState.customConfig
+      ? subState.customConfig.activePostLimit
+      : currentPlan.activePostLimit;
+  const effectiveContactCredits =
+    subState.planId === "enterprise" && subState.customConfig
+      ? subState.customConfig.contactCreditsPerMonth
+      : currentPlan.contactCreditsPerMonth;
+  const effectiveAppsLimit =
+    subState.planId === "enterprise" && subState.customConfig
+      ? subState.customConfig.applicationsPerMonth
+      : currentPlan.applicationsPerMonth;
+
+  const totalContactCredits = effectiveContactCredits + subState.extraContactCredits;
   const remainingContactCredits = Math.max(0, totalContactCredits - subState.usedContactCredits);
-  const remainingPostSlots = Math.max(0, currentPlan.activePostLimit - combinedActivePosts);
+  const remainingPostSlots = Math.max(0, effectiveActivePostLimit - combinedActivePosts);
 
   const contactPct = Math.round((remainingContactCredits / Math.max(totalContactCredits, 1)) * 100);
-  const slotsPct = Math.round((remainingPostSlots / Math.max(currentPlan.activePostLimit, 1)) * 100);
+  const slotsPct = Math.round((remainingPostSlots / Math.max(effectiveActivePostLimit, 1)) * 100);
   const needsUpgradeReminder = contactPct <= 15 || slotsPct <= 15;
 
   const handleConfirmPayment = (
     plan: SubscriptionPlanTier,
     cycle: BillingCycle,
-    totalWithGst: number
+    totalWithGst: number,
+    customConfig?: EnterpriseCustomConfig
   ) => {
     const nextState: CorporateSubscriptionState = {
       planId: plan.id,
@@ -96,6 +111,7 @@ export default function CorporateSubscriptionsPage() {
       extraContactCredits: 0,
       usedContactCredits: 0,
       usedApplications: 0,
+      customConfig,
     };
     saveSubscriptionState(nextState);
     setSubState(nextState);
@@ -222,7 +238,7 @@ export default function CorporateSubscriptionsPage() {
               Profile View: {currentPlan.candidateProfileViewing}
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-100">
-              Apps Limit: {currentPlan.applicationsPerMonth.toLocaleString("en-IN")}/mo
+              Apps Limit: {effectiveAppsLimit.toLocaleString("en-IN")}/mo
             </span>
             <span className="px-3 py-1 rounded-full bg-slate-100">
               Support: {currentPlan.customerSupport}
@@ -239,7 +255,7 @@ export default function CorporateSubscriptionsPage() {
               <div className="flex items-center justify-between py-1.5 border-b border-white/15">
                 <span className="text-blue-100">Combined Job &amp; Project Slots</span>
                 <span className="font-black">
-                  {combinedActivePosts} / {currentPlan.activePostLimit} Used
+                  {combinedActivePosts} / {effectiveActivePostLimit} Used
                 </span>
               </div>
               <div className="flex items-center justify-between py-1.5 border-b border-white/15">
@@ -251,7 +267,7 @@ export default function CorporateSubscriptionsPage() {
               <div className="flex items-center justify-between py-1.5 border-b border-white/15">
                 <span className="text-blue-100">Monthly Applications Cap</span>
                 <span className="font-black">
-                  {currentPlan.applicationsPerMonth.toLocaleString("en-IN")} / mo
+                  {effectiveAppsLimit.toLocaleString("en-IN")} / mo
                 </span>
               </div>
             </div>
@@ -409,7 +425,7 @@ export default function CorporateSubscriptionsPage() {
                   {isCurrent
                     ? "Selected Plan"
                     : plan.id === "enterprise"
-                    ? "Contact Sales / Demo"
+                    ? "Customize Plan"
                     : "Select Plan"}
                 </button>
               </div>

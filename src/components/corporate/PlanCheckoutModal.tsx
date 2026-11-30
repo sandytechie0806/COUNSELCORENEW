@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
 import {
   BillingCycle,
+  EnterpriseCustomConfig,
   SubscriptionPlanTier,
 } from "@/lib/corporateData";
 import {
@@ -22,7 +23,12 @@ interface PlanCheckoutModalProps {
   onClose: () => void;
   plan: SubscriptionPlanTier | null;
   billingCycle: BillingCycle;
-  onConfirmPayment: (plan: SubscriptionPlanTier, cycle: BillingCycle, totalWithGst: number) => void;
+  onConfirmPayment: (
+    plan: SubscriptionPlanTier,
+    cycle: BillingCycle,
+    totalWithGst: number,
+    customConfig?: EnterpriseCustomConfig
+  ) => void;
 }
 
 export default function PlanCheckoutModal({
@@ -38,9 +44,19 @@ export default function PlanCheckoutModal({
   const [expiry, setExpiry] = useState("09/29");
   const [cvv, setCvv] = useState("428");
 
+  // Enterprise Custom Plan Builder state
+  const [entCycle, setEntCycle] = useState<BillingCycle>(billingCycle);
+  const [entActivePosts, setEntActivePosts] = useState(30);
+  const [entApps, setEntApps] = useState(2000);
+  const [entCredits, setEntCredits] = useState(300);
+  const [entUsers, setEntUsers] = useState(10);
+  const [entApi, setEntApi] = useState(false);
+  const [entSupport, setEntSupport] = useState(true);
+
   useEffect(() => {
     if (isOpen) {
       setStep("protocols");
+      setEntCycle(billingCycle);
     }
   }, [isOpen, plan?.id, billingCycle]);
 
@@ -80,8 +96,24 @@ export default function PlanCheckoutModal({
 
   const handleCompleteActivation = () => {
     setStep("processing");
+    const customConfig: EnterpriseCustomConfig | undefined = isEnterprise
+      ? {
+          activePostLimit: Math.max(10, Number(entActivePosts) || 30),
+          applicationsPerMonth: Math.max(500, Number(entApps) || 2000),
+          contactCreditsPerMonth: Math.max(50, Number(entCredits) || 300),
+          companyUsers: Math.max(1, Number(entUsers) || 10),
+          apiIntegration: entApi,
+          dedicatedSupport: entSupport,
+        }
+      : undefined;
+
     setTimeout(() => {
-      onConfirmPayment(plan, billingCycle, totalAmount);
+      onConfirmPayment(
+        plan,
+        isEnterprise ? entCycle : billingCycle,
+        totalAmount,
+        customConfig
+      );
       setStep("success");
     }, 900);
   };
@@ -97,15 +129,168 @@ export default function PlanCheckoutModal({
       onClose={step === "processing" ? () => {} : onClose}
       title={
         step === "success"
-          ? "Plan Activated"
+          ? isEnterprise
+            ? "Enterprise Plan Requested"
+            : "Plan Activated"
+          : isEnterprise
+          ? "Enterprise — Customize Your Plan"
           : step === "payment"
           ? `Complete Payment — ${plan.name} Plan`
           : `${plan.name} Plan — Protocol Details`
       }
       maxWidth="max-w-2xl"
     >
-      {/* STEP 1: Full 16-Condition Plan Details + "Confirm & Continue to Pay" */}
-      {step === "protocols" && (
+      {/* STEP 1A: Enterprise Custom Plan Builder (in CounselCore UI style) */}
+      {step === "protocols" && isEnterprise && (
+        <div className="space-y-5">
+          <div className="pb-3 border-b border-slate-100">
+            <h3 className="text-base font-extrabold text-slate-900">
+              Build Your Enterprise Plan
+            </h3>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Customize your subscription limits and enterprise features based on your organization&apos;s hiring scale.
+            </p>
+          </div>
+
+          {/* 4 Numeric Quota Inputs */}
+          <div className="rounded-2xl border border-slate-200/80 divide-y divide-slate-100 bg-white">
+            {[
+              {
+                label: "Active Job & Project Listings",
+                hint: "Combined live openings",
+                value: entActivePosts,
+                min: 10,
+                onChange: setEntActivePosts,
+              },
+              {
+                label: "Monthly Applications",
+                hint: "Applicant intake capacity",
+                value: entApps,
+                min: 500,
+                onChange: setEntApps,
+              },
+              {
+                label: "Monthly Contact Credits",
+                hint: "Direct practitioner unlocks",
+                value: entCredits,
+                min: 50,
+                onChange: setEntCredits,
+              },
+              {
+                label: "Company Users",
+                hint: "Team seats & recruiters",
+                value: entUsers,
+                min: 1,
+                onChange: setEntUsers,
+              },
+            ].map((row) => (
+              <div
+                key={row.label}
+                className="flex items-center justify-between gap-4 px-4 py-3"
+              >
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-slate-800">{row.label}</p>
+                  <p className="text-[11px] text-slate-400">{row.hint}</p>
+                </div>
+                <input
+                  type="number"
+                  min={row.min}
+                  value={row.value}
+                  onChange={(e) => row.onChange(Number(e.target.value))}
+                  className="w-24 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-50 text-center text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:border-[#0055F6] focus:bg-white"
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* Add-on Toggles + Billing Cycle */}
+          <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-[#0055F6]/50 transition-all">
+                <span className="text-xs font-bold text-slate-800">API Integration</span>
+                <input
+                  type="checkbox"
+                  checked={entApi}
+                  onChange={(e) => setEntApi(e.target.checked)}
+                  className="w-4 h-4 accent-[#0055F6] rounded"
+                />
+              </label>
+
+              <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-white border border-slate-200/80 cursor-pointer hover:border-[#0055F6]/50 transition-all">
+                <span className="text-xs font-bold text-slate-800">Dedicated Support</span>
+                <input
+                  type="checkbox"
+                  checked={entSupport}
+                  onChange={(e) => setEntSupport(e.target.checked)}
+                  className="w-4 h-4 accent-[#0055F6] rounded"
+                />
+              </label>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 pt-1">
+              <span className="text-xs font-bold text-slate-600">Billing Cycle</span>
+              <div className="inline-flex items-center gap-1 p-1 rounded-full bg-white border border-slate-200">
+                <button
+                  type="button"
+                  onClick={() => setEntCycle("monthly")}
+                  className={`px-3.5 py-1 rounded-full text-xs font-bold transition-all ${
+                    entCycle === "monthly"
+                      ? "bg-[#0055F6] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Monthly
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEntCycle("annual")}
+                  className={`px-3.5 py-1 rounded-full text-xs font-bold transition-all ${
+                    entCycle === "annual"
+                      ? "bg-[#0055F6] text-white shadow-xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Annually
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Pending Quotation Footer */}
+          <div className="p-4 rounded-2xl border border-blue-100 bg-blue-50/40 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold text-slate-700">Subscription Price</p>
+              <p className="text-[11px] text-slate-500">
+                Custom enterprise pricing tailored by our team
+              </p>
+            </div>
+            <span className="px-3 py-1 rounded-full bg-white border border-blue-200 text-xs font-extrabold text-[#0055F6]">
+              Pending Quotation
+            </span>
+          </div>
+
+          <div className="flex items-center justify-end gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              onClick={handleCompleteActivation}
+              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
+            >
+              <span>Submit Quotation &amp; Activate Demo</span>
+              <ArrowRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* STEP 1B: Standard / Business / Basic 16-Condition Plan Details */}
+      {step === "protocols" && !isEnterprise && (
         <div className="space-y-5">
           <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
             <div>
@@ -116,7 +301,7 @@ export default function PlanCheckoutModal({
                 CounselCore {plan.name} ({billingCycle === "annual" ? "Annual" : "Monthly"})
               </p>
             </div>
-            {billingCycle === "annual" && !isFree && !isEnterprise && (
+            {billingCycle === "annual" && !isFree && (
               <span className="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
                 2 Months Free Included
               </span>
@@ -143,28 +328,26 @@ export default function PlanCheckoutModal({
             ))}
           </div>
 
-          {!isEnterprise && (
-            <div className="p-4 rounded-2xl border border-blue-100 bg-blue-50/40 space-y-1.5 text-xs">
-              <div className="flex justify-between text-slate-600 font-medium">
-                <span>
-                  {plan.name} Plan ({billingCycle === "annual" ? "Annual" : "Monthly"})
-                </span>
-                <span className="font-bold text-slate-900">
-                  ₹{basePrice.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="flex justify-between text-slate-600 font-medium">
-                <span>GST (18% Additional)</span>
-                <span className="font-bold text-slate-900">
-                  ₹{gstAmount.toLocaleString("en-IN")}
-                </span>
-              </div>
-              <div className="flex justify-between pt-1.5 border-t border-blue-200/70 text-sm font-black text-slate-900">
-                <span>Total Payable</span>
-                <span className="text-[#0055F6]">₹{totalAmount.toLocaleString("en-IN")}</span>
-              </div>
+          <div className="p-4 rounded-2xl border border-blue-100 bg-blue-50/40 space-y-1.5 text-xs">
+            <div className="flex justify-between text-slate-600 font-medium">
+              <span>
+                {plan.name} Plan ({billingCycle === "annual" ? "Annual" : "Monthly"})
+              </span>
+              <span className="font-bold text-slate-900">
+                ₹{basePrice.toLocaleString("en-IN")}
+              </span>
             </div>
-          )}
+            <div className="flex justify-between text-slate-600 font-medium">
+              <span>GST (18% Additional)</span>
+              <span className="font-bold text-slate-900">
+                ₹{gstAmount.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <div className="flex justify-between pt-1.5 border-t border-blue-200/70 text-sm font-black text-slate-900">
+              <span>Total Payable</span>
+              <span className="text-[#0055F6]">₹{totalAmount.toLocaleString("en-IN")}</span>
+            </div>
+          </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-1">
             <button
@@ -177,7 +360,7 @@ export default function PlanCheckoutModal({
             <button
               type="button"
               onClick={() => {
-                if (isFree || isEnterprise) {
+                if (isFree) {
                   handleCompleteActivation();
                 } else {
                   setStep("payment");
@@ -186,11 +369,7 @@ export default function PlanCheckoutModal({
               className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
             >
               <span>
-                {isFree
-                  ? "Confirm & Activate Free Plan"
-                  : isEnterprise
-                  ? "Confirm & Activate Enterprise Demo"
-                  : "Confirm & Continue to Pay"}
+                {isFree ? "Confirm & Activate Free Plan" : "Confirm & Continue to Pay"}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -303,7 +482,9 @@ export default function PlanCheckoutModal({
           <Loader2 className="w-10 h-10 text-[#0055F6] animate-spin" />
           <div>
             <p className="text-base font-extrabold text-slate-900">
-              Processing Payment &amp; Provisioning Protocols...
+              {isEnterprise
+                ? "Submitting Custom Quotation & Provisioning Enterprise..."
+                : "Processing Payment & Provisioning Protocols..."}
             </p>
             <p className="text-xs text-slate-500 mt-1">
               Applying {plan.name} plan limits to your Corporate Portal
@@ -324,11 +505,15 @@ export default function PlanCheckoutModal({
 
           <div className="space-y-1.5">
             <h3 className="text-xl font-black text-slate-900">
-              {plan.name} Plan Activated!
+              {isEnterprise
+                ? "Enterprise Quotation Submitted!"
+                : `${plan.name} Plan Activated!`}
             </h3>
             <p className="text-xs sm:text-sm text-slate-600 max-w-md">
-              Your organization is now running on the <strong>{plan.name}</strong> model.{" "}
-              {!isFree && !isEnterprise && "Your Tax Invoice has been added to Billing History."}
+              {isEnterprise
+                ? `Your custom Enterprise configuration (${entActivePosts} listings, ${entCredits} credits/mo, ${entUsers} users) has been saved & activated in demo mode.`
+                : `Your organization is now running on the ${plan.name} model.`}
+              {!isFree && !isEnterprise && " Your Tax Invoice has been added to Billing History."}
             </p>
           </div>
 
