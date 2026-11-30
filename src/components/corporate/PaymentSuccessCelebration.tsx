@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 interface PaymentSuccessCelebrationProps {
   isOpen: boolean;
@@ -38,6 +39,11 @@ export default function PaymentSuccessCelebration({
 }: PaymentSuccessCelebrationProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const circleRef = useRef<HTMLDivElement | null>(null);
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -144,11 +150,11 @@ export default function PaymentSuccessCelebration({
     };
   }, [isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || !mounted) return null;
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-white/95 backdrop-blur-md px-4"
+      className="fixed inset-0 w-screen h-dvh z-[9999] flex items-center justify-center bg-white px-4"
       role="dialog"
       aria-modal="true"
       aria-label="Payment Successful"
@@ -231,6 +237,7 @@ export default function PaymentSuccessCelebration({
           }
         }
       `}</style>
-    </div>
+    </div>,
+    document.body
   );
 }
