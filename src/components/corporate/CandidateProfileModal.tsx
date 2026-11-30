@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Modal from "@/components/common/Modal";
-import { CorporateProfessional } from "@/lib/corporateData";
+import { CorporateProfessional, consumeContactCredit } from "@/lib/corporateData";
 import {
   BadgeCheck,
   MapPin,
@@ -33,6 +33,7 @@ export default function CandidateProfileModal({
   showMatchScore = false,
 }: CandidateProfileModalProps) {
   const [interviewScheduled, setInterviewScheduled] = useState(false);
+  const [creditWarning, setCreditWarning] = useState("");
 
   if (!professional) return null;
 
@@ -43,6 +44,14 @@ export default function CandidateProfileModal({
     .slice(0, 2);
 
   const handleSchedule = () => {
+    const credit = consumeContactCredit();
+    if (!credit.allowed) {
+      setCreditWarning(
+        `Your ${credit.planName} plan Contact Credits (0/${credit.total}) are exhausted! Please upgrade or add credits on Subscriptions & Billing.`
+      );
+      return;
+    }
+    setCreditWarning("");
     setInterviewScheduled(true);
     if (onScheduleInterview) {
       onScheduleInterview(professional);
@@ -194,6 +203,11 @@ export default function CandidateProfileModal({
         </div>
 
         {/* Footer Actions */}
+        {creditWarning && (
+          <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+            {creditWarning}
+          </div>
+        )}
         <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
           <button
             type="button"

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Briefcase,
   FileText,
@@ -24,6 +25,7 @@ import {
   loadCorporateProfessionals,
   saveCorporateProfessionals,
   getApplicantsForJob,
+  canPostJobOrProject,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
 import PostJobModal from "@/components/corporate/PostJobModal";
@@ -32,6 +34,7 @@ import CandidateProfileModal from "@/components/corporate/CandidateProfileModal"
 import { formatDateDDMMMYYYY, formatRelativeOrDate } from "@/lib/dateUtils";
 
 export default function CorporateJobsPage() {
+  const router = useRouter();
   const { showToast } = useToast();
   const [jobs, setJobs] = useState<CorporateJob[]>([]);
   const [professionals, setProfessionals] = useState<CorporateProfessional[]>([]);
@@ -207,6 +210,15 @@ export default function CorporateJobsPage() {
 
         <button
           onClick={() => {
+            const check = canPostJobOrProject("job");
+            if (!check.allowed) {
+              showToast(
+                check.reason || "Upgrade your plan to post more jobs.",
+                "error"
+              );
+              router.push("/corporate/subscriptions");
+              return;
+            }
             setEditingJob(null);
             setIsPostModalOpen(true);
           }}

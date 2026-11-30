@@ -581,67 +581,179 @@ export const INITIAL_CORPORATE_PROJECTS: CorporateProject[] = [
 ];
 
 export const INITIAL_INVOICES: CorporateInvoice[] = [
-  { id: "INV-2026-1014", date: "Oct 14, 2026", amount: "₹14,999", status: "Paid", planName: "Professional Plan" },
-  { id: "INV-2026-0914", date: "Sep 14, 2026", amount: "₹14,999", status: "Paid", planName: "Professional Plan" },
-  { id: "INV-2026-0814", date: "Aug 14, 2026", amount: "₹14,999", status: "Paid", planName: "Professional Plan" },
+  { id: "INV-2026-1014", date: "14-Oct-2026", amount: "₹1,769", status: "Paid", planName: "Standard Plan (Monthly + 18% GST)" },
+  { id: "INV-2026-0914", date: "14-Sep-2026", amount: "₹1,769", status: "Paid", planName: "Standard Plan (Monthly + 18% GST)" },
 ];
 
+export type SubscriptionPlanId = "basic" | "standard" | "business" | "enterprise";
+export type BillingCycle = "monthly" | "annual";
+
 export interface SubscriptionPlanTier {
-  id: "starter" | "professional" | "business" | "enterprise";
+  id: SubscriptionPlanId;
   name: string;
-  price: string;
-  period: string;
-  features: string[];
+  tagline: string;
+  monthlyPrice: number | null;
+  annualPrice: number | null;
+  annualEffectiveMonthly: number | null;
+  activePostLimit: number;
+  projectPostingAllowed: boolean;
+  applicationsPerMonth: number;
+  contactCreditsPerMonth: number;
+  companyUsers: string;
+  candidateProfileViewing: "Limited" | "Full";
+  candidateSearch: "Basic" | "Standard" | "Advanced";
+  applicantFiltering: "Basic" | "Advanced";
+  candidateShortlisting: boolean;
+  hiringAnalytics: "Basic" | "Standard" | "Advanced" | "Custom";
+  downloadableReports: "None" | "Basic" | "Full";
+  featuredListings: "None" | "Paid Add-on" | "Custom";
+  apiIntegration: "None" | "Optional";
+  customerSupport: "Community" | "Standard" | "Priority" | "Dedicated";
   highlighted?: boolean;
+  features: string[];
 }
 
 export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
   {
-    id: "starter",
-    name: "Free",
-    price: "₹0",
-    period: "/mo",
-    features: ["5 Search Queries / day", "Browse Verified Profiles", "Basic Email Support"],
+    id: "basic",
+    name: "Basic",
+    tagline: "Free starter access for small teams",
+    monthlyPrice: 0,
+    annualPrice: 0,
+    annualEffectiveMonthly: 0,
+    activePostLimit: 1,
+    projectPostingAllowed: false,
+    applicationsPerMonth: 5,
+    contactCreditsPerMonth: 5,
+    companyUsers: "1",
+    candidateProfileViewing: "Limited",
+    candidateSearch: "Basic",
+    applicantFiltering: "Basic",
+    candidateShortlisting: true,
+    hiringAnalytics: "Basic",
+    downloadableReports: "None",
+    featuredListings: "None",
+    apiIntegration: "None",
+    customerSupport: "Community",
+    features: [
+      "1 Active Job Limit (No Project Posting)",
+      "5 Applications / Month",
+      "5 Contact Credits / Month",
+      "Limited Profile Viewing & Basic Search",
+    ],
   },
   {
-    id: "professional",
-    name: "Professional",
-    price: "₹14,999",
-    period: "/mo",
+    id: "standard",
+    name: "Standard",
+    tagline: "Ideal for growing corporate legal teams",
+    monthlyPrice: 1499,
+    annualPrice: 14990,
+    annualEffectiveMonthly: 1249,
+    activePostLimit: 3,
+    projectPostingAllowed: true,
+    applicationsPerMonth: 80,
+    contactCreditsPerMonth: 30,
+    companyUsers: "1",
+    candidateProfileViewing: "Full",
+    candidateSearch: "Standard",
+    applicantFiltering: "Advanced",
+    candidateShortlisting: true,
+    hiringAnalytics: "Standard",
+    downloadableReports: "Basic",
+    featuredListings: "Paid Add-on",
+    apiIntegration: "None",
+    customerSupport: "Standard",
     highlighted: true,
     features: [
-      "Unlimited Search Queries",
-      "20 Expert Interviews / mo",
-      "Priority Concierge Support",
-      "Full Analytics Export",
+      "3 Active Jobs & Projects (Combined)",
+      "Project Posting Unlocked",
+      "80 Applications & 30 Contact Credits / mo",
+      "Full Profiles & Advanced Filtering",
     ],
   },
   {
     id: "business",
     name: "Business",
-    price: "₹39,999",
-    period: "/mo",
+    tagline: "High-velocity hiring & priority support",
+    monthlyPrice: 3999,
+    annualPrice: 39990,
+    annualEffectiveMonthly: 3333,
+    activePostLimit: 10,
+    projectPostingAllowed: true,
+    applicationsPerMonth: 450,
+    contactCreditsPerMonth: 100,
+    companyUsers: "1",
+    candidateProfileViewing: "Full",
+    candidateSearch: "Advanced",
+    applicantFiltering: "Advanced",
+    candidateShortlisting: true,
+    hiringAnalytics: "Advanced",
+    downloadableReports: "Full",
+    featuredListings: "Paid Add-on",
+    apiIntegration: "None",
+    customerSupport: "Priority",
     features: [
-      "Everything in Professional",
-      "50 Expert Interviews / mo",
-      "Dedicated Account Manager",
-      "Custom API Integration",
+      "10 Active Jobs & Projects (Combined)",
+      "450 Applications & 100 Contact Credits / mo",
+      "Advanced Search & Hiring Analytics",
+      "Full Downloadable Reports & Priority Support",
     ],
   },
   {
     id: "enterprise",
     name: "Enterprise",
-    price: "Custom",
-    period: "",
-    features: ["Unlimited Everything", "White-glove Legal Concierge", "Multi-department SSO & SLA"],
+    tagline: "Custom scale, multi-user & API access",
+    monthlyPrice: null,
+    annualPrice: null,
+    annualEffectiveMonthly: null,
+    activePostLimit: 30,
+    projectPostingAllowed: true,
+    applicationsPerMonth: 2000,
+    contactCreditsPerMonth: 300,
+    companyUsers: "Custom",
+    candidateProfileViewing: "Full",
+    candidateSearch: "Advanced",
+    applicantFiltering: "Advanced",
+    candidateShortlisting: true,
+    hiringAnalytics: "Custom",
+    downloadableReports: "Full",
+    featuredListings: "Custom",
+    apiIntegration: "Optional",
+    customerSupport: "Dedicated",
+    features: [
+      "30 Active Jobs & Projects (Combined)",
+      "2,000 Applications & 300 Contact Credits / mo",
+      "Custom Company Users & Optional API",
+      "Dedicated Account Support",
+    ],
   },
 ];
+
+export interface CorporateSubscriptionState {
+  planId: SubscriptionPlanId;
+  billingCycle: BillingCycle;
+  activatedAt: string;
+  extraContactCredits: number;
+  usedContactCredits: number;
+  usedApplications: number;
+}
+
+export const DEFAULT_SUBSCRIPTION_STATE: CorporateSubscriptionState = {
+  planId: "basic",
+  billingCycle: "monthly",
+  activatedAt: new Date().toISOString(),
+  extraContactCredits: 0,
+  usedContactCredits: 0,
+  usedApplications: 0,
+};
 
 // Persistence Keys
 const CORP_PROS_KEY = "counselcore_corp_professionals_v1";
 const CORP_PROJECTS_KEY = "counselcore_corp_projects_v1";
 const CORP_JOBS_KEY = "counselcore_corp_jobs_v1";
 const CORP_PLAN_KEY = "counselcore_corp_plan_v1";
+const CORP_SUB_STATE_KEY = "counselcore_corp_sub_state_v1";
+const CORP_INVOICES_KEY = "counselcore_corp_invoices_v1";
 
 export const INITIAL_CORPORATE_JOBS: CorporateJob[] = [
   {
@@ -770,11 +882,11 @@ export function saveCorporateJobs(list: CorporateJob[]) {
 }
 
 export function loadCorporatePlan(): string {
-  if (typeof window === "undefined") return "";
+  if (typeof window === "undefined") return "basic";
   try {
-    return localStorage.getItem(CORP_PLAN_KEY) || "";
+    return localStorage.getItem(CORP_PLAN_KEY) || "basic";
   } catch {
-    return "";
+    return "basic";
   }
 }
 
@@ -843,17 +955,44 @@ export function getApplicantsForJob(
     .filter(Boolean) as CorporateProfessional[];
 }
 
-const CORP_INVOICES_KEY = "counselcore_corp_invoices_v1";
+export function getPlanSpec(planId: string): SubscriptionPlanTier {
+  return SUBSCRIPTION_PLANS.find((p) => p.id === planId) || SUBSCRIPTION_PLANS[0];
+}
+
+export function loadSubscriptionState(): CorporateSubscriptionState {
+  if (typeof window === "undefined") return DEFAULT_SUBSCRIPTION_STATE;
+  try {
+    const raw = localStorage.getItem(CORP_SUB_STATE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<CorporateSubscriptionState>;
+      return { ...DEFAULT_SUBSCRIPTION_STATE, ...parsed };
+    }
+  } catch {
+    // ignore
+  }
+  return DEFAULT_SUBSCRIPTION_STATE;
+}
+
+export function saveSubscriptionState(state: CorporateSubscriptionState) {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(CORP_SUB_STATE_KEY, JSON.stringify(state));
+    localStorage.setItem(CORP_PLAN_KEY, state.planId);
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
 
 export function loadCorporateInvoices(): CorporateInvoice[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return INITIAL_INVOICES;
   try {
     const raw = localStorage.getItem(CORP_INVOICES_KEY);
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
   }
-  return [];
+  return INITIAL_INVOICES;
 }
 
 export function saveCorporateInvoices(invoices: CorporateInvoice[]) {
@@ -864,4 +1003,86 @@ export function saveCorporateInvoices(invoices: CorporateInvoice[]) {
   } catch {
     // ignore
   }
+}
+
+export function addCorporateInvoice(invoice: CorporateInvoice) {
+  if (typeof window === "undefined") return;
+  try {
+    const current = loadCorporateInvoices();
+    const updated = [invoice, ...current];
+    localStorage.setItem(CORP_INVOICES_KEY, JSON.stringify(updated));
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function getCombinedActivePostCount(): number {
+  const projects = loadCorporateProjects().filter(
+    (p) => p.status === "Active" || p.status === "Reviewing"
+  ).length;
+  const jobs = loadCorporateJobs().filter((j) => j.status === "Active").length;
+  return projects + jobs;
+}
+
+export function canPostJobOrProject(type: "job" | "project"): {
+  allowed: boolean;
+  reason?: string;
+  currentCount: number;
+  limit: number;
+  planName: string;
+} {
+  const state = loadSubscriptionState();
+  const spec = getPlanSpec(state.planId);
+  const currentCount = getCombinedActivePostCount();
+
+  if (type === "project" && !spec.projectPostingAllowed) {
+    return {
+      allowed: false,
+      reason: `Project Posting is not included in the ${spec.name} (Free) plan. Upgrade to Standard or higher to post Legal Projects.`,
+      currentCount,
+      limit: spec.activePostLimit,
+      planName: spec.name,
+    };
+  }
+
+  if (currentCount >= spec.activePostLimit) {
+    return {
+      allowed: false,
+      reason: `You have reached your ${spec.name} plan limit of ${spec.activePostLimit} combined active Job & Project postings. Upgrade your plan to post more.`,
+      currentCount,
+      limit: spec.activePostLimit,
+      planName: spec.name,
+    };
+  }
+
+  return {
+    allowed: true,
+    currentCount,
+    limit: spec.activePostLimit,
+    planName: spec.name,
+  };
+}
+
+export function consumeContactCredit(): {
+  allowed: boolean;
+  remaining: number;
+  total: number;
+  planName: string;
+} {
+  const state = loadSubscriptionState();
+  const spec = getPlanSpec(state.planId);
+  const total = spec.contactCreditsPerMonth + state.extraContactCredits;
+  const remaining = Math.max(0, total - state.usedContactCredits);
+
+  if (remaining <= 0) {
+    return { allowed: false, remaining: 0, total, planName: spec.name };
+  }
+
+  const nextState: CorporateSubscriptionState = {
+    ...state,
+    usedContactCredits: state.usedContactCredits + 1,
+  };
+  saveSubscriptionState(nextState);
+  return { allowed: true, remaining: remaining - 1, total, planName: spec.name };
 }

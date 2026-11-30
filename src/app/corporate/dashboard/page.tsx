@@ -30,6 +30,7 @@ import {
   saveCorporateProjects,
   loadCorporateJobs,
   saveCorporateJobs,
+  canPostJobOrProject,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
@@ -97,6 +98,26 @@ export default function CorporateDashboardPage() {
     setJobs(updated);
     saveCorporateJobs(updated);
     showToast(`Job "${newJob.title}" ${newJob.status === "Draft" ? "saved as draft" : "published"}!`);
+  };
+
+  const openPostJobWithCheck = () => {
+    const check = canPostJobOrProject("job");
+    if (!check.allowed) {
+      showToast(check.reason || "Upgrade your subscription plan to post more jobs.", "error");
+      router.push("/corporate/subscriptions");
+      return;
+    }
+    setIsPostJobModalOpen(true);
+  };
+
+  const openPostProjectWithCheck = () => {
+    const check = canPostJobOrProject("project");
+    if (!check.allowed) {
+      showToast(check.reason || "Upgrade to Standard plan to unlock Project Posting.", "error");
+      router.push("/corporate/subscriptions");
+      return;
+    }
+    setIsPostModalOpen(true);
   };
 
   const activeProjectsList = projects.filter(
@@ -167,7 +188,7 @@ export default function CorporateDashboardPage() {
                 type="button"
                 onClick={() => {
                   setShowPostDropdown(false);
-                  setIsPostJobModalOpen(true);
+                  openPostJobWithCheck();
                 }}
                 className="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-[#0055F6] flex items-center gap-2.5 transition-colors"
               >
@@ -178,7 +199,7 @@ export default function CorporateDashboardPage() {
                 type="button"
                 onClick={() => {
                   setShowPostDropdown(false);
-                  setIsPostModalOpen(true);
+                  openPostProjectWithCheck();
                 }}
                 className="w-full px-4 py-2.5 text-left text-xs sm:text-sm font-bold text-slate-700 hover:bg-blue-50 hover:text-[#0055F6] flex items-center gap-2.5 transition-colors"
               >
@@ -340,7 +361,7 @@ export default function CorporateDashboardPage() {
 
           <div className="space-y-2.5">
             <button
-              onClick={() => setIsPostJobModalOpen(true)}
+              onClick={openPostJobWithCheck}
               className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50/70 hover:border-blue-200 transition-all group text-left"
             >
               <div className="flex items-center gap-3">
@@ -355,7 +376,7 @@ export default function CorporateDashboardPage() {
             </button>
 
             <button
-              onClick={() => setIsPostModalOpen(true)}
+              onClick={openPostProjectWithCheck}
               className="w-full flex items-center justify-between p-3.5 rounded-2xl border border-slate-100 bg-slate-50/70 hover:bg-blue-50/70 hover:border-blue-200 transition-all group text-left"
             >
               <div className="flex items-center gap-3">

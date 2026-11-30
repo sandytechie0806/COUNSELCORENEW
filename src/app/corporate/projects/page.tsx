@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import {
   Briefcase,
   FileText,
@@ -21,6 +22,7 @@ import {
   CorporateProject,
   loadCorporateProjects,
   saveCorporateProjects,
+  canPostJobOrProject,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
@@ -32,6 +34,7 @@ function formatPostedDateDDMMMYYYY(postedAt: string): string {
 }
 
 export default function CorporateProjectsPage() {
+  const router = useRouter();
   const { showToast } = useToast();
   const [projects, setProjects] = useState<CorporateProject[]>([]);
   const [activeTab, setActiveTab] = useState<"All" | "Active" | "Draft" | "Completed">("All");
@@ -183,7 +186,18 @@ export default function CorporateProjectsPage() {
           </div>
 
           <button
-            onClick={() => setIsPostModalOpen(true)}
+            onClick={() => {
+              const check = canPostJobOrProject("project");
+              if (!check.allowed) {
+                showToast(
+                  check.reason || "Upgrade to Standard plan to unlock Project Posting.",
+                  "error"
+                );
+                router.push("/corporate/subscriptions");
+                return;
+              }
+              setIsPostModalOpen(true);
+            }}
             className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all"
           >
             <Plus className="w-4 h-4" />
