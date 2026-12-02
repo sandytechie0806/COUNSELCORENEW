@@ -5,7 +5,6 @@ import Modal from "@/components/common/Modal";
 import { CorporateJob, CorporateProfessional } from "@/lib/corporateData";
 import { matchPercent } from "@/lib/matchUtils";
 import {
-  BadgeCheck,
   MapPin,
   Briefcase,
   Users,
@@ -146,9 +145,6 @@ export default function JobApplicantsModal({
                         <span className="font-extrabold text-slate-900 text-sm truncate">
                           {cand.name}
                         </span>
-                        {cand.verified && (
-                          <BadgeCheck className="w-4 h-4 text-[#0055F6] shrink-0" />
-                        )}
                         <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#0055F6] text-[10px] font-extrabold shrink-0">
                           Profile Match {cand.calculatedMatch}%
                         </span>

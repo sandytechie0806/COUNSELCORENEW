@@ -16,7 +16,6 @@ import {
   BarChart3,
   FilePlus2,
   FileText,
-  BadgeCheck,
   Filter,
   MoreHorizontal,
 } from "@/components/ui/Icons";
@@ -320,9 +319,6 @@ export default function CorporateDashboardPage() {
                         <h3 className="font-bold text-slate-900 text-sm truncate">
                           {cand.name}
                         </h3>
-                        {cand.verified && (
-                          <BadgeCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-                        )}
                       </div>
                       <p className="text-xs font-medium text-slate-500 truncate mt-0.5">
                         {cand.title}

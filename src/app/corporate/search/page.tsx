@@ -10,7 +10,6 @@ import {
   Calendar,
   IndianRupee,
   Bookmark,
-  BadgeCheck,
   ShieldCheck,
   ChevronLeft,
   ChevronRight,
@@ -244,9 +243,6 @@ function SearchProfessionalsContent() {
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
                             <h3 className="text-lg font-extrabold text-slate-900">{pro.name}</h3>
-                            {pro.verified && (
-                              <BadgeCheck className="w-4 h-4 text-[#0055F6]" />
-                            )}
                           </div>
                           <p className="text-xs font-bold text-[#0055F6] mt-0.5">
                             {pro.profession} • {pro.experienceYears} Years Exp.

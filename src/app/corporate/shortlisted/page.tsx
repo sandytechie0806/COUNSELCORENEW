@@ -10,7 +10,6 @@ import {
   LayoutGrid,
   List,
   ArrowRight,
-  BadgeCheck,
 } from "@/components/ui/Icons";
 import {
   CorporateProfessional,
@@ -246,7 +245,6 @@ export default function ShortlistedCandidatesPage() {
                         <h3 className="font-extrabold text-slate-900 group-hover:text-[#0055F6] transition-colors">
                           {cand.name}
                         </h3>
-                        {cand.verified && <BadgeCheck className="w-4 h-4 text-[#0055F6]" />}
                       </div>
                       <p className="text-xs font-medium text-slate-500">{cand.title}</p>
                     </div>
