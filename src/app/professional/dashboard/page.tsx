@@ -34,6 +34,9 @@ import {
 } from "@/lib/mockStore";
 import { validateDynamicProfile } from "@/lib/validation";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { useSimulatedLoading } from "@/hooks/useLoading";
+import { ProfessionalDashboardSkeleton } from "@/components/ui/skeleton";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 
 export default function ProfessionalDashboard() {
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
@@ -43,7 +46,7 @@ export default function ProfessionalDashboard() {
   const [billingSummary, setBillingSummary] = useState(getBillingSummary());
   const [projects, setProjects] = useState(getProjects());
   const [transactions, setTransactions] = useState(getTransactions());
-  const [isLoading, setIsLoading] = useState(true);
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     function refresh() {
@@ -54,13 +57,17 @@ export default function ProfessionalDashboard() {
       setBillingSummary(getBillingSummary());
       setProjects(getProjects());
       setTransactions(getTransactions());
-      setIsLoading(false);
+      setStoreReady(true);
     }
 
     refresh();
     window.addEventListener("counselcore_store_updated", refresh);
     return () => window.removeEventListener("counselcore_store_updated", refresh);
   }, []);
+
+  const isLoading = useSimulatedLoading("professional-dashboard", {
+    ready: storeReady,
+  });
 
   const professionalName = String(
     profile?.fullName || session?.user?.fullName || "Adv. Surya V"
@@ -187,18 +194,18 @@ export default function ProfessionalDashboard() {
     year: "numeric",
   });
 
+  if (isLoading) {
+    return <ProfessionalDashboardSkeleton />;
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
         <div>
-          {isLoading ? (
-            <div className="h-8 w-64 bg-slate-200 rounded-lg animate-pulse" />
-          ) : (
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-              Welcome back, {professionalName}
-            </h1>
-          )}
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            Welcome back, {professionalName}
+          </h1>
           <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
             Track your corporate advisory retainers, milestone approvals, and cleared payouts.
           </p>
@@ -266,13 +273,13 @@ export default function ProfessionalDashboard() {
 
             {/* Profile Identity Row */}
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center">
-                {photoUrl ? (
-                  <img src={photoUrl} alt="Avatar" className="w-full h-full object-cover" />
-                ) : (
-                  <User className="w-7 h-7 text-slate-400" />
-                )}
-              </div>
+              <ImageWithSkeleton
+                src={photoUrl}
+                alt="Avatar"
+                fallbackNode={<User className="w-7 h-7 text-slate-400" />}
+                containerClassName="relative w-14 h-14 rounded-2xl overflow-hidden bg-slate-100 border border-slate-200 shrink-0 flex items-center justify-center"
+                className="w-full h-full object-cover"
+              />
               <div className="min-w-0">
                 <h3 className="text-base sm:text-lg font-bold text-slate-900 truncate">
                   {professionalName}

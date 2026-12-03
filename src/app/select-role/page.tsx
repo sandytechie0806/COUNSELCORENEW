@@ -2,9 +2,9 @@
 
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { ArrowLeft, ArrowRight } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 
 export default function SelectRolePage() {
   return (
@@ -48,14 +48,15 @@ export default function SelectRolePage() {
             {/* Card Content */}
             <div className="space-y-4">
               {/* Building Image Container */}
-              <div className="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-100">
-                <Image
-                  src="/images/corporate-building.jpg"
-                  alt="Corporate Enterprise Office Building"
-                  fill
-                  className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
+              <ImageWithSkeleton
+                useNextImage
+                fill
+                src="/images/corporate-building.jpg"
+                alt="Corporate Enterprise Office Building"
+                fallbackText="CO"
+                containerClassName="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-100"
+                className="object-cover object-center group-hover:scale-105 transition-transform duration-300"
+              />
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
@@ -87,14 +88,15 @@ export default function SelectRolePage() {
             {/* Card Content */}
             <div className="space-y-4">
               {/* Professional Team Image Container */}
-              <div className="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-100">
-                <Image
-                  src="/images/professional-team.png"
-                  alt="Legal and Financial Professionals Team"
-                  fill
-                  className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
-                />
-              </div>
+              <ImageWithSkeleton
+                useNextImage
+                fill
+                src="/images/professional-team.png"
+                alt="Legal and Financial Professionals Team"
+                fallbackText="PR"
+                containerClassName="relative w-full h-44 sm:h-48 rounded-xl overflow-hidden bg-slate-100 border border-slate-100"
+                className="object-cover object-top group-hover:scale-105 transition-transform duration-300"
+              />
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">

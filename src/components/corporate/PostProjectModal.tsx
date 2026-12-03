@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
 import { CorporateProject } from "@/lib/corporateData";
 import { PlusCircle } from "@/components/ui/Icons";
+import { useAsyncAction } from "@/hooks/useLoading";
+import ActionButton from "@/components/ui/ActionButton";
 
 function formatDateDDMMMYYYY(date = new Date()): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -54,54 +56,61 @@ export default function PostProjectModal({
     }
   }, [editingProject, isOpen]);
 
+  const { run: submitProjectAsync, pending: isSubmitting } = useAsyncAction(
+    async () => {
+      const formattedDate = formatDateDDMMMYYYY();
+
+      if (editingProject && onUpdateProject) {
+        onUpdateProject({
+          ...editingProject,
+          title: title.trim(),
+          category,
+          description: description.trim(),
+          status:
+            editingProject.status === "Reviewing" ||
+            editingProject.status === "Completed"
+              ? editingProject.status
+              : status,
+          budgetRange: budgetRange.trim(),
+          postedAt:
+            editingProject.status === "Draft" && status === "Active"
+              ? `Posted ${formattedDate}`
+              : editingProject.postedAt,
+        });
+        onClose();
+        return;
+      }
+
+      const newProject: CorporateProject = {
+        id: `LP-${Math.floor(9022 + Math.random() * 900)}`,
+        title: title.trim(),
+        category,
+        description: description.trim(),
+        status,
+        budgetRange: budgetRange.trim(),
+        postedAt:
+          status === "Draft" ? `Saved ${formattedDate}` : `Posted ${formattedDate}`,
+        proposalsCount: 0,
+        unreadProposals: 0,
+        proposals: [],
+      };
+
+      onCreateProject(newProject);
+      setTitle("");
+      setBudgetRange("");
+      setDescription("");
+      setError("");
+      onClose();
+    }
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !budgetRange.trim() || !description.trim()) {
       setError("Please fill in the project title, budget range, and scope description.");
       return;
     }
-
-    const formattedDate = formatDateDDMMMYYYY();
-
-    if (editingProject && onUpdateProject) {
-      onUpdateProject({
-        ...editingProject,
-        title: title.trim(),
-        category,
-        description: description.trim(),
-        status:
-          editingProject.status === "Reviewing" || editingProject.status === "Completed"
-            ? editingProject.status
-            : status,
-        budgetRange: budgetRange.trim(),
-        postedAt:
-          editingProject.status === "Draft" && status === "Active"
-            ? `Posted ${formattedDate}`
-            : editingProject.postedAt,
-      });
-      onClose();
-      return;
-    }
-
-    const newProject: CorporateProject = {
-      id: `LP-${Math.floor(9022 + Math.random() * 900)}`,
-      title: title.trim(),
-      category,
-      description: description.trim(),
-      status,
-      budgetRange: budgetRange.trim(),
-      postedAt: status === "Draft" ? `Saved ${formattedDate}` : `Posted ${formattedDate}`,
-      proposalsCount: 0,
-      unreadProposals: 0,
-      proposals: [],
-    };
-
-    onCreateProject(newProject);
-    setTitle("");
-    setBudgetRange("");
-    setDescription("");
-    setError("");
-    onClose();
+    void submitProjectAsync();
   };
 
   return (
@@ -203,9 +212,17 @@ export default function PostProjectModal({
             </button>
           </div>
 
-          <button
+          <ActionButton
             type="submit"
-            className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all"
+            pending={isSubmitting}
+            pendingLabel={
+              editingProject
+                ? "Saving..."
+                : status === "Draft"
+                ? "Saving Draft..."
+                : "Publishing..."
+            }
+            className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-80"
           >
             <PlusCircle className="w-4 h-4" />
             <span>
@@ -215,7 +232,7 @@ export default function PostProjectModal({
                 ? "Save Draft"
                 : "Publish Project"}
             </span>
-          </button>
+          </ActionButton>
         </div>
       </form>
     </Modal>

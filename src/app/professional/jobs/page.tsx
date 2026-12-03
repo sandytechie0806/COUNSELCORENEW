@@ -35,6 +35,18 @@ import { useToast } from "@/components/ui/Toast";
 import Modal from "@/components/ui/Modal";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
+import {
+  useSimulatedLoading,
+  useLoadingOnChange,
+  useAsyncAction,
+} from "@/hooks/useLoading";
+import { FILTER_LOAD_MS } from "@/lib/loading";
+import {
+  ProfessionalJobsSkeleton,
+  JobCardSkeleton,
+  Skeleton,
+} from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 const PRACTICE_AREAS = [
   "Corporate Law",
@@ -84,7 +96,7 @@ export default function JobsPage() {
   const [expectedPay, setExpectedPay] = useState("");
   const [coverNote, setCoverNote] = useState("");
   const [resumeName, setResumeName] = useState("");
-  const [isSubmittingApply, setIsSubmittingApply] = useState(false);
+  const [storeReady, setStoreReady] = useState(false);
 
   // Load jobs and sync with store
   useEffect(() => {
@@ -106,12 +118,58 @@ export default function JobsPage() {
         setApplicantName(session.user.fullName || "");
         setApplicantEmail(session.user.email || "");
       }
+      setStoreReady(true);
     }
 
     loadData();
     window.addEventListener("counselcore_store_updated", loadData);
     return () => window.removeEventListener("counselcore_store_updated", loadData);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("professional-jobs", {
+    ready: storeReady,
+  });
+  const isFiltering = useLoadingOnChange(
+    [
+      keyword,
+      locationQuery,
+      sortBy,
+      selectedPracticeAreas,
+      selectedWorkModes,
+      selectedEmploymentTypes,
+      selectedExperience,
+    ],
+    FILTER_LOAD_MS,
+    250
+  );
+  const { run: handleLoadMore, pending: isLoadingMore } = useAsyncAction(
+    async () => {
+      setVisibleCount((prev) => prev + 10);
+    },
+    FILTER_LOAD_MS
+  );
+  const { run: runApplySubmit, pending: isSubmittingApply } = useAsyncAction(
+    async () => {
+      if (!selectedJobForApply) return;
+      addApplication({
+        type: "job",
+        listingId: selectedJobForApply.id,
+        title: selectedJobForApply.title,
+        company: selectedJobForApply.company || selectedJobForApply.corporateName || "",
+        corporateName: selectedJobForApply.corporateName || selectedJobForApply.company,
+        practiceArea: selectedJobForApply.practiceArea,
+        location: selectedJobForApply.location,
+        status: "Applied",
+        appliedDate: new Date().toISOString(),
+        proposedAmount: expectedPay || selectedJobForApply.salaryRange,
+        notes: coverNote ? `Cover Note: ${coverNote}` : undefined,
+      });
+
+      setAppliedJobIds((prev) => [...prev, selectedJobForApply.id]);
+      setSelectedJobForApply(null);
+      showToast("Application submitted successfully to corporate HR!", "success");
+    }
+  );
 
   const handleToggleSave = (jobId: string, e: React.MouseEvent) => {
     e.preventDefault();
@@ -138,28 +196,7 @@ export default function JobsPage() {
   const handleSubmitApply = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedJobForApply) return;
-    setIsSubmittingApply(true);
-
-    setTimeout(() => {
-      addApplication({
-        type: "job",
-        listingId: selectedJobForApply.id,
-        title: selectedJobForApply.title,
-        company: selectedJobForApply.company || selectedJobForApply.corporateName || "",
-        corporateName: selectedJobForApply.corporateName || selectedJobForApply.company,
-        practiceArea: selectedJobForApply.practiceArea,
-        location: selectedJobForApply.location,
-        status: "Applied",
-        appliedDate: new Date().toISOString(),
-        proposedAmount: expectedPay || selectedJobForApply.salaryRange,
-        notes: coverNote ? `Cover Note: ${coverNote}` : undefined,
-      });
-
-      setAppliedJobIds((prev) => [...prev, selectedJobForApply.id]);
-      setIsSubmittingApply(false);
-      setSelectedJobForApply(null);
-      showToast("Application submitted successfully to corporate HR!", "success");
-    }, 400);
+    void runApplySubmit();
   };
 
   const clearAllFilters = () => {
@@ -264,6 +301,10 @@ export default function JobsPage() {
   }, [filteredJobs, sortBy]);
 
   const displayedJobs = sortedJobs.slice(0, visibleCount);
+
+  if (isPageLoading) {
+    return <ProfessionalJobsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -418,7 +459,13 @@ export default function JobsPage() {
           {/* Top Results Bar */}
           <div className="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-3.5 px-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div className="text-xs sm:text-sm font-semibold text-slate-600">
-              Showing <strong className="text-slate-900">{filteredJobs.length}</strong> verified corporate openings
+              {isFiltering ? (
+                <Skeleton variant="text" className="h-4 w-48" />
+              ) : (
+                <>
+                  Showing <strong className="text-slate-900">{filteredJobs.length}</strong> verified corporate openings
+                </>
+              )}
             </div>
 
             <div className="flex items-center gap-2 text-xs">
@@ -436,7 +483,14 @@ export default function JobsPage() {
           </div>
 
           {/* Job Cards */}
-          {displayedJobs.length === 0 ? (
+          {isFiltering ? (
+            <div role="status" aria-busy="true" className="space-y-3.5">
+              <span className="sr-only">Loading</span>
+              <JobCardSkeleton variant="professional" />
+              <JobCardSkeleton variant="professional" />
+              <JobCardSkeleton variant="professional" />
+            </div>
+          ) : displayedJobs.length === 0 ? (
             <EmptyState
               title="No matching job openings found"
               description="Try adjusting your keyword, location query, or filters to discover relevant opportunities."
@@ -565,15 +619,28 @@ export default function JobsPage() {
           )}
 
           {/* Pagination / Load More */}
-          {filteredJobs.length > visibleCount && (
-            <div className="text-center pt-4">
-              <button
-                type="button"
-                onClick={() => setVisibleCount((prev) => prev + 10)}
-                className="px-6 py-2.5 rounded-full border border-slate-300 hover:bg-white text-slate-700 text-xs font-bold shadow-2xs hover:shadow-sm transition-all"
-              >
-                Load More Openings ({filteredJobs.length - visibleCount} remaining)
-              </button>
+          {!isFiltering && filteredJobs.length > visibleCount && (
+            <div className="space-y-3.5 pt-2">
+              {isLoadingMore && (
+                <div role="status" aria-busy="true" className="space-y-3.5">
+                  <span className="sr-only">Loading</span>
+                  <JobCardSkeleton variant="professional" />
+                  <JobCardSkeleton variant="professional" />
+                  <JobCardSkeleton variant="professional" />
+                </div>
+              )}
+              <div className="text-center pt-2">
+                <ActionButton
+                  type="button"
+                  pending={isLoadingMore}
+                  pendingLabel="Loading openings..."
+                  shimmerVariant="light"
+                  onClick={() => void handleLoadMore()}
+                  className="px-6 py-2.5 rounded-full border border-slate-300 hover:bg-white text-slate-700 text-xs font-bold shadow-2xs hover:shadow-sm transition-all disabled:opacity-80"
+                >
+                  Load More Openings ({filteredJobs.length - visibleCount} remaining)
+                </ActionButton>
+              </div>
             </div>
           )}
       </div>
@@ -810,13 +877,14 @@ export default function JobsPage() {
               >
                 Cancel
               </button>
-              <button
+              <ActionButton
                 type="submit"
-                disabled={isSubmittingApply}
-                className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-50"
+                pending={isSubmittingApply}
+                pendingLabel="Submitting..."
+                className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-80"
               >
-                {isSubmittingApply ? "Submitting..." : "Submit Application"}
-              </button>
+                Submit Application
+              </ActionButton>
             </div>
           </form>
         )}

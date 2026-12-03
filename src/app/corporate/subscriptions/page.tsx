@@ -31,6 +31,13 @@ import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 import PlanCheckoutModal from "@/components/corporate/PlanCheckoutModal";
+import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
+import { MODAL_LOAD_MS } from "@/lib/loading";
+import {
+  CorporateSubscriptionsSkeleton,
+  ModalBodySkeleton,
+} from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 function formatInvoiceDate(date = new Date()): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -51,6 +58,7 @@ export default function CorporateSubscriptionsPage() {
     email: "billing@company.com",
     gstNumber: "",
   });
+  const [storeReady, setStoreReady] = useState(false);
 
   const syncAll = () => {
     const loaded = loadSubscriptionState();
@@ -58,6 +66,7 @@ export default function CorporateSubscriptionsPage() {
     setBillingCycle(loaded.billingCycle);
     setInvoices(loadCorporateInvoices());
     setCombinedActivePosts(getCombinedActivePostCount());
+    setStoreReady(true);
   };
 
   useEffect(() => {
@@ -74,6 +83,19 @@ export default function CorporateSubscriptionsPage() {
     window.addEventListener("counselcore_corporate_updated", syncAll);
     return () => window.removeEventListener("counselcore_corporate_updated", syncAll);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-subscriptions", {
+    ready: storeReady,
+  });
+  const isInvoiceLoading = useSimulatedLoading(selectedInvoice?.id || "none", {
+    ms: MODAL_LOAD_MS,
+    ready: Boolean(selectedInvoice),
+  });
+  const { run: handleSendEmailInvoice, pending: isSendingEmail } = useAsyncAction(
+    async (invoiceId: string) => {
+      showToast(`Invoice ${invoiceId} sent to ${corpDetails.email}!`);
+    }
+  );
 
   const currentPlan = getPlanSpec(subState.planId);
 
@@ -139,6 +161,10 @@ export default function CorporateSubscriptionsPage() {
     setSubState(nextState);
     showToast("10 Extra Contact Credits added to your account!");
   };
+
+  if (isPageLoading) {
+    return <CorporateSubscriptionsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -504,8 +530,11 @@ export default function CorporateSubscriptionsPage() {
         title="Subscription Tax Invoice"
         maxWidth="max-w-2xl"
       >
-        {selectedInvoice && (
-          <div className="space-y-6">
+        {selectedInvoice &&
+          (isInvoiceLoading ? (
+            <ModalBodySkeleton rows={4} />
+          ) : (
+            <div className="space-y-6">
             <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl space-y-6 text-slate-900">
               <div className="flex items-start justify-between pb-4 border-b border-slate-200">
                 <div>
@@ -601,16 +630,17 @@ export default function CorporateSubscriptionsPage() {
               >
                 Close
               </button>
-              <button
+              <ActionButton
                 type="button"
-                onClick={() =>
-                  showToast(`Invoice ${selectedInvoice.id} sent to ${corpDetails.email}!`)
-                }
-                className="px-4 py-2 rounded-full border border-blue-200 bg-blue-50 text-[#0055F6] hover:bg-blue-100 text-xs font-bold flex items-center gap-1.5"
+                pending={isSendingEmail}
+                pendingLabel="Sending..."
+                shimmerVariant="light"
+                onClick={() => void handleSendEmailInvoice(selectedInvoice.id)}
+                className="px-4 py-2 rounded-full border border-blue-200 bg-blue-50 text-[#0055F6] hover:bg-blue-100 text-xs font-bold flex items-center gap-1.5 disabled:opacity-80"
               >
                 <Mail className="w-3.5 h-3.5" />
                 <span>Send to Email</span>
-              </button>
+              </ActionButton>
               <button
                 type="button"
                 onClick={() => window.print()}
@@ -620,8 +650,8 @@ export default function CorporateSubscriptionsPage() {
                 <span>Print / Save PDF</span>
               </button>
             </div>
-          </div>
-        )}
+            </div>
+          ))}
       </Modal>
     </div>
   );

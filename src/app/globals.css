@@ -71,3 +71,107 @@
   background: #94a3b8;
 }
 
+/* Shimmer Skeleton System (Pure CSS) */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(226, 232, 240, 0.7);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.65),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.skeleton-on-dark {
+  position: relative;
+  overflow: hidden;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.skeleton-on-dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.25),
+    transparent
+  );
+  animation: skeleton-shimmer 1.4s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.btn-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.28),
+    transparent
+  );
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+.btn-shimmer-light {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-shimmer-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(148, 163, 184, 0.28),
+    transparent
+  );
+  animation: skeleton-shimmer 1.2s ease-in-out infinite;
+  will-change: transform;
+  pointer-events: none;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after,
+  .skeleton-on-dark::after,
+  .btn-shimmer::after,
+  .btn-shimmer-light::after {
+    animation: none;
+    display: none;
+  }
+}
+
+

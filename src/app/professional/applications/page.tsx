@@ -27,6 +27,12 @@ import Modal from "@/components/ui/Modal";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusBadge from "@/components/ui/StatusBadge";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { FILTER_LOAD_MS, SECTION_LOAD_MS } from "@/lib/loading";
+import {
+  ProfessionalApplicationsSkeleton,
+  ApplicationCardSkeleton,
+} from "@/components/ui/skeleton";
 
 export default function ProfessionalApplicationsPage() {
   const { showToast } = useToast();
@@ -43,15 +49,27 @@ export default function ProfessionalApplicationsPage() {
 
   // Withdraw Confirmation Modal
   const [appToWithdraw, setAppToWithdraw] = useState<Application | null>(null);
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     function loadData() {
       setApplications(getApplications());
+      setStoreReady(true);
     }
     loadData();
     window.addEventListener("counselcore_store_updated", loadData);
     return () => window.removeEventListener("counselcore_store_updated", loadData);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("professional-applications", {
+    ready: storeReady,
+  });
+  const isTabLoading = useLoadingOnChange([activeTab], SECTION_LOAD_MS, 0);
+  const isFiltering = useLoadingOnChange(
+    [searchQuery, statusFilter, sortBy],
+    FILTER_LOAD_MS,
+    250
+  );
 
   const jobApplications = useMemo(
     () => applications.filter((a) => a.type === "job"),
@@ -109,6 +127,10 @@ export default function ProfessionalApplicationsPage() {
     if (stepIndex === currentStep) return "active";
     return "pending";
   };
+
+  if (isPageLoading) {
+    return <ProfessionalApplicationsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -209,7 +231,14 @@ export default function ProfessionalApplicationsPage() {
       </div>
 
       {/* Applications List */}
-      {filteredApps.length === 0 ? (
+      {isTabLoading || isFiltering ? (
+        <div role="status" aria-busy="true" className="space-y-3.5">
+          <span className="sr-only">Loading</span>
+          <ApplicationCardSkeleton />
+          <ApplicationCardSkeleton />
+          <ApplicationCardSkeleton />
+        </div>
+      ) : filteredApps.length === 0 ? (
         <EmptyState
           title={`No ${activeTab === "job" ? "job applications" : "project proposals"} found`}
           description={

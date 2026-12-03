@@ -14,10 +14,14 @@ import {
   ArrowLeft,
   Check,
   ShieldCheck,
-  Loader2,
   KeyRound,
   FileCheck2,
 } from "@/components/ui/Icons";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { ACTION_MS, SECTION_LOAD_MS, delayMock } from "@/lib/loading";
+import { OnboardingProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import ActionButton from "@/components/ui/ActionButton";
 import {
   validateDynamicProfile,
   cleanRoleSpecificData,
@@ -63,6 +67,7 @@ export default function OnboardingProfilePage() {
   });
 
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
+  const [storeReady, setStoreReady] = useState(false);
 
   // Prefill session credentials if available
   useEffect(() => {
@@ -75,7 +80,13 @@ export default function OnboardingProfilePage() {
         isEmailVerified: true,
       }));
     }
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("onboarding-profile", {
+    ready: storeReady,
+  });
+  const isTabLoading = useLoadingOnChange([currentTab], SECTION_LOAD_MS, 0);
 
   // Dynamic validation for the selected role
   const validationResult = useMemo(() => {
@@ -301,6 +312,7 @@ export default function OnboardingProfilePage() {
       // Final submission: Strict dynamic role validation & persistence
       setIsSubmitting(true);
       try {
+        await delayMock(ACTION_MS);
         const cleanedData = cleanRoleSpecificData(formData, formData.role);
 
         // 1. Submit to server validation & save route
@@ -383,6 +395,10 @@ export default function OnboardingProfilePage() {
     setOtpInput("");
   };
 
+  if (isPageLoading) {
+    return <OnboardingProfileSkeleton />;
+  }
+
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Full Width Clean Top Navbar */}
@@ -439,13 +455,13 @@ export default function OnboardingProfilePage() {
             </svg>
 
             {/* Inner Avatar Picture */}
-            <div className="absolute inset-0 m-auto w-20 h-20 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center">
-              {formData.photoUrl ? (
-                <img src={formData.photoUrl} alt="Avatar" className="w-full h-full object-cover" />
-              ) : (
-                <User className="w-8 h-8 text-slate-300" />
-              )}
-            </div>
+            <ImageWithSkeleton
+              src={formData.photoUrl}
+              alt="Avatar"
+              fallbackNode={<User className="w-8 h-8 text-slate-300" />}
+              containerClassName="relative inset-0 m-auto w-20 h-20 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center"
+              className="w-full h-full object-cover"
+            />
 
             {/* Camera Upload Button */}
             <label
@@ -553,17 +569,24 @@ export default function OnboardingProfilePage() {
         </div>
 
         {/* Dynamic Role Form */}
-        <RoleFieldsForm
-          currentTab={currentTab}
-          formData={formData}
-          fieldErrors={fieldErrors}
-          onChangeRole={handleRoleChange}
-          onFieldChange={handleFieldChange}
-          onMultipleFieldsChange={handleMultipleFieldsChange}
-          onPhotoUpload={handlePhotoUpload}
-          onUsePresetPhoto={handleUsePresetPhoto}
-          onOpenVerify={openVerificationModal}
-        />
+        {isTabLoading ? (
+          <div role="status" aria-busy="true" className="py-4">
+            <span className="sr-only">Loading</span>
+            <FormSkeleton fields={6} columns={2} />
+          </div>
+        ) : (
+          <RoleFieldsForm
+            currentTab={currentTab}
+            formData={formData}
+            fieldErrors={fieldErrors}
+            onChangeRole={handleRoleChange}
+            onFieldChange={handleFieldChange}
+            onMultipleFieldsChange={handleMultipleFieldsChange}
+            onPhotoUpload={handlePhotoUpload}
+            onUsePresetPhoto={handleUsePresetPhoto}
+            onOpenVerify={openVerificationModal}
+          />
+        )}
 
         {/* Navigation Action Buttons Footer */}
         <div className="pt-6 border-t border-slate-100 flex items-center justify-between gap-3">
@@ -601,18 +624,14 @@ export default function OnboardingProfilePage() {
             </Link>
           )}
 
-          <button
+          <ActionButton
             type="button"
             onClick={handleNext}
-            disabled={isSubmitting}
-            className="px-5 sm:px-8 py-3 sm:py-3.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-blue-500/20 flex items-center gap-1.5 sm:gap-2 disabled:opacity-50 shrink-0"
+            pending={isSubmitting}
+            pendingLabel="Validating & Saving..."
+            className="px-5 sm:px-8 py-3 sm:py-3.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-blue-500/20 flex items-center gap-1.5 sm:gap-2 disabled:opacity-80 shrink-0"
           >
-            {isSubmitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Validating & Saving...</span>
-              </>
-            ) : currentTab === 3 ? (
+            {currentTab === 3 ? (
               <>
                 <span>Save & Continue to Terms</span>
                 <ArrowRight className="w-4 h-4" />
@@ -623,7 +642,7 @@ export default function OnboardingProfilePage() {
                 <ArrowRight className="w-4 h-4" />
               </>
             )}
-          </button>
+          </ActionButton>
         </div>
       </main>
 

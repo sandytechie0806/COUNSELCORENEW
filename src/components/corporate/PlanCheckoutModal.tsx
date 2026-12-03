@@ -13,12 +13,13 @@ import {
   X,
   CreditCard,
   ShieldCheck,
-  Loader2,
   Lock,
   ArrowRight,
   ArrowLeft,
 } from "@/components/ui/Icons";
 import PaymentSuccessCelebration from "@/components/corporate/PaymentSuccessCelebration";
+import { ModalBodySkeleton } from "@/components/ui/skeleton";
+import { ACTION_MS, getLatencyMs } from "@/lib/loading";
 
 interface PlanCheckoutModalProps {
   isOpen: boolean;
@@ -118,7 +119,7 @@ export default function PlanCheckoutModal({
         customConfig
       );
       setStep("success");
-    }, 900);
+    }, getLatencyMs(ACTION_MS));
   };
 
   const handlePaySubmit = (e: React.FormEvent) => {
@@ -494,9 +495,9 @@ export default function PlanCheckoutModal({
 
       {/* STEP 3: Processing */}
       {step === "processing" && (
-        <div className="py-12 flex flex-col items-center justify-center text-center space-y-4">
-          <Loader2 className="w-10 h-10 text-[#0055F6] animate-spin" />
-          <div>
+        <div className="py-6 space-y-5">
+          <ModalBodySkeleton rows={2} />
+          <div className="text-center">
             <p className="text-base font-extrabold text-slate-900">
               {isEnterprise
                 ? "Submitting Custom Quotation & Provisioning Enterprise..."

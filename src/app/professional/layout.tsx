@@ -1,18 +1,42 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import ProfessionalSidebar from "@/components/professional/Sidebar";
 import ProfessionalHeader from "@/components/professional/Header";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
 import { getSession } from "@/lib/mockStore";
-import { Loader2 } from "@/components/ui/Icons";
+import {
+  ProfessionalDashboardSkeleton,
+  ProfessionalJobsSkeleton,
+  ProfessionalJobDetailSkeleton,
+  ProfessionalProjectsSkeleton,
+  ProfessionalApplicationsSkeleton,
+  ProfessionalBillingSkeleton,
+  ProfessionalSupportSkeleton,
+  ProfessionalVerificationSkeleton,
+  ProfessionalProfileSkeleton,
+} from "@/components/ui/skeleton";
+
+function renderProfessionalRouteSkeleton(pathname: string | null) {
+  if (!pathname) return <ProfessionalDashboardSkeleton />;
+  if (pathname.startsWith("/professional/jobs/")) return <ProfessionalJobDetailSkeleton />;
+  if (pathname.startsWith("/professional/jobs")) return <ProfessionalJobsSkeleton />;
+  if (pathname.startsWith("/professional/projects")) return <ProfessionalProjectsSkeleton />;
+  if (pathname.startsWith("/professional/applications")) return <ProfessionalApplicationsSkeleton />;
+  if (pathname.startsWith("/professional/billing")) return <ProfessionalBillingSkeleton />;
+  if (pathname.startsWith("/professional/support")) return <ProfessionalSupportSkeleton />;
+  if (pathname.startsWith("/professional/verification")) return <ProfessionalVerificationSkeleton />;
+  if (pathname.startsWith("/professional/profile")) return <ProfessionalProfileSkeleton />;
+  return <ProfessionalDashboardSkeleton />;
+}
 
 export default function ProfessionalLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const router = useRouter();
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isCompliant, setIsCompliant] = useState(false);
@@ -66,18 +90,7 @@ export default function ProfessionalLayout({
     verifyCompliance();
   }, [router]);
 
-  if (isCheckingCompliance) {
-    return (
-      <div className="h-[100dvh] min-h-[100dvh] w-full overflow-hidden overscroll-none bg-[#F8FAFD] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <Loader2 className="w-8 h-8 animate-spin text-[#0055F6]" />
-          <span className="text-sm font-semibold">Verifying account compliance...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isCompliant) {
+  if (!isCheckingCompliance && !isCompliant) {
     return null;
   }
 
@@ -95,7 +108,9 @@ export default function ProfessionalLayout({
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
-        <main className="p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20">{children}</main>
+        <main className="p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20">
+          {isCheckingCompliance ? renderProfessionalRouteSkeleton(pathname) : children}
+        </main>
       </div>
     </div>
   );

@@ -19,6 +19,12 @@ import {
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { FILTER_LOAD_MS } from "@/lib/loading";
+import {
+  CorporateShortlistedSkeleton,
+  ProfessionalCardSkeleton,
+} from "@/components/ui/skeleton";
 
 const STATUS_BADGE_MAP: Record<ShortlistStatus, string> = {
   Shortlisted: "bg-[#0055F6] text-white",
@@ -36,10 +42,19 @@ export default function ShortlistedCandidatesPage() {
   const [statusFilter, setStatusFilter] = useState<"All" | ShortlistStatus>("All");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     setProfessionals(loadCorporateProfessionals());
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-shortlisted", { ready: storeReady });
+  const isFiltering = useLoadingOnChange(
+    [searchTerm, professionFilter, statusFilter],
+    FILTER_LOAD_MS,
+    250
+  );
 
   const shortlisted = useMemo(() => {
     return professionals
@@ -104,6 +119,10 @@ export default function ShortlistedCandidatesPage() {
     handleRemoveFromShortlist(id);
     setSelectedCandidate(null);
   };
+
+  if (isPageLoading) {
+    return <CorporateShortlistedSkeleton />;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -219,7 +238,16 @@ export default function ShortlistedCandidatesPage() {
             : "space-y-4"
         }
       >
-        {shortlisted.map((cand) => {
+        {isFiltering ? (
+          <>
+            <ProfessionalCardSkeleton compact={viewMode === "grid"} />
+            <ProfessionalCardSkeleton compact={viewMode === "grid"} />
+            <ProfessionalCardSkeleton compact={viewMode === "grid"} />
+            <ProfessionalCardSkeleton compact={viewMode === "grid"} />
+            <ProfessionalCardSkeleton compact={viewMode === "grid"} />
+            <ProfessionalCardSkeleton compact={viewMode === "grid"} />
+          </>
+        ) : shortlisted.map((cand) => {
           const initials = cand.name
             .split(" ")
             .map((n) => n[0])

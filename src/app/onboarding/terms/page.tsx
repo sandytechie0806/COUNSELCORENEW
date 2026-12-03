@@ -16,10 +16,13 @@ import {
   Building2,
   CheckCircle2,
   AlertCircle,
-  Loader2,
 } from "@/components/ui/Icons";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
 import WelcomeSuccessModal from "@/components/common/WelcomeSuccessModal";
+import { useSimulatedLoading } from "@/hooks/useLoading";
+import { ACTION_MS, delayMock } from "@/lib/loading";
+import { OnboardingTermsSkeleton } from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function TermsAndConditionsPage() {
   const router = useRouter();
@@ -68,6 +71,7 @@ export default function TermsAndConditionsPage() {
     setErrorMessage("");
 
     try {
+      await delayMock(ACTION_MS);
       // Requirement 8: Save acceptance details and timestamp to backend database
       const response = await fetch("/api/terms/accept", {
         method: "POST",
@@ -98,15 +102,12 @@ export default function TermsAndConditionsPage() {
     }
   };
 
-  if (isCheckingStatus) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFD] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <Loader2 className="w-8 h-8 animate-spin text-[#0055F6]" />
-          <span className="text-sm font-semibold">Verifying compliance status...</span>
-        </div>
-      </div>
-    );
+  const isPageLoading = useSimulatedLoading("onboarding-terms", {
+    ready: !isCheckingStatus,
+  });
+
+  if (isCheckingStatus || isPageLoading) {
+    return <OnboardingTermsSkeleton />;
   }
 
   return (
@@ -329,9 +330,11 @@ export default function TermsAndConditionsPage() {
                   Select both checkboxes to unlock dashboard
                 </span>
               )}
-              <button
+              <ActionButton
                 type="button"
-                disabled={!isFormValid || isSubmitting}
+                disabled={!isFormValid}
+                pending={isSubmitting}
+                pendingLabel="Verifying Acceptance..."
                 onClick={handleAcceptAndContinue}
                 className={`w-full sm:w-auto px-9 py-3.5 rounded-2xl font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-lg ${
                   isFormValid && !isSubmitting
@@ -339,18 +342,9 @@ export default function TermsAndConditionsPage() {
                     : "bg-slate-200 text-slate-400 shadow-none cursor-not-allowed"
                 }`}
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Verifying Acceptance...</span>
-                  </>
-                ) : (
-                  <>
-                    <span>Accept & Enter Dashboard</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </>
-                )}
-              </button>
+                <span>Accept & Enter Dashboard</span>
+                <ArrowRight className="w-4 h-4" />
+              </ActionButton>
             </div>
           </div>
         </div>

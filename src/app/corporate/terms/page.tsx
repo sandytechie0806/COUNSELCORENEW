@@ -15,19 +15,20 @@ import {
   CreditCard,
   Building2,
   AlertCircle,
-  Loader2,
 } from "@/components/ui/Icons";
 import {
   isCorporateTermsAcceptedLocally,
   markCorporateTermsAcceptedLocally,
 } from "@/lib/corporateValidation";
 import WelcomeSuccessModal from "@/components/common/WelcomeSuccessModal";
+import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
+import { CorporateTermsSkeleton } from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function CorporateTermsPage() {
   const router = useRouter();
   const [agreeTerms, setAgreeTerms] = useState(false);
   const [agreePrivacy, setAgreePrivacy] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isCheckingStatus, setIsCheckingStatus] = useState(true);
@@ -40,31 +41,27 @@ export default function CorporateTermsPage() {
     setIsCheckingStatus(false);
   }, [router, showWelcome]);
 
+  const isPageLoading = useSimulatedLoading("corporate-terms", {
+    ready: !isCheckingStatus,
+  });
+
   const isFormValid = agreeTerms && agreePrivacy;
 
-  const handleAcceptAndContinue = () => {
-    if (!isFormValid || isSubmitting) return;
-    setIsSubmitting(true);
-    setErrorMessage("");
-
-    try {
-      markCorporateTermsAcceptedLocally("2026.1");
-      setShowWelcome(true);
-    } catch {
-      setIsSubmitting(false);
-      setErrorMessage("Could not save acceptance. Please try again.");
+  const { run: handleAcceptAndContinue, pending: isSubmitting } = useAsyncAction(
+    async () => {
+      if (!isFormValid) return;
+      setErrorMessage("");
+      try {
+        markCorporateTermsAcceptedLocally("2026.1");
+        setShowWelcome(true);
+      } catch {
+        setErrorMessage("Could not save acceptance. Please try again.");
+      }
     }
-  };
+  );
 
-  if (isCheckingStatus) {
-    return (
-      <div className="min-h-screen bg-[#F8FAFD] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <Loader2 className="w-8 h-8 animate-spin text-[#0055F6]" />
-          <span className="text-sm font-semibold">Verifying corporate compliance status...</span>
-        </div>
-      </div>
-    );
+  if (isCheckingStatus || isPageLoading) {
+    return <CorporateTermsSkeleton />;
   }
 
   const sections = [
@@ -238,29 +235,22 @@ export default function CorporateTermsPage() {
               </label>
             </div>
 
-            <button
+            <ActionButton
               type="button"
-              onClick={handleAcceptAndContinue}
-              disabled={!isFormValid || isSubmitting}
+              onClick={() => void handleAcceptAndContinue()}
+              disabled={!isFormValid}
+              pending={isSubmitting}
+              pendingLabel="Unlocking Dashboard..."
               className={`w-full py-3.5 px-6 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
                 isFormValid
                   ? "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-md shadow-blue-500/25 cursor-pointer active:scale-95"
                   : "bg-slate-100 text-slate-400 cursor-not-allowed"
               }`}
             >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                  <span>Unlocking Dashboard...</span>
-                </>
-              ) : (
-                <>
-                  <Check className="w-4 h-4" />
-                  <span>Accept &amp; Enter Dashboard</span>
-                  <ArrowRight className="w-4 h-4" />
-                </>
-              )}
-            </button>
+              <Check className="w-4 h-4" />
+              <span>Accept &amp; Enter Dashboard</span>
+              <ArrowRight className="w-4 h-4" />
+            </ActionButton>
           </div>
         </div>
       </main>

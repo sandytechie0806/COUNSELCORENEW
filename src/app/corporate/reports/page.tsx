@@ -14,6 +14,12 @@ import {
 } from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
 import { loadCorporateJobs, loadCorporateProjects } from "@/lib/corporateData";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { SECTION_LOAD_MS } from "@/lib/loading";
+import {
+  CorporateReportsSkeleton,
+  CorporateReportsBodySkeleton,
+} from "@/components/ui/skeleton";
 
 type Timeframe = "30d" | "quarterly" | "yearly";
 
@@ -81,6 +87,7 @@ export default function CorporateReportsPage() {
   const { showToast } = useToast();
   const [timeframe, setTimeframe] = useState<Timeframe>("30d");
   const [liveStoreCounts, setLiveStoreCounts] = useState({ openReqs: 4, activePlacements: 3 });
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     const jobs = loadCorporateJobs();
@@ -98,7 +105,11 @@ export default function CorporateReportsPage() {
       openReqs: Math.max(1, openReqs),
       activePlacements: Math.max(1, acceptedProposals),
     });
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-reports", { ready: storeReady });
+  const isRangeLoading = useLoadingOnChange([timeframe], SECTION_LOAD_MS, 0);
 
   const hiringTrendsData = useMemo(() => getDynamicHiringTrends(), []);
   const chartData = hiringTrendsData[timeframe];
@@ -213,6 +224,10 @@ export default function CorporateReportsPage() {
           { area: "Intellectual Property", avgSla: "3.5 Days", benchmark: "5.5 Days", compliant: "95%" },
         ];
 
+  if (isPageLoading) {
+    return <CorporateReportsSkeleton />;
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
       {/* Header */}
@@ -259,7 +274,14 @@ export default function CorporateReportsPage() {
         </div>
       </div>
 
-      {/* 4 Top KPI Cards */}
+      {isRangeLoading ? (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Loading</span>
+          <CorporateReportsBodySkeleton />
+        </div>
+      ) : (
+        <>
+          {/* 4 Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
         {kpis.map((kpi) => {
           const Icon = kpi.icon;
@@ -515,6 +537,8 @@ export default function CorporateReportsPage() {
           </table>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 }

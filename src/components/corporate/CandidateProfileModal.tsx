@@ -14,6 +14,9 @@ import {
   IndianRupee,
   CheckCircle2,
 } from "@/components/ui/Icons";
+import { useSimulatedLoading } from "@/hooks/useLoading";
+import { MODAL_LOAD_MS } from "@/lib/loading";
+import { ModalBodySkeleton } from "@/components/ui/skeleton";
 
 interface CandidateProfileModalProps {
   professional: CorporateProfessional | null;
@@ -34,6 +37,10 @@ export default function CandidateProfileModal({
 }: CandidateProfileModalProps) {
   const [interviewScheduled, setInterviewScheduled] = useState(false);
   const [creditWarning, setCreditWarning] = useState("");
+  const isModalLoading = useSimulatedLoading(
+    isOpen && professional ? professional.id : "closed",
+    { ms: MODAL_LOAD_MS, ready: isOpen && Boolean(professional) }
+  );
 
   if (!professional) return null;
 
@@ -69,7 +76,10 @@ export default function CandidateProfileModal({
       title="Verified Practitioner Profile"
       maxWidth="max-w-2xl"
     >
-      <div className="space-y-5">
+      {isModalLoading ? (
+        <ModalBodySkeleton rows={3} />
+      ) : (
+        <div className="space-y-5">
         {/* Top Profile Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
           <div className="flex items-center gap-4">
@@ -242,6 +252,7 @@ export default function CandidateProfileModal({
           </button>
         </div>
       </div>
+      )}
     </Modal>
   );
 }

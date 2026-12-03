@@ -13,10 +13,14 @@ import {
   ArrowRight,
   ArrowLeft,
   Save,
-  Loader2,
   KeyRound,
   ShieldCheck,
 } from "@/components/ui/Icons";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { ACTION_MS, SECTION_LOAD_MS, delayMock } from "@/lib/loading";
+import { ProfessionalProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import ActionButton from "@/components/ui/ActionButton";
 import {
   validateDynamicProfile,
   cleanRoleSpecificData,
@@ -74,6 +78,7 @@ export default function EditProfilePage() {
 
   const [savedData, setSavedData] = useState<DynamicProfileFormData | null>(null);
   const [fieldErrors, setFieldErrors] = useState<ValidationErrors>({});
+  const [storeReady, setStoreReady] = useState(false);
 
   // Load existing profile data on mount from database API and fallback to localStorage
   useEffect(() => {
@@ -112,6 +117,7 @@ export default function EditProfilePage() {
       } else {
         setSavedData(formData);
       }
+      setStoreReady(true);
     }
     fetchProfile();
   }, []);
@@ -245,6 +251,7 @@ export default function EditProfilePage() {
     setIsSaving(true);
 
     try {
+      await delayMock(ACTION_MS);
       const cleaned = cleanRoleSpecificData(formData, formData.role);
 
       // 4. Submit updated profile data to backend/database
@@ -299,6 +306,15 @@ export default function EditProfilePage() {
     setOtpInput("");
   };
 
+  const isPageLoading = useSimulatedLoading("professional-profile", {
+    ready: storeReady,
+  });
+  const isTabLoading = useLoadingOnChange([currentTab], SECTION_LOAD_MS, 0);
+
+  if (isPageLoading) {
+    return <ProfessionalProfileSkeleton />;
+  }
+
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in max-w-5xl mx-auto pb-16">
       {/* Top Header Card */}
@@ -332,13 +348,13 @@ export default function EditProfilePage() {
               />
             </svg>
 
-            <div className="absolute inset-0 m-auto w-16 h-16 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center">
-              {formData.photoUrl ? (
-                <img src={formData.photoUrl} alt="Avatar" className="w-full h-full object-cover" />
-              ) : (
-                <User className="w-6 h-6 text-slate-300" />
-              )}
-            </div>
+            <ImageWithSkeleton
+              src={formData.photoUrl}
+              alt="Avatar"
+              fallbackNode={<User className="w-6 h-6 text-slate-300" />}
+              containerClassName="relative inset-0 m-auto w-16 h-16 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center"
+              className="w-full h-full object-cover"
+            />
 
             <label
               htmlFor="edit-avatar-upload"
@@ -390,28 +406,21 @@ export default function EditProfilePage() {
           >
             Cancel
           </Link>
-          <button
+          <ActionButton
             type="button"
             onClick={handleSave}
-            disabled={isSaving || !hasChanges}
+            pending={isSaving}
+            pendingLabel="Saving..."
+            disabled={!hasChanges}
             className={`flex-1 sm:flex-initial px-6 py-2.5 rounded-full font-bold text-xs transition-all flex items-center justify-center gap-2 ${
               hasChanges
                 ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/20 cursor-pointer"
                 : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
             }`}
           >
-            {isSaving ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Saving...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-3.5 h-3.5" />
-                <span>Save Changes</span>
-              </>
-            )}
-          </button>
+            <Save className="w-3.5 h-3.5" />
+            <span>Save Changes</span>
+          </ActionButton>
         </div>
       </div>
 
@@ -430,13 +439,13 @@ export default function EditProfilePage() {
         </div>
 
         <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-[#0055F6] font-bold text-xl">
-            {formData.photoUrl ? (
-              <img src={formData.photoUrl} alt="Preview" className="w-full h-full object-cover" />
-            ) : (
-              formData.fullName?.charAt(0) || "P"
-            )}
-          </div>
+          <ImageWithSkeleton
+            src={formData.photoUrl}
+            alt="Preview"
+            fallbackText={formData.fullName?.charAt(0) || "P"}
+            containerClassName="relative w-14 h-14 rounded-2xl bg-blue-50 border border-blue-100 overflow-hidden shrink-0 flex items-center justify-center text-[#0055F6] font-bold text-xl"
+            className="w-full h-full object-cover"
+          />
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base sm:text-lg font-bold text-slate-900 tracking-tight">
@@ -507,17 +516,24 @@ export default function EditProfilePage() {
         </div>
 
         {/* Dynamic Form Content */}
-        <RoleFieldsForm
-          currentTab={currentTab}
-          formData={formData}
-          fieldErrors={fieldErrors}
-          onChangeRole={handleRoleChange}
-          onFieldChange={handleFieldChange}
-          onMultipleFieldsChange={handleMultipleFieldsChange}
-          onPhotoUpload={handlePhotoUpload}
-          onUsePresetPhoto={handleUsePresetPhoto}
-          onOpenVerify={openVerificationModal}
-        />
+        {isTabLoading ? (
+          <div role="status" aria-busy="true" className="py-4">
+            <span className="sr-only">Loading</span>
+            <FormSkeleton fields={6} columns={2} />
+          </div>
+        ) : (
+          <RoleFieldsForm
+            currentTab={currentTab}
+            formData={formData}
+            fieldErrors={fieldErrors}
+            onChangeRole={handleRoleChange}
+            onFieldChange={handleFieldChange}
+            onMultipleFieldsChange={handleMultipleFieldsChange}
+            onPhotoUpload={handlePhotoUpload}
+            onUsePresetPhoto={handleUsePresetPhoto}
+            onOpenVerify={openVerificationModal}
+          />
+        )}
 
         {/* Bottom Tab Navigation */}
         <div className="pt-6 border-t border-slate-100 flex items-center justify-between">
@@ -544,10 +560,12 @@ export default function EditProfilePage() {
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           ) : (
-            <button
+            <ActionButton
               type="button"
               onClick={handleSave}
-              disabled={isSaving || !hasChanges}
+              pending={isSaving}
+              pendingLabel="Saving..."
+              disabled={!hasChanges}
               className={`px-6 py-2.5 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all ${
                 hasChanges
                   ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer"
@@ -556,7 +574,7 @@ export default function EditProfilePage() {
             >
               <Save className="w-3.5 h-3.5" />
               <span>Save Changes</span>
-            </button>
+            </ActionButton>
           )}
         </div>
       </div>

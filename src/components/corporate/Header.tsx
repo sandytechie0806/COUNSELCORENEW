@@ -15,6 +15,9 @@ import {
   BarChart3,
 } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import { DropdownRowsSkeleton, Skeleton } from "@/components/ui/skeleton";
+import { MODAL_LOAD_MS, getLatencyMs, isForcedSkeletonMode } from "@/lib/loading";
 
 interface CorporateHeaderProps {
   isSidebarOpen?: boolean;
@@ -28,6 +31,8 @@ export default function CorporateHeader({
   const router = useRouter();
   const [showDropdown, setShowDropdown] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [notifLoading, setNotifLoading] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [notifications, setNotifications] = useState([
     {
       id: "notif-1",
@@ -77,12 +82,31 @@ export default function CorporateHeader({
           photoUrl: saved.authPhotoUrl || "",
         });
       }
+      if (!isForcedSkeletonMode()) {
+        setIsHydrated(true);
+      }
     };
     sync();
     window.addEventListener("counselcore_corporate_profile_updated", sync);
     return () =>
       window.removeEventListener("counselcore_corporate_profile_updated", sync);
   }, []);
+
+  useEffect(() => {
+    if (!showNotifications) {
+      setNotifLoading(false);
+      return;
+    }
+    const wait = getLatencyMs(MODAL_LOAD_MS);
+    if (wait <= 0 && !isForcedSkeletonMode()) {
+      setNotifLoading(false);
+      return;
+    }
+    setNotifLoading(true);
+    if (isForcedSkeletonMode()) return;
+    const t = setTimeout(() => setNotifLoading(false), wait);
+    return () => clearTimeout(t);
+  }, [showNotifications]);
 
   const initials = corpInfo.company
     .split(" ")
@@ -190,34 +214,38 @@ export default function CorporateHeader({
               </div>
 
               <div className="max-h-72 overflow-y-auto divide-y divide-slate-50">
-                {notifications.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => {
-                      setNotifications((prev) =>
-                        prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
-                      );
-                      setShowNotifications(false);
-                      router.push(item.href);
-                    }}
-                    className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5 ${
-                      item.unread ? "bg-blue-50/30" : ""
-                    }`}
-                  >
-                    <span
-                      className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
-                        item.unread ? "bg-[#0055F6]" : "bg-slate-200"
+                {notifLoading ? (
+                  <DropdownRowsSkeleton rows={4} />
+                ) : (
+                  notifications.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => {
+                        setNotifications((prev) =>
+                          prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+                        );
+                        setShowNotifications(false);
+                        router.push(item.href);
+                      }}
+                      className={`w-full text-left px-4 py-3 hover:bg-slate-50 transition-colors flex items-start gap-2.5 ${
+                        item.unread ? "bg-blue-50/30" : ""
                       }`}
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-xs font-bold text-slate-800 leading-snug">
-                        {item.title}
-                      </p>
-                      <p className="text-[11px] text-slate-400 mt-0.5">{item.time}</p>
-                    </div>
-                  </button>
-                ))}
+                    >
+                      <span
+                        className={`mt-1.5 w-2 h-2 rounded-full shrink-0 ${
+                          item.unread ? "bg-[#0055F6]" : "bg-slate-200"
+                        }`}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-xs font-bold text-slate-800 leading-snug">
+                          {item.title}
+                        </p>
+                        <p className="text-[11px] text-slate-400 mt-0.5">{item.time}</p>
+                      </div>
+                    </button>
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -230,21 +258,29 @@ export default function CorporateHeader({
             onClick={() => setShowDropdown(!showDropdown)}
             className="flex items-center gap-1.5 sm:gap-2.5 p-1 sm:pr-3 rounded-full hover:bg-slate-50 transition-colors"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs border border-slate-200 overflow-hidden shrink-0">
-              {corpInfo.photoUrl ? (
-                <img
+            {!isHydrated ? (
+              <>
+                <Skeleton variant="circle" className="w-8 h-8 sm:w-10 sm:h-10 shrink-0" />
+                <div className="hidden md:flex flex-col gap-1.5">
+                  <Skeleton variant="text" className="h-3.5 w-24" />
+                  <Skeleton variant="text" className="h-2.5 w-20" />
+                </div>
+              </>
+            ) : (
+              <>
+                <ImageWithSkeleton
                   src={corpInfo.photoUrl}
                   alt={corpInfo.name}
+                  fallbackText={initials || "AC"}
+                  containerClassName="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs border border-slate-200 overflow-hidden shrink-0"
                   className="w-full h-full object-cover"
                 />
-              ) : (
-                initials || "AC"
-              )}
-            </div>
-            <div className="text-left hidden md:block">
-              <p className="text-sm font-bold text-slate-800 leading-tight">{corpInfo.name}</p>
-              <p className="text-[11px] font-medium text-slate-500">{corpInfo.company}</p>
-            </div>
+                <div className="text-left hidden md:block">
+                  <p className="text-sm font-bold text-slate-800 leading-tight">{corpInfo.name}</p>
+                  <p className="text-[11px] font-medium text-slate-500">{corpInfo.company}</p>
+                </div>
+              </>
+            )}
             <ChevronDown className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-400 hidden sm:block" />
           </button>
 

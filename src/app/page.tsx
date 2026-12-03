@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { Logo } from "@/components/ui/Logo";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import {
   ArrowRight,
   Play,
@@ -284,13 +284,16 @@ export default function LandingPage() {
       >
         {/* Full-Screen Master Background Image (Edge-to-Edge, Full Resolution, No Pixel Drop) */}
         <div className="absolute inset-0 w-full h-full select-none pointer-events-none bg-white">
-          <Image
+          <ImageWithSkeleton
+            useNextImage
             src="/images/hero-corridor-full.png"
             alt="Professionals Discussing in a Modern Office Corridor"
             fill
             priority
             quality={100}
             unoptimized
+            fallbackNode={<div className="w-full h-full bg-slate-100" />}
+            containerClassName="relative w-full h-full"
             className="object-cover object-right lg:object-[75%_center]"
           />
 

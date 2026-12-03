@@ -35,6 +35,18 @@ import Modal from "@/components/ui/Modal";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusBadge from "@/components/ui/StatusBadge";
+import {
+  useSimulatedLoading,
+  useLoadingOnChange,
+  useAsyncAction,
+} from "@/hooks/useLoading";
+import { FILTER_LOAD_MS, SECTION_LOAD_MS } from "@/lib/loading";
+import {
+  ProfessionalProjectsSkeleton,
+  ProfessionalProjectsBodySkeleton,
+  ProjectCardSkeleton,
+} from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function ProfessionalProjectsPage() {
   const { showToast } = useToast();
@@ -60,12 +72,12 @@ export default function ProfessionalProjectsPage() {
     { title: "Inception & Discovery Review", amount: "" },
     { title: "Final Deliverable & Board Presentation", amount: "" },
   ]);
-  const [isSubmittingProposal, setIsSubmittingProposal] = useState(false);
 
   // Deliverable Upload Modal state (for My Projects)
   const [uploadDeliverableModalEng, setUploadDeliverableModalEng] = useState<ActiveEngagement | null>(null);
   const [deliverableFile, setDeliverableFile] = useState<File | null>(null);
   const [deliverableNote, setDeliverableNote] = useState("");
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     function loadData() {
@@ -73,11 +85,51 @@ export default function ProfessionalProjectsPage() {
       setActiveEngagements(getActiveEngagements());
       const apps = getApplications().filter((a) => a.type === "project");
       setAppliedProjectIds(apps.map((a) => a.listingId));
+      setStoreReady(true);
     }
     loadData();
     window.addEventListener("counselcore_store_updated", loadData);
     return () => window.removeEventListener("counselcore_store_updated", loadData);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("professional-projects", {
+    ready: storeReady,
+  });
+  const isTabLoading = useLoadingOnChange([activeTab], SECTION_LOAD_MS, 0);
+  const isFilterLoading = useLoadingOnChange(
+    [searchQuery, selectedPracticeArea, selectedDuration, selectedBudgetRange],
+    FILTER_LOAD_MS,
+    250
+  );
+  const { run: runProposalSubmit, pending: isSubmittingProposal } =
+    useAsyncAction(async () => {
+      if (!selectedProjectForProposal) return;
+      addApplication({
+        type: "project",
+        listingId: selectedProjectForProposal.id,
+        title: selectedProjectForProposal.title,
+        company:
+          selectedProjectForProposal.company ||
+          selectedProjectForProposal.corporateName ||
+          "",
+        corporateName:
+          selectedProjectForProposal.corporateName ||
+          selectedProjectForProposal.company,
+        practiceArea: selectedProjectForProposal.category,
+        location: selectedProjectForProposal.location || "Hybrid / Remote",
+        status: "Applied",
+        appliedDate: new Date().toISOString(),
+        proposedAmount: proposedAmount || selectedProjectForProposal.budget,
+        notes: proposalNote ? `Proposal: ${proposalNote}` : undefined,
+      });
+
+      setAppliedProjectIds((prev) => [...prev, selectedProjectForProposal.id]);
+      setSelectedProjectForProposal(null);
+      showToast(
+        "Proposal submitted to corporate client! Track status in Applications.",
+        "success"
+      );
+    });
 
   // Filtered browse projects
   const filteredBrowseProjects = useMemo(() => {
@@ -130,28 +182,7 @@ export default function ProfessionalProjectsPage() {
   const handleSubmitProposal = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedProjectForProposal) return;
-    setIsSubmittingProposal(true);
-
-    setTimeout(() => {
-      addApplication({
-        type: "project",
-        listingId: selectedProjectForProposal.id,
-        title: selectedProjectForProposal.title,
-        company: selectedProjectForProposal.company || selectedProjectForProposal.corporateName || "",
-        corporateName: selectedProjectForProposal.corporateName || selectedProjectForProposal.company,
-        practiceArea: selectedProjectForProposal.category,
-        location: selectedProjectForProposal.location || "Hybrid / Remote",
-        status: "Applied",
-        appliedDate: new Date().toISOString(),
-        proposedAmount: proposedAmount || selectedProjectForProposal.budget,
-        notes: proposalNote ? `Proposal: ${proposalNote}` : undefined,
-      });
-
-      setAppliedProjectIds((prev) => [...prev, selectedProjectForProposal.id]);
-      setIsSubmittingProposal(false);
-      setSelectedProjectForProposal(null);
-      showToast("Proposal submitted to corporate client! Track status in Applications.", "success");
-    }, 400);
+    void runProposalSubmit();
   };
 
   const handleRequestMilestoneApproval = (eng: ActiveEngagement) => {
@@ -166,6 +197,10 @@ export default function ProfessionalProjectsPage() {
     setDeliverableFile(null);
     setDeliverableNote("");
   };
+
+  if (isPageLoading) {
+    return <ProfessionalProjectsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -205,6 +240,13 @@ export default function ProfessionalProjectsPage() {
       </div>
 
       {/* TAB 1: BROWSE PROJECTS */}
+      {isTabLoading ? (
+        <div role="status" aria-busy="true">
+          <span className="sr-only">Loading</span>
+          <ProfessionalProjectsBodySkeleton tab={activeTab} />
+        </div>
+      ) : (
+        <>
       {activeTab === "browse" && (
         <div className="space-y-6">
           {/* Search & Filters */}
@@ -252,7 +294,15 @@ export default function ProfessionalProjectsPage() {
           </div>
 
           {/* Project Listings */}
-          {filteredBrowseProjects.length === 0 ? (
+          {isFilterLoading ? (
+            <div role="status" aria-busy="true" className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
+              <span className="sr-only">Loading</span>
+              <ProjectCardSkeleton variant="professional" />
+              <ProjectCardSkeleton variant="professional" />
+              <ProjectCardSkeleton variant="professional" />
+              <ProjectCardSkeleton variant="professional" />
+            </div>
+          ) : filteredBrowseProjects.length === 0 ? (
             <EmptyState
               title="No matching corporate projects"
               description="Adjust your search keywords or clear practice area filters to view available mandates."
@@ -267,7 +317,11 @@ export default function ProfessionalProjectsPage() {
               {filteredBrowseProjects.map((project) => {
                 const isApplied = appliedProjectIds.includes(project.id);
 
-                return (
+                if (isPageLoading) {
+    return <ProfessionalProjectsSkeleton />;
+  }
+
+  return (
                   <div
                     key={project.id}
                     className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-[#0055F6]/40 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
@@ -410,7 +464,11 @@ export default function ProfessionalProjectsPage() {
                         const isDone = m.status === "Completed";
                         const isInProgress = m.status === "In Progress";
 
-                        return (
+                        if (isPageLoading) {
+    return <ProfessionalProjectsSkeleton />;
+  }
+
+  return (
                           <div
                             key={m.id}
                             className={`p-3.5 rounded-xl border transition-all space-y-2 ${
@@ -468,6 +526,8 @@ export default function ProfessionalProjectsPage() {
             </div>
           )}
         </div>
+      )}
+        </>
       )}
 
       {/* Submit Proposal Modal */}
@@ -589,13 +649,14 @@ export default function ProfessionalProjectsPage() {
               >
                 Cancel
               </button>
-              <button
+              <ActionButton
                 type="submit"
-                disabled={isSubmittingProposal}
-                className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-50"
+                pending={isSubmittingProposal}
+                pendingLabel="Submitting..."
+                className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-80"
               >
-                {isSubmittingProposal ? "Submitting..." : "Submit Proposal"}
-              </button>
+                Submit Proposal
+              </ActionButton>
             </div>
           </form>
         )}

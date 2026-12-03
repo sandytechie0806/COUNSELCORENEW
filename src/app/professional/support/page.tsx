@@ -13,6 +13,9 @@ import {
   CheckCircle2,
 } from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
+import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
+import { ProfessionalSupportSkeleton } from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function ProfessionalSupportPage() {
   const { showToast } = useToast();
@@ -22,6 +25,19 @@ export default function ProfessionalSupportPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const [expandedFaq, setExpandedFaq] = useState<number | null>(0);
+  const isPageLoading = useSimulatedLoading("professional-support");
+
+  const { run: runTicketSubmit, pending: isSubmitting } = useAsyncAction(
+    async () => {
+      setSubmitted(true);
+      showToast("Support ticket submitted! Reference: #CC-SUP-8492");
+      setTimeout(() => {
+        setTicketSubject("");
+        setTicketMessage("");
+        setSubmitted(false);
+      }, 4000);
+    }
+  );
 
   const faqs = [
     {
@@ -45,14 +61,12 @@ export default function ProfessionalSupportPage() {
   const handleSubmitTicket = (e: React.FormEvent) => {
     e.preventDefault();
     if (!ticketSubject || !ticketMessage) return;
-    setSubmitted(true);
-    showToast("Support ticket submitted! Reference: #CC-SUP-8492");
-    setTimeout(() => {
-      setTicketSubject("");
-      setTicketMessage("");
-      setSubmitted(false);
-    }, 4000);
+    void runTicketSubmit();
   };
+
+  if (isPageLoading) {
+    return <ProfessionalSupportSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -130,12 +144,14 @@ export default function ProfessionalSupportPage() {
                 ></textarea>
               </div>
 
-              <button
+              <ActionButton
                 type="submit"
-                className="w-full py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-500/25"
+                pending={isSubmitting}
+                pendingLabel="Submitting..."
+                className="w-full py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 disabled:opacity-80"
               >
                 <Send className="w-4 h-4" /> Submit Ticket
-              </button>
+              </ActionButton>
             </form>
           )}
         </div>

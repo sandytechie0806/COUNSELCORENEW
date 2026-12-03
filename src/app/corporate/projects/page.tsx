@@ -28,6 +28,18 @@ import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
 import { formatDateDDMMMYYYY, formatRelativeOrDate } from "@/lib/dateUtils";
+import {
+  useSimulatedLoading,
+  useLoadingOnChange,
+  useAsyncAction,
+} from "@/hooks/useLoading";
+import { MODAL_LOAD_MS, SECTION_LOAD_MS } from "@/lib/loading";
+import {
+  CorporateProjectsSkeleton,
+  ProjectCardSkeleton,
+  ModalBodySkeleton,
+} from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 function formatPostedDateDDMMMYYYY(postedAt: string): string {
   return formatRelativeOrDate(postedAt);
@@ -41,10 +53,37 @@ export default function CorporateProjectsPage() {
   const [isPostModalOpen, setIsPostModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<CorporateProject | null>(null);
   const [inspectProject, setInspectProject] = useState<CorporateProject | null>(null);
+  const [storeReady, setStoreReady] = useState(false);
+  const [publishingProjectId, setPublishingProjectId] = useState<string | null>(null);
 
   useEffect(() => {
     setProjects(loadCorporateProjects());
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-projects", { ready: storeReady });
+  const isTabLoading = useLoadingOnChange([activeTab], SECTION_LOAD_MS, 0);
+  const isProposalsLoading = useSimulatedLoading(inspectProject?.id || "none", {
+    ms: MODAL_LOAD_MS,
+    ready: Boolean(inspectProject),
+  });
+  const { run: runPublishDraft, pending: isPublishingDraft } = useAsyncAction(
+    async (id: string) => {
+      const updated = projects.map((p) =>
+        p.id === id
+          ? {
+              ...p,
+              status: "Active" as const,
+              postedAt: formatPostedDateDDMMMYYYY("Posted just now"),
+            }
+          : p
+      );
+      setProjects(updated);
+      saveCorporateProjects(updated);
+      setPublishingProjectId(null);
+      showToast("Draft published to verified professionals!");
+    }
+  );
 
   const handleCreateProject = (newProj: CorporateProject) => {
     const updated = [newProj, ...projects];
@@ -69,14 +108,8 @@ export default function CorporateProjectsPage() {
   };
 
   const handlePublishDraft = (id: string) => {
-    const updated = projects.map((p) =>
-      p.id === id
-        ? { ...p, status: "Active" as const, postedAt: formatPostedDateDDMMMYYYY("Posted just now") }
-        : p
-    );
-    setProjects(updated);
-    saveCorporateProjects(updated);
-    showToast("Draft published to verified professionals!");
+    setPublishingProjectId(id);
+    void runPublishDraft(id);
   };
 
   const handleAcceptProposal = (projectId: string, proposalId: string) => {
@@ -154,6 +187,10 @@ export default function CorporateProjectsPage() {
       alert: true,
     },
   ];
+
+  if (isPageLoading) {
+    return <CorporateProjectsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -244,7 +281,14 @@ export default function CorporateProjectsPage() {
             </span>
           </div>
 
-          {displayedProjects.length === 0 ? (
+          {isTabLoading ? (
+            <div role="status" aria-busy="true" className="space-y-4">
+              <span className="sr-only">Loading</span>
+              <ProjectCardSkeleton />
+              <ProjectCardSkeleton />
+              <ProjectCardSkeleton />
+            </div>
+          ) : displayedProjects.length === 0 ? (
             <div className="bg-white rounded-3xl p-8 border border-slate-100 text-center space-y-2">
               <p className="font-bold text-slate-800">No projects in this view</p>
               <p className="text-xs text-slate-500">
@@ -306,13 +350,16 @@ export default function CorporateProjectsPage() {
 
                 <div className="flex sm:flex-col gap-2 shrink-0">
                   {proj.status === "Draft" ? (
-                    <button
+                    <ActionButton
+                      type="button"
+                      pending={isPublishingDraft && publishingProjectId === proj.id}
+                      pendingLabel="Publishing..."
                       onClick={() => handlePublishDraft(proj.id)}
-                      className="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all"
+                      className="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all disabled:opacity-80"
                     >
                       <FileEdit className="w-3.5 h-3.5" />
                       <span>Finish &amp; Post</span>
-                    </button>
+                    </ActionButton>
                   ) : (
                     <button
                       onClick={() => setInspectProject(proj)}
@@ -434,8 +481,11 @@ export default function CorporateProjectsPage() {
         title={inspectProject ? `Proposals — ${inspectProject.title}` : "Proposals"}
         maxWidth="max-w-2xl"
       >
-        {inspectProject && (
-          <div className="space-y-4">
+        {inspectProject &&
+          (isProposalsLoading ? (
+            <ModalBodySkeleton rows={3} />
+          ) : (
+            <div className="space-y-4">
             <div className="flex items-center justify-between text-xs text-slate-500 pb-3 border-b border-slate-100">
               <span>
                 Project ID: <strong className="text-slate-800">{inspectProject.id}</strong>
@@ -506,8 +556,8 @@ export default function CorporateProjectsPage() {
                 ))}
               </div>
             )}
-          </div>
-        )}
+            </div>
+          ))}
       </Modal>
 
       <PostProjectModal

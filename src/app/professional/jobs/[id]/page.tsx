@@ -23,6 +23,9 @@ import { getJobById, isJobSaved, toggleSaveJob, getApplications, addApplication,
 import { Job } from "@/data/mock";
 import { useToast } from "@/components/ui/Toast";
 import Modal from "@/components/ui/Modal";
+import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
+import { ProfessionalJobDetailSkeleton } from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function JobDetailPage() {
   const params = useParams();
@@ -42,10 +45,13 @@ export default function JobDetailPage() {
   const [expectedPay, setExpectedPay] = useState("");
   const [coverNote, setCoverNote] = useState("");
   const [resumeName, setResumeName] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
-    if (!jobId) return;
+    if (!jobId) {
+      setStoreReady(true);
+      return;
+    }
     const found = getJobById(jobId);
     if (found) {
       setJob(found);
@@ -65,7 +71,39 @@ export default function JobDetailPage() {
         setApplicantEmail(session.user.email || "");
       }
     }
+    setStoreReady(true);
   }, [jobId]);
+
+  const isPageLoading = useSimulatedLoading(jobId || "job-detail", {
+    ready: storeReady,
+  });
+
+  const { run: runApplySubmit, pending: isSubmitting } = useAsyncAction(
+    async () => {
+      if (!job) return;
+      addApplication({
+        type: "job",
+        listingId: job.id,
+        title: job.title,
+        company: job.company || job.corporateName || "",
+        corporateName: job.corporateName || job.company,
+        practiceArea: job.practiceArea,
+        location: job.location,
+        status: "Applied",
+        appliedDate: new Date().toISOString(),
+        proposedAmount: expectedPay || job.salaryRange,
+        notes: coverNote ? `Cover Note: ${coverNote}` : undefined,
+      });
+
+      setIsApplied(true);
+      setIsApplyModalOpen(false);
+      showToast("Application submitted successfully!", "success");
+    }
+  );
+
+  if (isPageLoading) {
+    return <ProfessionalJobDetailSkeleton />;
+  }
 
   if (!job) {
     return (
@@ -92,28 +130,7 @@ export default function JobDetailPage() {
 
   const handleApplySubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    setTimeout(() => {
-      addApplication({
-        type: "job",
-        listingId: job.id,
-        title: job.title,
-        company: job.company || job.corporateName || "",
-        corporateName: job.corporateName || job.company,
-        practiceArea: job.practiceArea,
-        location: job.location,
-        status: "Applied",
-        appliedDate: new Date().toISOString(),
-        proposedAmount: expectedPay || job.salaryRange,
-        notes: coverNote ? `Cover Note: ${coverNote}` : undefined,
-      });
-
-      setIsApplied(true);
-      setIsSubmitting(false);
-      setIsApplyModalOpen(false);
-      showToast("Application submitted successfully!", "success");
-    }, 400);
+    void runApplySubmit();
   };
 
   return (
@@ -390,13 +407,14 @@ export default function JobDetailPage() {
             >
               Cancel
             </button>
-            <button
+            <ActionButton
               type="submit"
-              disabled={isSubmitting}
-              className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-50"
+              pending={isSubmitting}
+              pendingLabel="Submitting..."
+              className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-80"
             >
-              {isSubmitting ? "Submitting..." : "Submit Application"}
-            </button>
+              Submit Application
+            </ActionButton>
           </div>
         </form>
       </Modal>

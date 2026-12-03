@@ -29,6 +29,9 @@ import {
   validateCorporateProfile,
   isCorporateTermsAcceptedLocally,
 } from "@/lib/corporateValidation";
+import { useAsyncAction } from "@/hooks/useLoading";
+import { AuthPageSkeleton } from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 const FREE_EMAIL_DOMAINS = [
   "gmail.com",
@@ -142,6 +145,113 @@ function AuthContent() {
     showToast(`Password reset link sent to ${email} (Demo)`, "success");
   };
 
+  const { run: executeAuthSubmit, pending: isSubmittingAuth } = useAsyncAction(
+    async () => {
+      if (mode === "signup") {
+        const existingUser = findUserByEmail(email.trim());
+        if (existingUser) {
+          setErrors({
+            email: "An account with this email already exists. Please log in.",
+          });
+          return;
+        }
+
+        const newUser = registerUser({
+          fullName: fullName.trim(),
+          email: email.trim(),
+          password,
+          role: roleParam,
+          mobileNumber: isCorporate ? mobileNumber.replace(/\D/g, "") : undefined,
+          companyName: isCorporate ? companyName.trim() : undefined,
+        });
+
+        setSession({
+          user: newUser,
+          token: `mock_jwt_${Date.now()}`,
+          loginTime: new Date().toISOString(),
+        });
+
+        if (isCorporate) {
+          showToast(
+            "Account created successfully! Let's set up your corporate profile.",
+            "success"
+          );
+          router.push("/corporate/onboarding");
+        } else {
+          showToast(
+            "Account created successfully! Let's set up your profile.",
+            "success"
+          );
+          router.push("/onboarding/profile");
+        }
+      } else {
+        // Login mode
+        const user = findUserByEmail(email.trim());
+        let resolvedRole = roleParam;
+        if (!user) {
+          const fallbackUser = registerUser({
+            fullName: email
+              .split("@")[0]
+              .replace(/[._]/g, " ")
+              .replace(/\b\w/g, (c) => c.toUpperCase()),
+            email: email.trim(),
+            password,
+            role: roleParam,
+          });
+
+          setSession({
+            user: fallbackUser,
+            token: `mock_jwt_${Date.now()}`,
+            loginTime: new Date().toISOString(),
+          });
+        } else {
+          if (user.password && user.password !== password) {
+            setErrors({ password: "Incorrect password. Please try again." });
+            return;
+          }
+
+          resolvedRole = searchParams.get("role")
+            ? roleParam
+            : user.role === "Corporate"
+            ? "Corporate"
+            : "Professional";
+
+          setSession({
+            user,
+            token: `mock_jwt_${Date.now()}`,
+            loginTime: new Date().toISOString(),
+          });
+        }
+
+        showToast("Logged in successfully!", "success");
+
+        if (resolvedRole === "Corporate") {
+          const corpProfile = loadCorporateProfileLocally();
+          const corpValid = corpProfile
+            ? validateCorporateProfile(corpProfile).isValid
+            : false;
+          const corpTerms = isCorporateTermsAcceptedLocally("2026.1");
+
+          if (corpValid && corpTerms) {
+            router.push("/corporate/dashboard");
+          } else if (corpValid) {
+            router.push("/corporate/terms");
+          } else {
+            router.push("/corporate/onboarding");
+          }
+        } else {
+          if (isProfileComplete() && isTermsAccepted()) {
+            router.push("/professional/dashboard");
+          } else if (isProfileComplete()) {
+            router.push("/onboarding/terms");
+          } else {
+            router.push("/onboarding/profile");
+          }
+        }
+      }
+    }
+  );
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const newErrors: Record<string, string> = {};
@@ -190,95 +300,7 @@ function AuthContent() {
       return;
     }
 
-    if (mode === "signup") {
-      const existingUser = findUserByEmail(email.trim());
-      if (existingUser) {
-        setErrors({ email: "An account with this email already exists. Please log in." });
-        return;
-      }
-
-      const newUser = registerUser({
-        fullName: fullName.trim(),
-        email: email.trim(),
-        password,
-        role: roleParam,
-        mobileNumber: isCorporate ? mobileNumber.replace(/\D/g, "") : undefined,
-        companyName: isCorporate ? companyName.trim() : undefined,
-      });
-
-      setSession({
-        user: newUser,
-        token: `mock_jwt_${Date.now()}`,
-        loginTime: new Date().toISOString(),
-      });
-
-      if (isCorporate) {
-        showToast("Account created successfully! Let's set up your corporate profile.", "success");
-        router.push("/corporate/onboarding");
-      } else {
-        showToast("Account created successfully! Let's set up your profile.", "success");
-        router.push("/onboarding/profile");
-      }
-    } else {
-      // Login mode
-      const user = findUserByEmail(email.trim());
-      let resolvedRole = roleParam;
-      if (!user) {
-        const fallbackUser = registerUser({
-          fullName: email.split("@")[0].replace(/[._]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()),
-          email: email.trim(),
-          password,
-          role: roleParam,
-        });
-
-        setSession({
-          user: fallbackUser,
-          token: `mock_jwt_${Date.now()}`,
-          loginTime: new Date().toISOString(),
-        });
-      } else {
-        if (user.password && user.password !== password) {
-          setErrors({ password: "Incorrect password. Please try again." });
-          return;
-        }
-
-        resolvedRole = searchParams.get("role")
-          ? roleParam
-          : user.role === "Corporate"
-          ? "Corporate"
-          : "Professional";
-
-        setSession({
-          user,
-          token: `mock_jwt_${Date.now()}`,
-          loginTime: new Date().toISOString(),
-        });
-      }
-
-      showToast("Logged in successfully!", "success");
-
-      if (resolvedRole === "Corporate") {
-        const corpProfile = loadCorporateProfileLocally();
-        const corpValid = corpProfile ? validateCorporateProfile(corpProfile).isValid : false;
-        const corpTerms = isCorporateTermsAcceptedLocally("2026.1");
-
-        if (corpValid && corpTerms) {
-          router.push("/corporate/dashboard");
-        } else if (corpValid) {
-          router.push("/corporate/terms");
-        } else {
-          router.push("/corporate/onboarding");
-        }
-      } else {
-        if (isProfileComplete() && isTermsAccepted()) {
-          router.push("/professional/dashboard");
-        } else if (isProfileComplete()) {
-          router.push("/onboarding/terms");
-        } else {
-          router.push("/onboarding/profile");
-        }
-      }
-    }
+    void executeAuthSubmit();
   };
 
   const corporatePoints = [
@@ -692,13 +714,17 @@ function AuthContent() {
                 </div>
               )}
 
-              <button
+              <ActionButton
                 type="submit"
-                className="w-full min-h-[44px] py-3 px-6 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 active:scale-[0.99] transition-all mt-2"
+                pending={isSubmittingAuth}
+                pendingLabel={
+                  mode === "signup" ? "Creating Account..." : "Logging In..."
+                }
+                className="w-full min-h-[44px] py-3 px-6 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 active:scale-[0.99] transition-all mt-2 disabled:opacity-80"
               >
                 <span>{mode === "signup" ? "Create Account" : "Log In"}</span>
                 <ArrowRight className="w-4 h-4" />
-              </button>
+              </ActionButton>
             </form>
 
             {/* Bottom Switch Note */}
@@ -747,7 +773,7 @@ function AuthContent() {
 
 export default function AuthPage() {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-[#F8FAFD] flex items-center justify-center" />}>
+    <Suspense fallback={<AuthPageSkeleton />}>
       <AuthContent />
     </Suspense>
   );

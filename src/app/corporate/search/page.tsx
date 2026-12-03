@@ -24,6 +24,13 @@ import {
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { FILTER_LOAD_MS } from "@/lib/loading";
+import {
+  CorporateSearchSkeleton,
+  ProfessionalCardSkeleton,
+  Skeleton,
+} from "@/components/ui/skeleton";
 
 function SearchProfessionalsContent() {
   const searchParams = useSearchParams();
@@ -41,6 +48,7 @@ function SearchProfessionalsContent() {
   const [sortBy, setSortBy] = useState<"relevance" | "experience">("relevance");
   const [selectedCandidate, setSelectedCandidate] = useState<CorporateProfessional | null>(null);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const [storeReady, setStoreReady] = useState(false);
 
   const activeFilterCount =
     (professionFilter !== "All" ? 1 : 0) +
@@ -53,7 +61,25 @@ function SearchProfessionalsContent() {
 
   useEffect(() => {
     setProfessionals(loadCorporateProfessionals());
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-search", { ready: storeReady });
+  const isFiltering = useLoadingOnChange(
+    [
+      query,
+      sortBy,
+      professionFilter,
+      practiceArea,
+      availabilityFilter,
+      minExp,
+      maxExp,
+      locationQuery,
+      verifiedOnly,
+    ],
+    FILTER_LOAD_MS,
+    250
+  );
 
   useEffect(() => {
     const qParam = searchParams.get("q");
@@ -140,6 +166,10 @@ function SearchProfessionalsContent() {
     "Litigation & Arbitration",
   ];
 
+  if (isPageLoading) {
+    return <CorporateSearchSkeleton />;
+  }
+
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
       {/* Top Search Bar + Filter Icon Button */}
@@ -179,10 +209,14 @@ function SearchProfessionalsContent() {
           {/* Results Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                {filteredProfessionals.length} Results
-                {query.trim() ? ` for "${query.trim()}"` : ""}
-              </h1>
+              {isFiltering ? (
+                <Skeleton variant="text" className="h-7 w-40 rounded-lg mb-1" />
+              ) : (
+                <h1 className="text-xl sm:text-2xl font-extrabold text-slate-900">
+                  {filteredProfessionals.length} Results
+                  {query.trim() ? ` for "${query.trim()}"` : ""}
+                </h1>
+              )}
               <p className="text-xs sm:text-sm text-slate-500 font-medium">
                 Found accredited experts matching your enterprise criteria
               </p>
@@ -202,7 +236,15 @@ function SearchProfessionalsContent() {
           </div>
 
           {/* Candidate Cards */}
-          {filteredProfessionals.length === 0 ? (
+          {isFiltering ? (
+            <div role="status" aria-busy="true" className="space-y-4">
+              <span className="sr-only">Loading</span>
+              <ProfessionalCardSkeleton />
+              <ProfessionalCardSkeleton />
+              <ProfessionalCardSkeleton />
+              <ProfessionalCardSkeleton />
+            </div>
+          ) : filteredProfessionals.length === 0 ? (
             <div className="bg-white rounded-3xl p-10 border border-slate-100 text-center space-y-3">
               <Search className="w-10 h-10 text-slate-300 mx-auto" />
               <h3 className="text-lg font-extrabold text-slate-900">No Matching Experts Found</h3>
@@ -483,7 +525,13 @@ function SearchProfessionalsContent() {
               onClick={() => setIsFilterOpen(false)}
               className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all"
             >
-              Show {filteredProfessionals.length} Results
+              {isFiltering ? (
+                <span className="inline-flex items-center gap-1.5">
+                  Show <Skeleton variant="text" onDark className="h-3.5 w-6 inline-block" /> Results
+                </span>
+              ) : (
+                `Show ${filteredProfessionals.length} Results`
+              )}
             </button>
           </div>
         </div>
@@ -502,13 +550,7 @@ function SearchProfessionalsContent() {
 
 export default function SearchProfessionalsPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center text-sm font-semibold text-slate-500">
-          Loading expert directory...
-        </div>
-      }
-    >
+    <Suspense fallback={<CorporateSearchSkeleton />}>
       <SearchProfessionalsContent />
     </Suspense>
   );

@@ -18,6 +18,9 @@ import { getRoleVerificationDocs, VerificationDocument } from "@/lib/mockData";
 import { safeLoadProfileLocally } from "@/lib/storage";
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
+import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
+import { ProfessionalVerificationSkeleton } from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function ProfessionalVerificationPage() {
   const { showToast } = useToast();
@@ -29,30 +32,42 @@ export default function ProfessionalVerificationPage() {
   const [uploadModalDocId, setUploadModalDocId] = useState<string | null>(null);
   const [previewDoc, setPreviewDoc] = useState<VerificationDocument | null>(null);
   const [selectedFileName, setSelectedFileName] = useState<string>("");
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     const profile = safeLoadProfileLocally();
     const role = profile?.role || "Advocate";
     setUserRole(role);
     setDocuments(getRoleVerificationDocs(role));
+    setStoreReady(true);
   }, []);
 
-  const handleUploadSubmit = (docId: string) => {
-    if (!selectedFileName) return;
-    setDocuments((prev) =>
-      prev.map((doc) =>
-        doc.id === docId
-          ? { ...doc, status: "Under Review", file: selectedFileName }
-          : doc
-      )
-    );
-    setUploadModalDocId(null);
-    setSelectedFileName("");
-    showToast("Document submitted successfully for statutory verification!");
-  };
+  const isPageLoading = useSimulatedLoading("professional-verification", {
+    ready: storeReady,
+  });
+
+  const { run: handleUploadSubmit, pending: isUploading } = useAsyncAction(
+    async (docId: string) => {
+      if (!selectedFileName) return;
+      setDocuments((prev) =>
+        prev.map((doc) =>
+          doc.id === docId
+            ? { ...doc, status: "Under Review", file: selectedFileName }
+            : doc
+        )
+      );
+      setUploadModalDocId(null);
+      setSelectedFileName("");
+      showToast("Document submitted successfully for statutory verification!");
+    }
+  );
 
   const verifiedCount = documents.filter((d) => d.status === "Verified").length;
   const progressPercent = Math.round((verifiedCount / documents.length) * 100);
+
+  if (isPageLoading) {
+    return <ProfessionalVerificationSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -249,13 +264,15 @@ export default function ProfessionalVerificationPage() {
             >
               Cancel
             </button>
-            <button
+            <ActionButton
               disabled={!selectedFileName}
-              onClick={() => uploadModalDocId && handleUploadSubmit(uploadModalDocId)}
+              pending={isUploading}
+              pendingLabel="Uploading..."
+              onClick={() => uploadModalDocId && void handleUploadSubmit(uploadModalDocId)}
               className="px-6 py-2.5 rounded-full bg-[#0055F6] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-all shadow-sm shadow-blue-500/20"
             >
               Submit for Verification
-            </button>
+            </ActionButton>
           </div>
         </div>
       </Modal>

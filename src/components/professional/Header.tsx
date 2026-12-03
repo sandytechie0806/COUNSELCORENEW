@@ -5,7 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bell, HelpCircle, ChevronDown, User, LogOut, Menu } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getSession, clearSession } from "@/lib/mockStore";
+import { isForcedSkeletonMode } from "@/lib/loading";
 
 interface HeaderProps {
   isSidebarOpen?: boolean;
@@ -15,6 +18,7 @@ interface HeaderProps {
 export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSidebar }: HeaderProps) {
   const router = useRouter();
   const [showDropdown, setShowDropdown] = useState(false);
+  const [isHydrated, setIsHydrated] = useState(false);
   const [userProfile, setUserProfile] = useState<{
     fullName: string;
     professionalTitle: string;
@@ -63,6 +67,9 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
       email: email || "counsel@counselcore.com",
       photoUrl,
     });
+    if (!isForcedSkeletonMode()) {
+      setIsHydrated(true);
+    }
   };
 
   useEffect(() => {
@@ -134,31 +141,35 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
             onClick={() => setShowDropdown(!showDropdown)}
             className="flex items-center gap-1.5 sm:gap-3 p-1 sm:pr-3 rounded-full hover:bg-slate-50 transition-colors"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs overflow-hidden border border-slate-200 shrink-0">
-              {userProfile.photoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img 
-                  src={userProfile.photoUrl} 
-                  alt={userProfile.fullName || "User"} 
+            {!isHydrated ? (
+              <>
+                <Skeleton variant="circle" className="w-8 h-8 sm:w-10 sm:h-10 shrink-0" />
+                <div className="hidden md:flex flex-col gap-1.5">
+                  <Skeleton variant="text" className="h-3.5 w-28" />
+                  <Skeleton variant="text" className="h-3 w-20" />
+                </div>
+              </>
+            ) : (
+              <>
+                <ImageWithSkeleton
+                  src={userProfile.photoUrl}
+                  alt={userProfile.fullName || "User"}
+                  fallbackNode={<User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />}
+                  containerClassName="relative w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#0055F6] flex items-center justify-center text-white font-bold text-xs sm:text-sm shadow-xs overflow-hidden border border-slate-200 shrink-0"
+                  className="w-full h-full object-cover"
                   width={40}
                   height={40}
-                  className="w-full h-full object-cover"
-                  onError={(e) => {
-                    (e.target as HTMLElement).style.display = "none";
-                  }}
                 />
-              ) : (
-                <User className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
-              )}
-            </div>
-            <div className="text-left hidden md:block">
-              <div className="text-sm font-bold text-slate-900 leading-tight">
-                {userProfile.fullName || "My Profile"}
-              </div>
-              <div className="text-xs text-slate-500 font-medium truncate max-w-[140px]">
-                {userProfile.professionalTitle || "Professional Account"}
-              </div>
-            </div>
+                <div className="text-left hidden md:block">
+                  <div className="text-sm font-bold text-slate-900 leading-tight">
+                    {userProfile.fullName || "My Profile"}
+                  </div>
+                  <div className="text-xs text-slate-500 font-medium truncate max-w-[140px]">
+                    {userProfile.professionalTitle || "Professional Account"}
+                  </div>
+                </div>
+              </>
+            )}
             <ChevronDown className="w-3.5 h-3.5 text-slate-400 ml-0.5 hidden sm:block" />
           </button>
 

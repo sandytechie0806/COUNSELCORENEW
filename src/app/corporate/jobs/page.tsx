@@ -32,6 +32,17 @@ import PostJobModal from "@/components/corporate/PostJobModal";
 import JobApplicantsModal from "@/components/corporate/JobApplicantsModal";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import { formatDateDDMMMYYYY, formatRelativeOrDate } from "@/lib/dateUtils";
+import {
+  useSimulatedLoading,
+  useLoadingOnChange,
+  useAsyncAction,
+} from "@/hooks/useLoading";
+import { FILTER_LOAD_MS, SECTION_LOAD_MS } from "@/lib/loading";
+import {
+  CorporateJobsSkeleton,
+  JobCardSkeleton,
+} from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function CorporateJobsPage() {
   const router = useRouter();
@@ -49,10 +60,13 @@ export default function CorporateJobsPage() {
 
   // Undo delete tracking
   const [recentlyDeletedJob, setRecentlyDeletedJob] = useState<CorporateJob | null>(null);
+  const [storeReady, setStoreReady] = useState(false);
+  const [publishingJobId, setPublishingJobId] = useState<string | null>(null);
 
   const syncData = () => {
     setJobs(loadCorporateJobs());
     setProfessionals(loadCorporateProfessionals());
+    setStoreReady(true);
   };
 
   useEffect(() => {
@@ -60,6 +74,27 @@ export default function CorporateJobsPage() {
     window.addEventListener("counselcore_corporate_updated", syncData);
     return () => window.removeEventListener("counselcore_corporate_updated", syncData);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-jobs", { ready: storeReady });
+  const isTabLoading = useLoadingOnChange([activeTab], SECTION_LOAD_MS, 0);
+  const isSearchLoading = useLoadingOnChange([searchQuery], FILTER_LOAD_MS, 250);
+  const { run: runPublishDraft, pending: isPublishingDraft } = useAsyncAction(
+    async (id: string) => {
+      const updated = jobs.map((j) =>
+        j.id === id
+          ? {
+              ...j,
+              status: "Active" as const,
+              postedAt: `Posted ${formatDateDDMMMYYYY()}`,
+            }
+          : j
+      );
+      setJobs(updated);
+      saveCorporateJobs(updated);
+      setPublishingJobId(null);
+      showToast("Job opening published to verified professionals!");
+    }
+  );
 
   const handleCreateJob = (newJob: CorporateJob) => {
     const updated = [newJob, ...jobs];
@@ -102,12 +137,8 @@ export default function CorporateJobsPage() {
   };
 
   const handlePublishDraft = (id: string) => {
-    const updated = jobs.map((j) =>
-      j.id === id ? { ...j, status: "Active" as const, postedAt: `Posted ${formatDateDDMMMYYYY()}` } : j
-    );
-    setJobs(updated);
-    saveCorporateJobs(updated);
-    showToast("Job opening published to verified professionals!");
+    setPublishingJobId(id);
+    void runPublishDraft(id);
   };
 
   const handleCloseJob = (id: string) => {
@@ -177,6 +208,10 @@ export default function CorporateJobsPage() {
       icon: CheckCircle2,
     },
   ];
+
+  if (isPageLoading) {
+    return <CorporateJobsSkeleton />;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -291,7 +326,14 @@ export default function CorporateJobsPage() {
 
       {/* Job Cards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {displayedJobs.length === 0 ? (
+        {isTabLoading || isSearchLoading ? (
+          <>
+            <JobCardSkeleton />
+            <JobCardSkeleton />
+            <JobCardSkeleton />
+            <JobCardSkeleton />
+          </>
+        ) : displayedJobs.length === 0 ? (
           <div className="lg:col-span-2 bg-white rounded-3xl p-12 border border-slate-100 text-center space-y-3">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-base font-bold text-slate-800">No job postings found</h3>
@@ -395,13 +437,16 @@ export default function CorporateJobsPage() {
 
                 <div className="flex items-center gap-2">
                   {job.status === "Draft" && (
-                    <button
+                    <ActionButton
+                      type="button"
+                      pending={isPublishingDraft && publishingJobId === job.id}
+                      pendingLabel="Publishing..."
                       onClick={() => handlePublishDraft(job.id)}
-                      className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition-all"
+                      className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition-all disabled:opacity-80"
                     >
                       <FileEdit className="w-3.5 h-3.5" />
                       <span>Publish</span>
-                    </button>
+                    </ActionButton>
                   )}
                   {job.status === "Active" && (
                     <button

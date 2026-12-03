@@ -16,6 +16,8 @@ import {
   PanelLeftClose,
 } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
+import { SidebarCompanySkeleton } from "@/components/ui/skeleton";
+import { isForcedSkeletonMode } from "@/lib/loading";
 
 export const corporateMenuItems = [
   { name: "Dashboard", href: "/corporate/dashboard", icon: LayoutDashboard },
@@ -37,6 +39,7 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
   const router = useRouter();
   const [companyName, setCompanyName] = useState("Acme Corp Legal");
   const [companyType, setCompanyType] = useState("Enterprise Account");
+  const [isHydrated, setIsHydrated] = useState(false);
 
   useEffect(() => {
     const sync = () => {
@@ -44,6 +47,9 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
       if (saved?.companyName) {
         setCompanyName(saved.companyName);
         setCompanyType(saved.companyType || "Enterprise Account");
+      }
+      if (!isForcedSkeletonMode()) {
+        setIsHydrated(true);
       }
     };
     sync();
@@ -141,15 +147,19 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
 
         {/* Bottom Enterprise Card + Logout */}
         <div className="pt-4 border-t border-white/15 shrink-0 mt-2 space-y-2">
-          <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15">
-            <div className="w-8 h-8 rounded-full bg-white text-[#0055F6] font-black text-xs flex items-center justify-center shrink-0">
-              {initials || "AC"}
+          {!isHydrated ? (
+            <SidebarCompanySkeleton />
+          ) : (
+            <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15">
+              <div className="w-8 h-8 rounded-full bg-white text-[#0055F6] font-black text-xs flex items-center justify-center shrink-0">
+                {initials || "AC"}
+              </div>
+              <div className="min-w-0 leading-tight">
+                <p className="text-xs font-bold text-white truncate">{companyName}</p>
+                <p className="text-[10px] text-blue-200 truncate">{companyType}</p>
+              </div>
             </div>
-            <div className="min-w-0 leading-tight">
-              <p className="text-xs font-bold text-white truncate">{companyName}</p>
-              <p className="text-[10px] text-blue-200 truncate">{companyType}</p>
-            </div>
-          </div>
+          )}
 
           <button
             onClick={handleLogout}

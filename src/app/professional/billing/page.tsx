@@ -37,6 +37,18 @@ import Modal from "@/components/ui/Modal";
 import PageHeader from "@/components/ui/PageHeader";
 import StatusBadge from "@/components/ui/StatusBadge";
 import { Logo } from "@/components/ui/Logo";
+import {
+  useSimulatedLoading,
+  useLoadingOnChange,
+  useAsyncAction,
+} from "@/hooks/useLoading";
+import { FILTER_LOAD_MS, MODAL_LOAD_MS } from "@/lib/loading";
+import {
+  ProfessionalBillingSkeleton,
+  TransactionRowSkeleton,
+  ModalBodySkeleton,
+} from "@/components/ui/skeleton";
+import ActionButton from "@/components/ui/ActionButton";
 
 export default function ProfessionalBillingPage() {
   const { showToast } = useToast();
@@ -52,13 +64,13 @@ export default function ProfessionalBillingPage() {
   // Modals
   const [showPayoutModal, setShowPayoutModal] = useState(false);
   const [payoutAmount, setPayoutAmount] = useState("");
-  const [isSubmittingPayout, setIsSubmittingPayout] = useState(false);
 
   const [showManageBank, setShowManageBank] = useState(false);
   const [bankForm, setBankForm] = useState({ ...bankDetails });
 
   // Invoice Modal
   const [selectedTxnForInvoice, setSelectedTxnForInvoice] = useState<Transaction | null>(null);
+  const [storeReady, setStoreReady] = useState(false);
 
   const profile = getUserProfile();
   const session = getSession();
@@ -71,12 +83,38 @@ export default function ProfessionalBillingPage() {
       setTransactions(getTransactions());
       setSummary(getBillingSummary());
       setBankDetails(getBankDetails());
+      setStoreReady(true);
     }
 
     refreshData();
     window.addEventListener("counselcore_store_updated", refreshData);
     return () => window.removeEventListener("counselcore_store_updated", refreshData);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("professional-billing", {
+    ready: storeReady,
+  });
+  const isFilteringTxns = useLoadingOnChange(
+    [searchQuery, typeFilter],
+    FILTER_LOAD_MS,
+    250
+  );
+  const isInvoiceLoading = useSimulatedLoading(
+    selectedTxnForInvoice?.id || "none",
+    { ms: MODAL_LOAD_MS, ready: Boolean(selectedTxnForInvoice) }
+  );
+  const { run: runPayoutSubmit, pending: isSubmittingPayout } = useAsyncAction(
+    async (num: number) => {
+      const ok = requestPayout(num);
+      setShowPayoutModal(false);
+      if (ok) {
+        showToast(
+          `Payout request of ₹${num.toLocaleString("en-IN")} submitted to ${bankDetails.bankName}!`,
+          "success"
+        );
+      }
+    }
+  );
 
   const filteredTransactions = useMemo(() => {
     return transactions.filter((t) => {
@@ -118,15 +156,7 @@ export default function ProfessionalBillingPage() {
       return;
     }
 
-    setIsSubmittingPayout(true);
-    setTimeout(() => {
-      const ok = requestPayout(num);
-      setIsSubmittingPayout(false);
-      setShowPayoutModal(false);
-      if (ok) {
-        showToast(`Payout request of ₹${num.toLocaleString("en-IN")} submitted to ${bankDetails.bankName}!`, "success");
-      }
-    }, 400);
+    void runPayoutSubmit(num);
   };
 
   const handleSaveBank = (e: React.FormEvent) => {
@@ -150,6 +180,10 @@ export default function ProfessionalBillingPage() {
   const handlePrintInvoice = () => {
     window.print();
   };
+
+  if (isPageLoading) {
+    return <ProfessionalBillingSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -294,6 +328,9 @@ export default function ProfessionalBillingPage() {
                 <th className="py-3 px-4 text-right">Invoice</th>
               </tr>
             </thead>
+            {isFilteringTxns ? (
+              <TransactionRowSkeleton rows={4} />
+            ) : (
             <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
               {filteredTransactions.length === 0 ? (
                 <tr>
@@ -347,6 +384,7 @@ export default function ProfessionalBillingPage() {
                 ))
               )}
             </tbody>
+            )}
           </table>
         </div>
       </div>
@@ -504,13 +542,14 @@ export default function ProfessionalBillingPage() {
             >
               Cancel
             </button>
-            <button
+            <ActionButton
               type="submit"
-              disabled={isSubmittingPayout}
-              className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 disabled:opacity-50"
+              pending={isSubmittingPayout}
+              pendingLabel="Processing Wire..."
+              className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 disabled:opacity-80"
             >
-              {isSubmittingPayout ? "Processing Wire..." : "Confirm Payout"}
-            </button>
+              Confirm Payout
+            </ActionButton>
           </div>
         </form>
       </Modal>
@@ -522,8 +561,11 @@ export default function ProfessionalBillingPage() {
         title="Settlement Invoice & Payout Voucher"
         maxWidth="max-w-2xl"
       >
-        {selectedTxnForInvoice && (
-          <div className="space-y-6">
+        {selectedTxnForInvoice &&
+          (isInvoiceLoading ? (
+            <ModalBodySkeleton rows={3} />
+          ) : (
+            <div className="space-y-6">
             {/* Printable Document Sheet Container */}
             <div id="settlement-invoice-printable" className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl space-y-6 text-slate-900">
               {/* Header */}
@@ -633,8 +675,8 @@ export default function ProfessionalBillingPage() {
                 <span>Print / Save PDF</span>
               </button>
             </div>
-          </div>
-        )}
+            </div>
+          ))}
       </Modal>
     </div>
   );

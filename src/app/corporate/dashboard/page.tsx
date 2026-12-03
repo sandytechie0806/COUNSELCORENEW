@@ -35,6 +35,9 @@ import { useToast } from "@/components/common/Toast";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
 import PostJobModal from "@/components/corporate/PostJobModal";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { FILTER_LOAD_MS } from "@/lib/loading";
+import { CorporateDashboardSkeleton, TableSkeleton } from "@/components/ui/skeleton";
 
 export default function CorporateDashboardPage() {
   const router = useRouter();
@@ -49,11 +52,13 @@ export default function CorporateDashboardPage() {
   const [isPostJobModalOpen, setIsPostJobModalOpen] = useState(false);
   const [showPostDropdown, setShowPostDropdown] = useState(false);
   const [statusFilter, setStatusFilter] = useState<"All" | "Active" | "Reviewing">("All");
+  const [storeReady, setStoreReady] = useState(false);
 
   const syncData = () => {
     setProfessionals(loadCorporateProfessionals());
     setProjects(loadCorporateProjects());
     setJobs(loadCorporateJobs());
+    setStoreReady(true);
   };
 
   useEffect(() => {
@@ -61,6 +66,9 @@ export default function CorporateDashboardPage() {
     window.addEventListener("counselcore_corporate_updated", syncData);
     return () => window.removeEventListener("counselcore_corporate_updated", syncData);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-dashboard", { ready: storeReady });
+  const isTableFiltering = useLoadingOnChange([statusFilter], FILTER_LOAD_MS, 0);
 
   const handleSemanticSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,6 +161,10 @@ export default function CorporateDashboardPage() {
       href: "/corporate/shortlisted",
     },
   ];
+
+  if (isPageLoading) {
+    return <CorporateDashboardSkeleton />;
+  }
 
   return (
     <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
@@ -448,56 +460,60 @@ export default function CorporateDashboardPage() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse min-w-[600px]">
-            <thead>
-              <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                <th className="py-3 pr-4">Project Title</th>
-                <th className="py-3 px-4">Proposals</th>
-                <th className="py-3 px-4">Status</th>
-                <th className="py-3 px-4">Budget Range</th>
-                <th className="py-3 pl-4 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 text-sm">
-              {filteredProjects.map((proj) => (
-                <tr key={proj.id} className="hover:bg-slate-50/70 transition-colors">
-                  <td className="py-4 pr-4">
-                    <p className="font-bold text-slate-900">{proj.title}</p>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      {proj.category} • {proj.postedAt}
-                    </p>
-                  </td>
-                  <td className="py-4 px-4">
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-[#0055F6] text-xs font-bold">
-                      <span>{proj.proposalsCount}</span>
-                      <span className="text-[11px] font-medium text-blue-600">received</span>
-                    </div>
-                  </td>
-                  <td className="py-4 px-4">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-bold border ${
-                        proj.status === "Active"
-                          ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                          : "bg-amber-50 text-amber-700 border-amber-200"
-                      }`}
-                    >
-                      {proj.status}
-                    </span>
-                  </td>
-                  <td className="py-4 px-4 font-bold text-slate-800">{proj.budgetRange}</td>
-                  <td className="py-4 pl-4 text-right">
-                    <Link
-                      href="/corporate/projects"
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] text-xs font-bold text-slate-700 transition-all"
-                    >
-                      <span>Manage</span>
-                      <MoreHorizontal className="w-3.5 h-3.5" />
-                    </Link>
-                  </td>
+          {isTableFiltering ? (
+            <TableSkeleton rows={3} cols={5} />
+          ) : (
+            <table className="w-full text-left border-collapse min-w-[600px]">
+              <thead>
+                <tr className="border-b border-slate-100 text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  <th className="py-3 pr-4">Project Title</th>
+                  <th className="py-3 px-4">Proposals</th>
+                  <th className="py-3 px-4">Status</th>
+                  <th className="py-3 px-4">Budget Range</th>
+                  <th className="py-3 pl-4 text-right">Actions</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {filteredProjects.map((proj) => (
+                  <tr key={proj.id} className="hover:bg-slate-50/70 transition-colors">
+                    <td className="py-4 pr-4">
+                      <p className="font-bold text-slate-900">{proj.title}</p>
+                      <p className="text-xs text-slate-500 mt-0.5">
+                        {proj.category} • {proj.postedAt}
+                      </p>
+                    </td>
+                    <td className="py-4 px-4">
+                      <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 text-[#0055F6] text-xs font-bold">
+                        <span>{proj.proposalsCount}</span>
+                        <span className="text-[11px] font-medium text-blue-600">received</span>
+                      </div>
+                    </td>
+                    <td className="py-4 px-4">
+                      <span
+                        className={`px-3 py-1 rounded-full text-xs font-bold border ${
+                          proj.status === "Active"
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-amber-50 text-amber-700 border-amber-200"
+                        }`}
+                      >
+                        {proj.status}
+                      </span>
+                    </td>
+                    <td className="py-4 px-4 font-bold text-slate-800">{proj.budgetRange}</td>
+                    <td className="py-4 pl-4 text-right">
+                      <Link
+                        href="/corporate/projects"
+                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] text-xs font-bold text-slate-700 transition-all"
+                      >
+                        <span>Manage</span>
+                        <MoreHorizontal className="w-3.5 h-3.5" />
+                      </Link>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 

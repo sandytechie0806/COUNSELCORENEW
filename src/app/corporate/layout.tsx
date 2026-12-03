@@ -6,7 +6,28 @@ import { usePathname, useRouter } from "next/navigation";
 import CorporateSidebar from "@/components/corporate/Sidebar";
 import CorporateHeader from "@/components/corporate/Header";
 import { isCorporateTermsAcceptedLocally } from "@/lib/corporateValidation";
-import { Loader2 } from "@/components/ui/Icons";
+import {
+  CorporateDashboardSkeleton,
+  CorporateSearchSkeleton,
+  CorporateJobsSkeleton,
+  CorporateShortlistedSkeleton,
+  CorporateProjectsSkeleton,
+  CorporateSubscriptionsSkeleton,
+  CorporateReportsSkeleton,
+  CorporateProfileSkeleton,
+} from "@/components/ui/skeleton";
+
+function renderCorporateRouteSkeleton(pathname: string | null) {
+  if (!pathname) return <CorporateDashboardSkeleton />;
+  if (pathname.startsWith("/corporate/search")) return <CorporateSearchSkeleton />;
+  if (pathname.startsWith("/corporate/jobs")) return <CorporateJobsSkeleton />;
+  if (pathname.startsWith("/corporate/shortlisted")) return <CorporateShortlistedSkeleton />;
+  if (pathname.startsWith("/corporate/projects")) return <CorporateProjectsSkeleton />;
+  if (pathname.startsWith("/corporate/subscriptions")) return <CorporateSubscriptionsSkeleton />;
+  if (pathname.startsWith("/corporate/reports")) return <CorporateReportsSkeleton />;
+  if (pathname.startsWith("/corporate/profile")) return <CorporateProfileSkeleton />;
+  return <CorporateDashboardSkeleton />;
+}
 
 export default function CorporateLayout({
   children,
@@ -52,18 +73,7 @@ export default function CorporateLayout({
     return <>{children}</>;
   }
 
-  if (isCheckingTerms) {
-    return (
-      <div className="h-[100dvh] min-h-[100dvh] w-screen bg-[#F8FAFD] flex items-center justify-center">
-        <div className="flex flex-col items-center gap-3 text-slate-500">
-          <Loader2 className="w-8 h-8 animate-spin text-[#0055F6]" />
-          <span className="text-sm font-semibold">Verifying corporate compliance...</span>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isCompliant) {
+  if (!isCheckingTerms && !isCompliant) {
     return null;
   }
 
@@ -82,7 +92,7 @@ export default function CorporateLayout({
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
         <main className="flex-1 p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-12">
-          {children}
+          {isCheckingTerms ? renderCorporateRouteSkeleton(pathname) : children}
         </main>
         <footer className="w-full border-t border-slate-200/70 bg-white/70 px-4 sm:px-8 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">
           <div className="font-semibold text-slate-600">

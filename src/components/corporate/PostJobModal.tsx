@@ -4,6 +4,8 @@ import React, { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
 import { AvailabilityType, CorporateJob } from "@/lib/corporateData";
 import { PlusCircle, Save } from "@/components/ui/Icons";
+import { useAsyncAction } from "@/hooks/useLoading";
+import ActionButton from "@/components/ui/ActionButton";
 
 interface PostJobModalProps {
   isOpen: boolean;
@@ -62,13 +64,7 @@ export default function PostJobModal({
     }
   }, [jobToEdit, isOpen]);
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!title.trim() || !compensation.trim() || !location.trim() || !description.trim()) {
-      setError("Please fill in the job title, compensation, location, and role description.");
-      return;
-    }
-
+  const { run: submitJobAsync, pending: isSubmitting } = useAsyncAction(async () => {
     if (isEditing && jobToEdit && onUpdateJob) {
       const updated: CorporateJob = {
         ...jobToEdit,
@@ -106,6 +102,15 @@ export default function PostJobModal({
 
     onCreateJob(newJob);
     onClose();
+  });
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!title.trim() || !compensation.trim() || !location.trim() || !description.trim()) {
+      setError("Please fill in the job title, compensation, location, and role description.");
+      return;
+    }
+    void submitJobAsync();
   };
 
   return (
@@ -292,13 +297,21 @@ export default function PostJobModal({
             >
               Cancel
             </button>
-            <button
+            <ActionButton
               type="submit"
-              className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20"
+              pending={isSubmitting}
+              pendingLabel={
+                status === "Draft"
+                  ? "Saving Draft..."
+                  : isEditing
+                  ? "Saving..."
+                  : "Posting..."
+              }
+              className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 disabled:opacity-80"
             >
               {isEditing ? <Save className="w-4 h-4" /> : <PlusCircle className="w-4 h-4" />}
               <span>{isEditing ? "Save Changes" : status === "Draft" ? "Save Draft" : "Publish Job"}</span>
-            </button>
+            </ActionButton>
           </div>
         </div>
       </form>

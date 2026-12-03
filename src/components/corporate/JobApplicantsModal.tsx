@@ -11,6 +11,9 @@ import {
   Search,
   ChevronDown,
 } from "@/components/ui/Icons";
+import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
+import { FILTER_LOAD_MS, MODAL_LOAD_MS } from "@/lib/loading";
+import { ModalBodySkeleton, ListRowSkeleton } from "@/components/ui/skeleton";
 
 interface JobApplicantsModalProps {
   isOpen: boolean;
@@ -32,6 +35,15 @@ export default function JobApplicantsModal({
   const [declinedIds, setDeclinedIds] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState<"match" | "exp" | "name">("match");
   const [searchFilter, setSearchFilter] = useState("");
+  const isModalLoading = useSimulatedLoading(
+    isOpen && job ? job.id : "closed",
+    { ms: MODAL_LOAD_MS, ready: isOpen && Boolean(job) }
+  );
+  const isFiltering = useLoadingOnChange(
+    [searchFilter, sortBy],
+    FILTER_LOAD_MS,
+    250
+  );
 
   const handleDecline = (id: string) => {
     setDeclinedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
@@ -76,7 +88,10 @@ export default function JobApplicantsModal({
       title={`Applicants — ${job.title}`}
       maxWidth="max-w-3xl"
     >
-      <div className="space-y-4">
+      {isModalLoading ? (
+        <ModalBodySkeleton rows={4} />
+      ) : (
+        <div className="space-y-4">
         {/* Header Controls: Search + Sort */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
           <div className="relative flex-1">
@@ -105,7 +120,12 @@ export default function JobApplicantsModal({
         </div>
 
         {/* Applicants List */}
-        {processedApplicants.length === 0 ? (
+        {isFiltering ? (
+          <div role="status" aria-busy="true">
+            <span className="sr-only">Loading</span>
+            <ListRowSkeleton rows={4} />
+          </div>
+        ) : processedApplicants.length === 0 ? (
           <div className="py-12 text-center space-y-2">
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="text-sm font-bold text-slate-700">No applicants found</p>
@@ -209,6 +229,7 @@ export default function JobApplicantsModal({
           </div>
         )}
       </div>
+      )}
     </Modal>
   );
 }

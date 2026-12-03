@@ -15,8 +15,12 @@ import {
   ArrowRight,
   Check,
   AlertCircle,
-  Loader2,
 } from "@/components/ui/Icons";
+import { useSimulatedLoading, useLoadingOnChange, useAsyncAction } from "@/hooks/useLoading";
+import { SECTION_LOAD_MS } from "@/lib/loading";
+import { CorporateProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import ActionButton from "@/components/ui/ActionButton";
 import {
   CorporateProfileData,
   CorporateValidationErrors,
@@ -49,9 +53,9 @@ export default function CorporateOnboardingPage() {
 
   const [currentTab, setCurrentTab] = useState(1);
   const [attemptedSubmit, setAttemptedSubmit] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState<CorporateProfileData>(INITIAL_CORPORATE_PROFILE);
   const [fieldErrors, setFieldErrors] = useState<CorporateValidationErrors>({});
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     const saved = loadCorporateProfileLocally();
@@ -70,7 +74,11 @@ export default function CorporateOnboardingPage() {
       }
       return base;
     });
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-onboarding", { ready: storeReady });
+  const isTabLoading = useLoadingOnChange([currentTab], SECTION_LOAD_MS, 0);
 
   const validation = useMemo(() => validateCorporateProfile(formData), [formData]);
   const { completedCount, totalRequiredCount, percentage } = validation;
@@ -127,6 +135,12 @@ export default function CorporateOnboardingPage() {
     reader.readAsDataURL(file);
   };
 
+  const { run: executeSubmit, pending: isSubmitting } = useAsyncAction(async () => {
+    saveCorporateProfileLocally(formData);
+    showToast("Corporate profile saved! Please accept Terms & Conditions to continue.");
+    router.push("/corporate/terms");
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setAttemptedSubmit(true);
@@ -149,12 +163,7 @@ export default function CorporateOnboardingPage() {
       return;
     }
 
-    setIsSubmitting(true);
-    saveCorporateProfileLocally(formData);
-    showToast("Corporate profile saved! Please accept Terms & Conditions to continue.");
-    setTimeout(() => {
-      router.push("/corporate/terms");
-    }, 500);
+    void executeSubmit();
   };
 
   const radius = 38;
@@ -180,6 +189,10 @@ export default function CorporateOnboardingPage() {
       hasErr ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-[#0055F6]"
     }`;
   };
+
+  if (isPageLoading) {
+    return <CorporateProfileSkeleton isOnboarding />;
+  }
 
   return (
     <div className="min-h-dvh bg-[#F8FAFD] text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
@@ -269,6 +282,13 @@ export default function CorporateOnboardingPage() {
           onSubmit={handleSubmit}
           className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-xs space-y-6"
         >
+          {isTabLoading ? (
+            <div role="status" aria-busy="true" className="py-2">
+              <span className="sr-only">Loading</span>
+              <FormSkeleton fields={6} columns={2} />
+            </div>
+          ) : (
+            <>
           {/* TAB 1: Basic Company Information */}
           {currentTab === 1 && (
             <div className="space-y-5 animate-in fade-in duration-200">
@@ -284,15 +304,13 @@ export default function CorporateOnboardingPage() {
               {/* Company Logo Upload (Optional) */}
               <div className="flex items-center gap-4">
                 <label className="relative w-16 h-16 rounded-2xl bg-slate-100 border border-dashed border-slate-300 hover:border-[#0055F6] flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
-                  {formData.companyLogoUrl ? (
-                    <img
-                      src={formData.companyLogoUrl}
-                      alt="Company Logo"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Camera className="w-5 h-5 text-slate-400" />
-                  )}
+                  <ImageWithSkeleton
+                    src={formData.companyLogoUrl}
+                    alt="Company Logo"
+                    fallbackNode={<Camera className="w-5 h-5 text-slate-400" />}
+                    containerClassName="relative w-full h-full"
+                    className="w-full h-full object-cover"
+                  />
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -715,15 +733,13 @@ export default function CorporateOnboardingPage() {
               {/* Profile Photo Upload (Optional) */}
               <div className="flex items-center gap-4">
                 <label className="relative w-16 h-16 rounded-full bg-slate-100 border border-dashed border-slate-300 hover:border-[#0055F6] flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
-                  {formData.authPhotoUrl ? (
-                    <img
-                      src={formData.authPhotoUrl}
-                      alt="Admin Photo"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Camera className="w-5 h-5 text-slate-400" />
-                  )}
+                  <ImageWithSkeleton
+                    src={formData.authPhotoUrl}
+                    alt="Admin Photo"
+                    fallbackNode={<Camera className="w-5 h-5 text-slate-400" />}
+                    containerClassName="relative w-full h-full"
+                    className="w-full h-full object-cover"
+                  />
                   <input
                     type="file"
                     accept="image/png,image/jpeg,image/webp"
@@ -836,25 +852,19 @@ export default function CorporateOnboardingPage() {
                 <ArrowRight className="w-4 h-4" />
               </button>
             ) : (
-              <button
+              <ActionButton
                 type="submit"
-                disabled={isSubmitting}
+                pending={isSubmitting}
+                pendingLabel="Saving..."
                 className="px-7 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] disabled:opacity-70 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Saving...</span>
-                  </>
-                ) : (
-                  <>
-                    <Check className="w-4 h-4" />
-                    <span>Save &amp; Continue to Terms</span>
-                  </>
-                )}
-              </button>
+                <Check className="w-4 h-4" />
+                <span>Save &amp; Continue to Terms</span>
+              </ActionButton>
             )}
           </div>
+            </>
+          )}
         </form>
       </main>
     </div>

@@ -11,8 +11,12 @@ import {
   Camera,
   Save,
   AlertCircle,
-  Loader2,
 } from "@/components/ui/Icons";
+import { useSimulatedLoading, useLoadingOnChange, useAsyncAction } from "@/hooks/useLoading";
+import { SECTION_LOAD_MS } from "@/lib/loading";
+import { CorporateProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
+import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import ActionButton from "@/components/ui/ActionButton";
 import {
   CorporateProfileData,
   CorporateValidationErrors,
@@ -42,11 +46,11 @@ export default function CorporateProfilePage() {
   const { showToast } = useToast();
   const [currentTab, setCurrentTab] = useState(1);
   const [attemptedSave, setAttemptedSave] = useState(false);
-  const [isSaving, setIsSaving] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [formData, setFormData] = useState<CorporateProfileData>(INITIAL_CORPORATE_PROFILE);
   const [savedData, setSavedData] = useState<CorporateProfileData>(INITIAL_CORPORATE_PROFILE);
   const [fieldErrors, setFieldErrors] = useState<CorporateValidationErrors>({});
+  const [storeReady, setStoreReady] = useState(false);
 
   useEffect(() => {
     const saved = loadCorporateProfileLocally();
@@ -55,7 +59,11 @@ export default function CorporateProfilePage() {
       setFormData(merged);
       setSavedData(merged);
     }
+    setStoreReady(true);
   }, []);
+
+  const isPageLoading = useSimulatedLoading("corporate-profile", { ready: storeReady });
+  const isTabLoading = useLoadingOnChange([currentTab], SECTION_LOAD_MS, 0);
 
   const hasChanges = useMemo(
     () => JSON.stringify(formData) !== JSON.stringify(savedData),
@@ -117,6 +125,12 @@ export default function CorporateProfilePage() {
     reader.readAsDataURL(file);
   };
 
+  const { run: executeSave, pending: isSaving } = useAsyncAction(async () => {
+    saveCorporateProfileLocally(formData);
+    setSavedData(formData);
+    setShowSuccessModal(true);
+  });
+
   const handleSave = async () => {
     if (isSaving || !hasChanges) return;
     setAttemptedSave(true);
@@ -138,15 +152,9 @@ export default function CorporateProfilePage() {
       return;
     }
 
-    setIsSaving(true);
     try {
-      await new Promise((r) => setTimeout(r, 350));
-      saveCorporateProfileLocally(formData);
-      setSavedData(formData);
-      setIsSaving(false);
-      setShowSuccessModal(true);
+      await executeSave();
     } catch {
-      setIsSaving(false);
       showToast("Failed to update corporate profile. Please try again.", "error");
     }
   };
@@ -174,6 +182,10 @@ export default function CorporateProfilePage() {
       hasErr ? "border-rose-400 focus:border-rose-500" : "border-slate-200 focus:border-[#0055F6]"
     }`;
   };
+
+  if (isPageLoading) {
+    return <CorporateProfileSkeleton />;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-300">
@@ -209,28 +221,21 @@ export default function CorporateProfilePage() {
           </div>
         </div>
 
-        <button
+        <ActionButton
           type="button"
-          onClick={handleSave}
-          disabled={isSaving || !hasChanges}
+          onClick={() => void handleSave()}
+          pending={isSaving}
+          pendingLabel="Saving..."
+          disabled={!hasChanges}
           className={`px-6 py-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shrink-0 ${
             hasChanges
               ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/25 cursor-pointer"
               : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
           }`}
         >
-          {isSaving ? (
-            <>
-              <Loader2 className="w-4 h-4 animate-spin" />
-              <span>Saving...</span>
-            </>
-          ) : (
-            <>
-              <Save className="w-4 h-4" />
-              <span>Save Changes</span>
-            </>
-          )}
-        </button>
+          <Save className="w-4 h-4" />
+          <span>Save Changes</span>
+        </ActionButton>
       </div>
 
       {/* 4 Tabs */}
@@ -258,6 +263,13 @@ export default function CorporateProfilePage() {
 
       {/* Form Card */}
       <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-xs space-y-6">
+        {isTabLoading ? (
+          <div role="status" aria-busy="true" className="py-2">
+            <span className="sr-only">Loading</span>
+            <FormSkeleton fields={6} columns={2} />
+          </div>
+        ) : (
+          <>
         {currentTab === 1 && (
           <div className="space-y-5 animate-in fade-in duration-200">
             <div className="border-b border-slate-100 pb-3">
@@ -266,11 +278,13 @@ export default function CorporateProfilePage() {
 
             <div className="flex items-center gap-4">
               <label className="relative w-16 h-16 rounded-2xl bg-slate-100 border border-dashed border-slate-300 hover:border-[#0055F6] flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
-                {formData.companyLogoUrl ? (
-                  <img src={formData.companyLogoUrl} alt="Company Logo" className="w-full h-full object-cover" />
-                ) : (
-                  <Camera className="w-5 h-5 text-slate-400" />
-                )}
+                <ImageWithSkeleton
+                  src={formData.companyLogoUrl}
+                  alt="Company Logo"
+                  fallbackNode={<Camera className="w-5 h-5 text-slate-400" />}
+                  containerClassName="relative w-full h-full"
+                  className="w-full h-full object-cover"
+                />
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -672,11 +686,13 @@ export default function CorporateProfilePage() {
 
             <div className="flex items-center gap-4">
               <label className="relative w-16 h-16 rounded-full bg-slate-100 border border-dashed border-slate-300 hover:border-[#0055F6] flex items-center justify-center cursor-pointer overflow-hidden shrink-0">
-                {formData.authPhotoUrl ? (
-                  <img src={formData.authPhotoUrl} alt="Admin Photo" className="w-full h-full object-cover" />
-                ) : (
-                  <Camera className="w-5 h-5 text-slate-400" />
-                )}
+                <ImageWithSkeleton
+                  src={formData.authPhotoUrl}
+                  alt="Admin Photo"
+                  fallbackNode={<Camera className="w-5 h-5 text-slate-400" />}
+                  containerClassName="relative w-full h-full"
+                  className="w-full h-full object-cover"
+                />
                 <input
                   type="file"
                   accept="image/png,image/jpeg,image/webp"
@@ -766,29 +782,24 @@ export default function CorporateProfilePage() {
 
         {/* Bottom Save Button */}
         <div className="pt-5 border-t border-slate-100 flex justify-end">
-          <button
+          <ActionButton
             type="button"
-            onClick={handleSave}
-            disabled={isSaving || !hasChanges}
+            onClick={() => void handleSave()}
+            pending={isSaving}
+            pendingLabel="Saving..."
+            disabled={!hasChanges}
             className={`px-7 py-3 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
               hasChanges
                 ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/25 cursor-pointer"
                 : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
             }`}
           >
-            {isSaving ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Saving...</span>
-              </>
-            ) : (
-              <>
-                <Save className="w-4 h-4" />
-                <span>Save Changes</span>
-              </>
-            )}
-          </button>
+            <Save className="w-4 h-4" />
+            <span>Save Changes</span>
+          </ActionButton>
         </div>
+          </>
+        )}
       </div>
 
       {/* Exact same full-screen blue circle + tick + "Profile Saved Successfully" animation */}
