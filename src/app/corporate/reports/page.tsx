@@ -8,9 +8,6 @@ import {
   AlertCircle,
   Download,
   MapPin,
-  Scale,
-  ShieldCheck,
-  FileText,
 } from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
 import { loadCorporateJobs, loadCorporateProjects } from "@/lib/corporateData";
@@ -229,20 +226,25 @@ export default function CorporateReportsPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200/70">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Enterprise Insights
-          </h1>
-          <p className="text-slate-500 text-sm sm:text-base mt-1 font-medium">
-            Visualizing hiring velocity, spend optimization, and legal talent distribution.
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+              Enterprise Insights
+            </h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[11px] font-bold">
+              Sample Preview Data
+            </span>
+          </div>
+          <p className="text-slate-500 text-sm mt-1 font-medium">
+            Preview metrics for hiring velocity, legal spend, and talent distribution (live API metrics pending).
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-slate-200/80 shadow-2xs">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-slate-200/80">
             {(
               [
                 { id: "30d", label: "Last 30 Days" },
@@ -253,9 +255,9 @@ export default function CorporateReportsPage() {
               <button
                 key={t.id}
                 onClick={() => setTimeframe(t.id)}
-                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`px-4 py-1.5 rounded-full text-xs font-bold transition-colors ${
                   timeframe === t.id
-                    ? "bg-[#0055F6] text-white shadow-xs"
+                    ? "bg-[#0055F6] text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -266,7 +268,7 @@ export default function CorporateReportsPage() {
 
           <button
             onClick={() => window.print()}
-            className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs font-bold flex items-center gap-2 shadow-2xs transition-all cursor-pointer"
+            className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Export PDF</span>
@@ -282,32 +284,26 @@ export default function CorporateReportsPage() {
       ) : (
         <>
           {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div
-              key={kpi.title}
-              className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs flex flex-col justify-between"
-            >
-              <div className="flex items-center justify-between gap-2 mb-3">
-                <div className="w-11 h-11 rounded-2xl bg-blue-50/80 text-[#0055F6] flex items-center justify-center">
-                  <Icon className="w-5 h-5" strokeWidth={2.2} />
-                </div>
-                <span className={`text-xs font-bold ${kpi.badgeColor}`}>{kpi.badge}</span>
-              </div>
-              <div>
-                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  {kpi.title}
-                </p>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight mt-1">
-                  {kpi.value}
-                </p>
-                <p className="text-[11px] font-medium text-slate-400 mt-1">{kpi.sub}</p>
-              </div>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => (
+          <div
+            key={kpi.title}
+            className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between"
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                {kpi.title}
+              </p>
+              <span className={`text-xs font-bold ${kpi.badgeColor}`}>{kpi.badge}</span>
             </div>
-          );
-        })}
+            <div>
+              <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                {kpi.value}
+              </p>
+              <p className="text-[11px] font-medium text-slate-400 mt-1">{kpi.sub}</p>
+            </div>
+          </div>
+        ))}
       </div>
 
       {/* Middle Row: Dynamic Hiring Trends Bar Chart + Skill Donut */}
@@ -474,7 +470,7 @@ export default function CorporateReportsPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 text-white shadow-lg shadow-blue-600/20 space-y-4">
+        <div className="rounded-3xl bg-[#0055F6] p-6 text-white shadow-xs space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-blue-100">
               Talent Hub Distribution

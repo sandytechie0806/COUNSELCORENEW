@@ -133,11 +133,11 @@ export default function ProfessionalApplicationsPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Page Header */}
       <PageHeader
         title="My Applications & Proposals"
-        description="Track review progress, corporate HR interviews, and statutory proposal decisions"
+        description="Track review progress, interviews, and decisions."
       />
 
       {/* Segmented Tab Switcher */}
@@ -258,15 +258,12 @@ export default function ProfessionalApplicationsPage() {
           {filteredApps.map((app) => (
             <div
               key={app.id}
-              className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-[#0055F6]/40 hover:shadow-md transition-all space-y-4"
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors space-y-3.5"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                 <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-xs font-bold text-slate-600 font-mono bg-slate-100 px-2 py-0.5 rounded">
-                      {app.id}
-                    </span>
-                    <span className="text-xs font-bold text-[#0055F6] bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full">
+                    <span className="text-xs font-bold text-[#0055F6] uppercase tracking-wider">
                       {app.type === "job" ? "Corporate Job" : "Fixed-Scope Project"}
                     </span>
                     <StatusBadge status={app.status} />

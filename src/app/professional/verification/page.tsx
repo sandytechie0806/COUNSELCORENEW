@@ -9,9 +9,7 @@ import {
   Eye,
   Star,
   FileText,
-  AlertCircle,
   FileCheck,
-  Building2,
   Lock,
 } from "@/components/ui/Icons";
 import { getRoleVerificationDocs, VerificationDocument } from "@/lib/mockData";
@@ -70,30 +68,24 @@ export default function ProfessionalVerificationPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-6">
       {/* Title */}
       <div>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
-          <span>Statutory Credential Verification</span>
-          <ShieldCheck className="w-7 h-7 text-[#0055F6] inline fill-blue-50" />
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+          Statutory Credential Verification
         </h1>
         <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
-          Accreditation verification tailored for <span className="font-bold text-slate-800">{userRole}</span> practice requirements.
+          Verification requirements for <span className="font-bold text-slate-800">{userRole}</span>.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Left Side: Required Verifications List */}
-        <div className="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-7 border border-slate-200/80 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-            <div>
-              <h2 className="text-base sm:text-lg font-bold text-slate-900">
-                Required Statutory Credentials
-              </h2>
-              <p className="text-xs text-slate-500 font-medium mt-0.5">
-                Authenticates your practice license with institutional enterprise clients.
-              </p>
-            </div>
+        <div className="lg:col-span-8 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-5">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-3.5">
+            <h2 className="text-base sm:text-lg font-bold text-slate-900">
+              Required Statutory Credentials
+            </h2>
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-blue-50 text-[#0055F6] border border-blue-100">
               {userRole}
             </span>
@@ -137,7 +129,7 @@ export default function ProfessionalVerificationPage() {
                   {doc.status === "Not Uploaded" ? (
                     <button
                       onClick={() => setUploadModalDocId(doc.id)}
-                      className="px-4 sm:px-5 py-2 rounded-full bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4] transition-all flex items-center gap-1.5 shadow-sm shadow-blue-500/20 active:scale-95"
+                      className="px-4 sm:px-5 py-2 rounded-full bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4] transition-colors flex items-center gap-1.5"
                     >
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload</span>
@@ -145,7 +137,7 @@ export default function ProfessionalVerificationPage() {
                   ) : (
                     <button
                       onClick={() => setPreviewDoc(doc)}
-                      className="px-4 sm:px-5 py-2 rounded-full border border-slate-200 hover:border-[#0055F6] text-slate-700 hover:text-[#0055F6] text-xs font-bold transition-all flex items-center gap-1.5 hover:bg-blue-50/40"
+                      className="px-4 sm:px-5 py-2 rounded-full border border-slate-200 hover:border-[#0055F6] text-slate-700 hover:text-[#0055F6] text-xs font-bold transition-colors flex items-center gap-1.5"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       <span>Preview</span>

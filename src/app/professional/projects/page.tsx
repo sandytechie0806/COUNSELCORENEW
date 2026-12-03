@@ -203,11 +203,11 @@ export default function ProfessionalProjectsPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Page Header */}
       <PageHeader
         title="Corporate Projects & Engagements"
-        description="Fixed-scope retainers and statutory compliance mandates posted by enterprise legal & finance teams"
+        description="Fixed-scope retainers and compliance mandates."
       />
 
       {/* Segmented Tab Bar */}
@@ -324,21 +324,20 @@ export default function ProfessionalProjectsPage() {
   return (
                   <div
                     key={project.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-[#0055F6]/40 hover:shadow-md transition-all flex flex-col justify-between space-y-4"
+                    className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-4"
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                       <div className="flex items-start justify-between gap-3">
                         <div className="space-y-1 min-w-0">
-                          <span className="text-[11px] font-bold text-[#0055F6] bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full inline-block">
+                          <span className="text-[11px] font-bold text-[#0055F6] uppercase tracking-wider inline-block">
                             {project.category}
                           </span>
                           <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug line-clamp-1">
                             {project.title}
                           </h3>
-                          <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
-                            <Building2 className="w-3.5 h-3.5 text-slate-400" />
+                          <p className="text-xs font-semibold text-slate-600">
                             <span>{project.corporateName || project.company}</span>
-                            <span className="text-slate-300">•</span>
+                            <span className="text-slate-300 mx-1.5">•</span>
                             <span className="text-slate-500 font-normal">{project.location || "Hybrid / Remote"}</span>
                           </p>
                         </div>

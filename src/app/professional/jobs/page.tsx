@@ -307,11 +307,11 @@ export default function JobsPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Page Header */}
       <PageHeader
         title="Verified Corporate Job Openings"
-        description="Retainers, in-house counsel appointments, and senior corporate advisory positions from enterprise clients"
+        description="In-house counsel, retainers, and corporate advisory roles."
       />
 
       {/* Naukri-Style Search Bar */}
@@ -347,9 +347,9 @@ export default function JobsPage() {
               type="button"
               onClick={() => setIsMobileFilterOpen(true)}
               title="Open Filters"
-              className={`py-2.5 px-4 rounded-full border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-all shrink-0 ${
+              className={`py-2.5 px-4 rounded-full border text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors shrink-0 ${
                 hasActiveFilters
-                  ? "bg-[#0055F6] text-white border-[#0055F6] shadow-sm shadow-blue-500/20"
+                  ? "bg-[#0055F6] text-white border-[#0055F6]"
                   : "bg-white border-slate-200 text-slate-700 hover:border-[#0055F6] hover:text-[#0055F6]"
               }`}
             >
@@ -362,7 +362,7 @@ export default function JobsPage() {
                 // Focus triggers memo filter automatically
                 setVisibleCount(10);
               }}
-              className="flex-1 py-2.5 px-5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-blue-500/20 active:scale-95 transition-all"
+              className="flex-1 py-2.5 px-5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 transition-colors"
             >
               <Search className="w-3.5 h-3.5" />
               <span>Search</span>
@@ -506,12 +506,12 @@ export default function JobsPage() {
                 return (
                   <div
                     key={job.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-sm hover:border-[#0055F6]/40 hover:shadow-md transition-all group"
+                    className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors group"
                   >
                     <div className="flex items-start justify-between gap-4">
                       {/* Logo and Titles */}
                       <div className="flex items-start gap-3.5 min-w-0">
-                        <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-blue-50 to-indigo-50 border border-blue-100 flex items-center justify-center font-black text-[#0055F6] text-base shrink-0 shadow-2xs">
+                        <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center font-black text-[#0055F6] text-sm shrink-0">
                           {(job.corporateName || job.company).substring(0, 2).toUpperCase()}
                         </div>
                         <div className="min-w-0 space-y-1">
@@ -522,10 +522,7 @@ export default function JobsPage() {
                             {job.title}
                           </Link>
                           <div className="flex items-center gap-2 text-xs font-semibold text-slate-600 flex-wrap">
-                            <span className="flex items-center gap-1">
-                              <Building2 className="w-3.5 h-3.5 text-slate-400" />
-                              <span>{job.corporateName || job.company}</span>
-                            </span>
+                            <span>{job.corporateName || job.company}</span>
                             <span className="text-slate-300">•</span>
                             <span className="text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200 flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" /> Verified Corporate

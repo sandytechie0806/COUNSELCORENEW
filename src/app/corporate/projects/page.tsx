@@ -3,10 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import {
-  Briefcase,
-  FileText,
   CheckCircle2,
-  MessageSquareDot,
   Plus,
   Users,
   Calendar,
@@ -27,7 +24,7 @@ import {
 import { useToast } from "@/components/common/Toast";
 import Modal from "@/components/common/Modal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
-import { formatDateDDMMMYYYY, formatRelativeOrDate } from "@/lib/dateUtils";
+import { formatRelativeOrDate } from "@/lib/dateUtils";
 import {
   useSimulatedLoading,
   useLoadingOnChange,
@@ -163,28 +160,19 @@ export default function CorporateProjectsPage() {
   const kpis = [
     {
       label: "Total Postings",
-      value: projects.length.toString().padStart(2, "0"),
-      tag: "+4 this week",
-      icon: Briefcase,
+      value: projects.length.toString(),
     },
     {
       label: "Under Review",
-      value: underReviewCount.toString().padStart(2, "0"),
-      tag: "Active now",
-      icon: FileText,
+      value: underReviewCount.toString(),
     },
     {
       label: "Completed",
-      value: completedProjects.length.toString().padStart(2, "0"),
-      tag: "Historical",
-      icon: CheckCircle2,
+      value: completedProjects.length.toString(),
     },
     {
       label: "Unread Proposals",
-      value: totalUnread.toString().padStart(2, "0"),
-      tag: "Action required",
-      icon: MessageSquareDot,
-      alert: true,
+      value: totalUnread.toString(),
     },
   ];
 
@@ -193,27 +181,27 @@ export default function CorporateProjectsPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3 border-b border-slate-200/70">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Legal Projects
           </h1>
-          <p className="text-slate-500 text-sm sm:text-base mt-1 font-medium">
-            Review, manage, and track your organization&apos;s legal engagements.
+          <p className="text-slate-500 text-sm mt-1 font-medium">
+            Manage and track your organization&apos;s legal engagements.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-slate-200/80 shadow-2xs">
+          <div className="flex items-center gap-1 bg-white p-1 rounded-full border border-slate-200/80">
             {(["All", "Active", "Draft", "Completed"] as const).map((tab) => (
               <button
                 key={tab}
                 onClick={() => setActiveTab(tab)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-all ${
+                className={`px-3.5 py-1.5 rounded-full text-xs font-bold transition-colors ${
                   activeTab === tab
-                    ? "bg-[#0055F6] text-white shadow-xs"
+                    ? "bg-[#0055F6] text-white"
                     : "text-slate-600 hover:text-slate-900"
                 }`}
               >
@@ -235,7 +223,7 @@ export default function CorporateProjectsPage() {
               }
               setIsPostModalOpen(true);
             }}
-            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all"
+            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
           >
             <Plus className="w-4 h-4" />
             <span>Post a New Project</span>
@@ -245,27 +233,17 @@ export default function CorporateProjectsPage() {
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div
-              key={kpi.label}
-              className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50 text-[#0055F6] flex items-center justify-center">
-                  <Icon className="w-5 h-5" />
-                </div>
-              </div>
-              <div>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900">{kpi.value}</p>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                  {kpi.label}
-                </p>
-              </div>
-            </div>
-          );
-        })}
+        {kpis.map((kpi) => (
+          <div
+            key={kpi.label}
+            className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              {kpi.label}
+            </p>
+            <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5">{kpi.value}</p>
+          </div>
+        ))}
       </div>
 
       {/* Main 2-Column Layout */}
@@ -304,17 +282,14 @@ export default function CorporateProjectsPage() {
                   setIsPostModalOpen(true);
                 }}
                 title="Double-click to open & edit project details"
-                className={`rounded-3xl p-5 sm:p-6 border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-5 cursor-pointer ${
+                className={`rounded-3xl p-5 border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 cursor-pointer ${
                   proj.status === "Draft"
                     ? "bg-slate-50/70 border-dashed border-slate-300"
-                    : "bg-white border-slate-100 shadow-xs hover:shadow-md hover:border-[#0055F6]/30"
+                    : "bg-white border-slate-200/80 shadow-xs hover:border-[#0055F6]/40"
                 }`}
               >
                 <div className="space-y-2 flex-1 min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-lg bg-slate-100 text-slate-600 text-[11px] font-bold">
-                      ID: {proj.id}
-                    </span>
                     <span
                       className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                         proj.status === "Active"
@@ -457,7 +432,7 @@ export default function CorporateProjectsPage() {
           </div>
 
           {/* Need an Expert Concierge */}
-          <div className="rounded-3xl bg-gradient-to-r from-[#003EA8] via-[#004CDA] to-[#0055F6] p-6 text-white shadow-lg shadow-blue-600/20 space-y-3">
+          <div className="rounded-3xl bg-[#0055F6] p-6 text-white shadow-xs space-y-3">
             <h3 className="text-lg font-black">Need an Expert?</h3>
             <p className="text-xs text-blue-100 leading-relaxed">
               Our concierge service can help you find the right specialist for high-stakes litigation or M&amp;A in under 24 hours.

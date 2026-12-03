@@ -5,10 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
-  FileText,
-  CheckCircle2,
   Plus,
-  Users,
   MapPin,
   Search,
   ChevronRight,
@@ -185,27 +182,19 @@ export default function CorporateJobsPage() {
   const kpis = [
     {
       label: "Total Job Postings",
-      value: jobs.length.toString().padStart(2, "0"),
-      tag: `${activeCount} live`,
-      icon: Briefcase,
+      value: jobs.length.toString(),
     },
     {
       label: "Active Openings",
-      value: activeCount.toString().padStart(2, "0"),
-      tag: "Accepting applicants",
-      icon: FileText,
+      value: activeCount.toString(),
     },
     {
       label: "Total Applicants",
-      value: totalApplicants.toString().padStart(2, "0"),
-      tag: "Across all roles",
-      icon: Users,
+      value: totalApplicants.toString(),
     },
     {
       label: "Drafts & Closed",
-      value: (draftCount + closedCount).toString().padStart(2, "0"),
-      tag: `${draftCount} drafts`,
-      icon: CheckCircle2,
+      value: (draftCount + closedCount).toString(),
     },
   ];
 
@@ -214,17 +203,17 @@ export default function CorporateJobsPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Undo Notification Banner */}
       {recentlyDeletedJob && (
-        <div className="p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between shadow-lg animate-in slide-in-from-top-2">
+        <div className="p-3.5 rounded-2xl bg-slate-900 text-white flex items-center justify-between">
           <span className="text-xs sm:text-sm font-semibold">
             Job &ldquo;{recentlyDeletedJob.title}&rdquo; deleted.
           </span>
           <button
             type="button"
             onClick={handleUndoDelete}
-            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-all"
+            className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/20 hover:bg-white/30 text-white text-xs font-bold transition-colors"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Undo (5s)</span>
@@ -233,13 +222,13 @@ export default function CorporateJobsPage() {
       )}
 
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/70">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Job Postings
           </h1>
-          <p className="text-slate-500 text-sm sm:text-base mt-1 font-medium">
-            Publish permanent, contract, and retainer roles for accredited legal &amp; finance talent.
+          <p className="text-slate-500 text-sm mt-1 font-medium">
+            Manage permanent, contract, and retainer openings.
           </p>
         </div>
 
@@ -257,7 +246,7 @@ export default function CorporateJobsPage() {
             setEditingJob(null);
             setIsPostModalOpen(true);
           }}
-          className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 transition-all shrink-0"
+          className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors shrink-0"
         >
           <Plus className="w-4 h-4" />
           <span>Post a Job</span>
@@ -266,32 +255,19 @@ export default function CorporateJobsPage() {
 
       {/* 4 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi) => {
-          const Icon = kpi.icon;
-          return (
-            <div
-              key={kpi.label}
-              className="bg-white rounded-3xl p-5 border border-slate-100 shadow-xs flex flex-col justify-between"
-            >
-              <div className="flex items-center justify-between mb-3">
-                <div className="w-10 h-10 rounded-2xl bg-blue-50/80 text-[#0055F6] flex items-center justify-center">
-                  <Icon className="w-5 h-5" strokeWidth={2.2} />
-                </div>
-                <span className="text-[11px] font-bold text-[#0055F6] bg-blue-50 px-2.5 py-0.5 rounded-full">
-                  {kpi.tag}
-                </span>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  {kpi.label}
-                </p>
-                <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-1">
-                  {kpi.value}
-                </p>
-              </div>
-            </div>
-          );
-        })}
+        {kpis.map((kpi) => (
+          <div
+            key={kpi.label}
+            className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs flex flex-col justify-between"
+          >
+            <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+              {kpi.label}
+            </p>
+            <p className="text-2xl sm:text-3xl font-black text-slate-900 mt-1.5">
+              {kpi.value}
+            </p>
+          </div>
+        ))}
       </div>
 
       {/* Filter Tabs + Search */}
@@ -345,7 +321,7 @@ export default function CorporateJobsPage() {
           displayedJobs.map((job) => (
             <div
               key={job.id}
-              className="bg-white rounded-3xl p-6 border border-slate-100 shadow-xs hover:shadow-md hover:border-[#0055F6]/30 transition-all flex flex-col justify-between space-y-4"
+              className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-4"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">

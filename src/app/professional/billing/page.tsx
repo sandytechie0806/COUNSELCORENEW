@@ -186,44 +186,37 @@ export default function ProfessionalBillingPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-6">
       {/* Page Header */}
       <PageHeader
         title="Settlement & Financial Escrow"
-        description="Monitor enterprise client milestone disbursements, 3% transparent platform settlement, and bank withdrawals"
+        description="Milestone disbursements, 3% platform settlement, and withdrawals."
       />
 
-      {/* 4 Summary Cards (Net Values Reconciled with mockStore) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-        {/* Card 1: Total Earned (Net) */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-1">
+      {/* 4 Summary Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Earned (Net)</p>
           <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
             {summary.formattedTotalEarnedNet}
           </p>
-          <p className="text-xs text-slate-500 font-medium">After 3% platform settlement</p>
         </div>
 
-        {/* Card 2: In Escrow */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-1">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">In Escrow (Net)</p>
           <p className="text-2xl sm:text-3xl font-black text-[#0055F6] tracking-tight">
             {summary.formattedInEscrowNet}
           </p>
-          <p className="text-xs text-slate-500 font-medium">Corporate funds safely held in escrow</p>
         </div>
 
-        {/* Card 3: Pending Clearance */}
-        <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-sm space-y-1">
+        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
           <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Clearance</p>
           <p className="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight">
             {summary.formattedPendingClearanceNet}
           </p>
-          <p className="text-xs text-slate-500 font-medium">Under active client sign-off review</p>
         </div>
 
-        {/* Card 4: Available for Payout */}
-        <div className="bg-gradient-to-br from-blue-50/80 to-indigo-50/80 rounded-2xl p-5 sm:p-6 border border-blue-200/80 shadow-sm space-y-3 flex flex-col justify-between">
+        <div className="bg-blue-50/60 rounded-2xl p-5 border border-blue-200/80 shadow-xs space-y-3 flex flex-col justify-between">
           <div className="space-y-1">
             <p className="text-xs font-bold text-[#0055F6] uppercase tracking-wider">Available for Payout</p>
             <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
@@ -234,7 +227,7 @@ export default function ProfessionalBillingPage() {
           <button
             type="button"
             onClick={handleOpenPayout}
-            className="w-full py-2.5 px-4 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center justify-center gap-1.5"
+            className="w-full py-2.5 px-4 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
           >
             <Send className="w-3.5 h-3.5" />
             <span>Request Payout</span>

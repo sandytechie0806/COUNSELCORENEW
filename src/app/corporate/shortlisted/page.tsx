@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
-  Bookmark,
   Download,
   Search,
   Trash2,
@@ -125,29 +124,29 @@ export default function ShortlistedCandidatesPage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/70">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Shortlisted Candidates
           </h1>
-          <p className="text-slate-500 text-sm sm:text-base mt-1 font-medium">
-            You have {shortlisted.length} legal &amp; finance professionals bookmarked for current openings.
+          <p className="text-slate-500 text-sm mt-1 font-medium">
+            {shortlisted.length} shortlisted professionals
           </p>
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
           <button
             onClick={handleExportCsv}
-            className="px-4 py-2.5 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all"
+            className="px-4 py-2.5 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
           >
             <Download className="w-4 h-4" />
             <span>Export List</span>
           </button>
           <Link
             href="/corporate/search"
-            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all"
+            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
           >
             <Search className="w-4 h-4" />
             <span>Find Talent</span>
@@ -257,7 +256,7 @@ export default function ShortlistedCandidatesPage() {
           return (
             <div
               key={cand.id}
-              className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs hover:shadow-lg hover:border-[#0055F6]/30 transition-all flex flex-col justify-between gap-4 relative"
+              className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between gap-4 relative"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
@@ -265,7 +264,7 @@ export default function ShortlistedCandidatesPage() {
                     onClick={() => setSelectedCandidate(cand)}
                     className="flex items-center gap-3.5 cursor-pointer group"
                   >
-                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] text-white font-black text-sm flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-2xl bg-[#0055F6] text-white font-black text-sm flex items-center justify-center shrink-0">
                       {initials}
                     </div>
                     <div>
@@ -277,8 +276,6 @@ export default function ShortlistedCandidatesPage() {
                       <p className="text-xs font-medium text-slate-500">{cand.title}</p>
                     </div>
                   </div>
-
-                  <Bookmark className="w-5 h-5 text-[#0055F6] fill-[#0055F6] shrink-0" />
                 </div>
 
                 <div className="flex items-center">

@@ -167,22 +167,22 @@ export default function CorporateSubscriptionsPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/70">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200/70">
         <div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
             Subscriptions &amp; Billing
           </h1>
-          <p className="text-slate-500 text-sm sm:text-base mt-1 font-medium">
-            Manage your enterprise plan, monitor battery usage quotas, and download GST invoices.
+          <p className="text-slate-500 text-sm mt-1 font-medium">
+            Manage your corporate plan, quotas, and GST invoices.
           </p>
         </div>
 
         {invoices[0] && (
           <button
             onClick={() => setSelectedInvoice(invoices[0])}
-            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all shrink-0"
+            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors shrink-0"
           >
             <Download className="w-4 h-4" />
             <span>Download Last Statement</span>
@@ -216,12 +216,12 @@ export default function CorporateSubscriptionsPage() {
 
       {/* Top Row: Active Plan + Battery Usage UI & Quick Credits */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Current Active Plan Card with Battery Usage Indicator */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 shadow-xs space-y-5">
+        {/* Current Active Plan Card */}
+        <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-[#0055F6] text-white flex items-center justify-center shadow-md shadow-blue-500/20 shrink-0">
-                <Star className="w-6 h-6 fill-white" />
+            <div className="flex items-start gap-3.5">
+              <div className="w-11 h-11 rounded-2xl bg-[#0055F6] text-white flex items-center justify-center shrink-0">
+                <Star className="w-5 h-5 fill-white" />
               </div>
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
@@ -273,7 +273,7 @@ export default function CorporateSubscriptionsPage() {
         </div>
 
         {/* Usage Credits Top-up Card */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] p-6 sm:p-7 text-white shadow-lg shadow-blue-600/20 flex flex-col justify-between space-y-5">
+        <div className="rounded-3xl bg-[#0055F6] p-5 sm:p-6 text-white flex flex-col justify-between space-y-5">
           <div className="space-y-4">
             <h3 className="text-lg font-extrabold">Plan Quotas &amp; Top-up</h3>
 
@@ -301,7 +301,7 @@ export default function CorporateSubscriptionsPage() {
 
           <button
             onClick={handlePurchaseCredits}
-            className="w-full py-2.5 px-4 rounded-full bg-white text-[#0055F6] hover:bg-blue-50 active:scale-95 text-xs font-extrabold transition-all shadow-sm"
+            className="w-full py-2.5 px-4 rounded-full bg-white text-[#0055F6] hover:bg-blue-50 text-xs font-extrabold transition-colors"
           >
             + Add 10 Extra Contact Credits
           </button>
@@ -380,7 +380,7 @@ export default function CorporateSubscriptionsPage() {
                 key={plan.id}
                 className={`relative overflow-hidden rounded-3xl p-6 flex flex-col justify-between border transition-all ${
                   isCurrent
-                    ? "bg-white border-[#0055F6] ring-2 ring-[#0055F6]/20 shadow-lg"
+                    ? "bg-white border-[#0055F6] ring-2 ring-[#0055F6]/20 shadow-xs"
                     : plan.highlighted
                     ? "bg-white border-blue-200 shadow-sm hover:border-[#0055F6]"
                     : "bg-white border-slate-100 shadow-xs hover:border-[#0055F6]/40"

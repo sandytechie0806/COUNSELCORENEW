@@ -69,25 +69,25 @@ export default function ProfessionalSupportPage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in duration-300">
+    <div className="space-y-5 sm:space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
           Support Center
         </h1>
         <p className="text-slate-500 font-medium text-xs sm:text-sm mt-1">
-          Need help with verification, agreements, or payouts? We&apos;re here for you.
+          Help with verification, agreements, or payouts.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
         {/* Left Side: Create a Ticket */}
-        <div className="lg:col-span-7 bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
-          <div className="flex items-center gap-3 mb-2">
+        <div className="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-xs">
+          <div className="flex items-center gap-2.5 mb-2">
             <MessageSquare className="w-5 h-5 text-[#0055F6]" />
-            <h2 className="text-lg sm:text-xl font-bold text-slate-900">Submit a Support Ticket</h2>
+            <h2 className="text-lg font-bold text-slate-900">Submit a Support Ticket</h2>
           </div>
-          <p className="text-xs sm:text-sm font-medium text-slate-500 mb-6">
-            Our dedicated expert support team responds within 2 hours.
+          <p className="text-xs text-slate-500 font-medium mb-5">
+            Our support team responds within 2 hours.
           </p>
 
           {submitted ? (
@@ -148,7 +148,7 @@ export default function ProfessionalSupportPage() {
                 type="submit"
                 pending={isSubmitting}
                 pendingLabel="Submitting..."
-                className="w-full py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 disabled:opacity-80"
+                className="w-full py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-colors flex items-center justify-center gap-2 disabled:opacity-80"
               >
                 <Send className="w-4 h-4" /> Submit Ticket
               </ActionButton>

@@ -171,9 +171,9 @@ function SearchProfessionalsContent() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5">
       {/* Top Search Bar + Filter Icon Button */}
-      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-100 shadow-xs space-y-3">
+      <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-xs space-y-3">
         <div className="flex items-center gap-3">
           <div className="relative flex-1">
             <Search className="w-4 h-4 text-[#0055F6] absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -181,17 +181,17 @@ function SearchProfessionalsContent() {
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search: 'Find me a CA with 10 years experience in Indirect Tax in Mumbai'..."
-              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0055F6] transition-all"
+              placeholder="Search by expertise, location, or years of experience..."
+              className="w-full pl-11 pr-4 py-3 rounded-2xl bg-slate-50 border border-slate-200/80 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0055F6] transition-colors"
             />
           </div>
           <button
             type="button"
             onClick={() => setIsFilterOpen(true)}
             title="Open Filters"
-            className={`px-4 sm:px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shrink-0 ${
+            className={`px-4 sm:px-5 py-3 rounded-2xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors shrink-0 ${
               activeFilterCount > 0
-                ? "bg-[#0055F6] text-white border-[#0055F6] shadow-md shadow-blue-500/20"
+                ? "bg-[#0055F6] text-white border-[#0055F6]"
                 : "bg-white text-slate-700 border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6]"
             }`}
           >
@@ -217,9 +217,6 @@ function SearchProfessionalsContent() {
                   {query.trim() ? ` for "${query.trim()}"` : ""}
                 </h1>
               )}
-              <p className="text-xs sm:text-sm text-slate-500 font-medium">
-                Found accredited experts matching your enterprise criteria
-              </p>
             </div>
 
             <div className="flex items-center gap-2">
@@ -270,12 +267,12 @@ function SearchProfessionalsContent() {
                 return (
                   <div
                     key={pro.id}
-                    className="relative bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs hover:shadow-lg hover:border-[#0055F6]/30 transition-all"
+                    className="relative bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors"
                   >
-                    <div className="flex flex-col md:flex-row gap-5">
+                    <div className="flex flex-col md:flex-row gap-4 sm:gap-5">
                       {/* Left Avatar */}
                       <div className="flex md:flex-col items-center md:items-center gap-3 shrink-0">
-                        <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0055F6] to-[#003EA8] text-white font-black text-lg flex items-center justify-center shadow-md shadow-blue-500/20">
+                        <div className="w-14 h-14 rounded-2xl bg-[#0055F6] text-white font-black text-base flex items-center justify-center">
                           {initials}
                         </div>
                       </div>
@@ -327,10 +324,10 @@ function SearchProfessionalsContent() {
                         <button
                           type="button"
                           onClick={() => handleToggleShortlist(pro.id)}
-                          className={`flex-1 md:flex-none px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-all ${
+                          className={`flex-1 md:flex-none px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
                             pro.shortlisted
                               ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                              : "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-sm shadow-blue-500/20"
+                              : "bg-[#0055F6] hover:bg-[#0047D4] text-white"
                           }`}
                         >
                           <Bookmark
