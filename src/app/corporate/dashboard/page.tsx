@@ -268,13 +268,10 @@ export default function CorporateDashboardPage() {
         <div className="w-full space-y-3.5">
           <div className="space-y-1.5">
             <h2 className="text-xl sm:text-2xl font-black tracking-tight">
-              Smart Semantic Search
+              Find the Professionals
             </h2>
-            <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-xl">
-              Find your next legal expert using natural language queries. Example:{" "}
-              <span className="italic font-semibold text-white">
-                &ldquo;Need a maritime lawyer with experience in South Asian trade disputes.&rdquo;
-              </span>
+            <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-2xl">
+              Discover legal professionals based on expertise, experience, and your business requirements. Connect with the right talent for your legal needs.
             </p>
           </div>
 
