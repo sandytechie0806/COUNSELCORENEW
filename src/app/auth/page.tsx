@@ -318,11 +318,7 @@ function AuthContent() {
   return (
     <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[#F8FAFD] flex flex-col lg:flex-row selection:bg-[#0055F6] selection:text-white">
       {/* Desktop Left Branded Panel (>=1024px: 45% width, Solid Color, No Gradient, No Image) */}
-      <div
-        className={`hidden lg:flex lg:w-[45%] flex-col justify-between p-12 xl:p-16 text-white shrink-0 ${
-          isCorporate ? "bg-[#0B1F44]" : "bg-[#0055F6]"
-        }`}
-      >
+      <div className="hidden lg:flex lg:w-[45%] flex-col justify-between p-12 xl:p-16 text-white shrink-0 bg-[#0055F6]">
         {/* Top Logo */}
         <div>
           <Link href="/" className="inline-flex items-center select-none">
