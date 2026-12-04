@@ -3,14 +3,11 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
-  FileText,
-  Bookmark,
   IndianRupee,
   ShieldCheck,
   ArrowRight,
   Calendar,
   User,
-  Briefcase,
   Send,
 } from "@/components/ui/Icons";
 import {
@@ -101,25 +98,21 @@ export default function ProfessionalDashboard() {
     {
       title: "Active Applications",
       value: activeApplicationsCount.toString(),
-      icon: FileText,
       href: "/professional/applications",
     },
     {
       title: "Active Projects",
       value: ongoingProjectsCount.toString(),
-      icon: Briefcase,
       href: "/professional/projects",
     },
     {
       title: "Total Earned (Net)",
       value: billingSummary.formattedTotalEarnedNet,
-      icon: IndianRupee,
       href: "/professional/billing",
     },
     {
       title: "Saved Mandates",
       value: savedCount.toString(),
-      icon: Bookmark,
       href: "/professional/jobs",
     },
   ];
@@ -218,28 +211,36 @@ export default function ProfessionalDashboard() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left 4 KPI Cards (7 cols) */}
         <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4">
-          {stats.map((stat) => {
-            const Icon = stat.icon;
-            return (
-              <Link
-                key={stat.title}
-                href={stat.href}
-                className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between"
-              >
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6] mb-3">
-                  <Icon className="w-4 h-4" strokeWidth={2} />
-                </div>
-                <div>
-                  <p className="text-xs font-bold text-slate-500 tracking-wider uppercase">
-                    {stat.title}
-                  </p>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-1">
-                    {stat.value}
-                  </p>
-                </div>
-              </Link>
-            );
-          })}
+          {stats.map((stat) => (
+            <Link
+              key={stat.title}
+              href={stat.href}
+              className="group bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between"
+            >
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-bold text-slate-500 tracking-wider uppercase">
+                  {stat.title}
+                </p>
+                <svg
+                  className="w-4 h-4 text-slate-400 group-hover:text-[#0055F6] transition-colors shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </div>
+              <p className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight mt-2">
+                {stat.value}
+              </p>
+            </Link>
+          ))}
         </div>
 
         {/* Right Verified Status Card (5 cols) */}
@@ -338,12 +339,12 @@ export default function ProfessionalDashboard() {
           ) : (
             <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between">
               {recommendedProjects.map((p) => (
-                <div key={p.id} className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="space-y-1 min-w-0">
-                    <span className="text-[11px] font-bold text-[#0055F6] uppercase tracking-wider">
+                <div key={p.id} className="py-4 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-1.5 min-w-0">
+                    <span className="block text-[11px] font-bold text-[#0055F6] uppercase tracking-wider leading-none">
                       {p.category}
                     </span>
-                    <h3 className="text-sm font-bold text-slate-900 line-clamp-1">{p.title}</h3>
+                    <h3 className="text-sm font-bold text-slate-900 leading-snug line-clamp-1">{p.title}</h3>
                     <p className="text-xs text-slate-500">
                       {p.corporateName || p.company} • Duration: {p.duration}
                     </p>
@@ -378,12 +379,12 @@ export default function ProfessionalDashboard() {
           ) : (
             <div className="space-y-2.5 flex-1">
               {upcomingDeadlines.map((item, idx) => (
-                <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
+                <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="font-bold text-slate-800 line-clamp-1 pr-2">{item.company}</span>
                     <span className="font-mono font-bold text-emerald-700 shrink-0">{item.amount}</span>
                   </div>
-                  <p className="text-slate-600 font-medium line-clamp-1">{item.milestone}</p>
+                  <p className="text-slate-600 font-medium leading-snug line-clamp-1">{item.milestone}</p>
                   <p className="text-[11px] font-semibold text-amber-700">
                     Due: {item.deadline}
                   </p>
@@ -405,12 +406,12 @@ export default function ProfessionalDashboard() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
             {recentActivities.map((act) => (
-              <div key={act.id} className="flex items-start gap-3 text-xs p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+              <div key={act.id} className="flex items-start gap-3 text-xs p-3 rounded-xl bg-slate-50/70 border border-slate-100">
                 <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6] shrink-0 mt-0.5">
                   {act.type === "app" ? <Send className="w-3.5 h-3.5" /> : <IndianRupee className="w-3.5 h-3.5" />}
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="font-bold text-slate-800 line-clamp-1">{act.title}</p>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <p className="font-bold text-slate-800 leading-snug line-clamp-1">{act.title}</p>
                   <p className="text-[11px] text-slate-500 truncate">{act.meta}</p>
                 </div>
                 <span className="text-[11px] text-slate-400 font-mono shrink-0">{act.date}</span>

@@ -327,13 +327,13 @@ export default function CorporateJobsPage() {
               key={job.id}
               className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-4"
             >
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  <div className="min-w-0">
+                    <span className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider leading-none">
                       {job.id} • {job.department}
                     </span>
-                    <h3 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                    <h3 className="text-lg font-extrabold text-slate-900 leading-snug mt-1.5">
                       {job.title}
                     </h3>
                   </div>
@@ -400,9 +400,9 @@ export default function CorporateJobsPage() {
 
               {/* Card Footer */}
               <div className="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-xs font-extrabold text-slate-900">{job.compensation}</p>
-                  <p className="text-[11px] font-medium text-slate-400 mt-0.5 flex items-center gap-1">
+                <div className="space-y-1">
+                  <p className="text-xs font-extrabold text-slate-900 leading-snug">{job.compensation}</p>
+                  <p className="text-[11px] font-medium text-slate-400 flex items-center gap-1.5">
                     <span>{formatRelativeOrDate(job.postedAt)}</span>
                     <span>•</span>
                     <button

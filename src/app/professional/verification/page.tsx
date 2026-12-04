@@ -98,11 +98,11 @@ export default function ProfessionalVerificationPage() {
                 key={doc.id}
                 className="py-4 sm:py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 first:pt-1 last:pb-1"
               >
-                <div className="min-w-0">
-                  <h3 className="text-sm sm:text-base font-bold text-slate-900">{doc.title}</h3>
-                  <p className="text-xs font-medium text-slate-500 mt-0.5">{doc.subtitle}</p>
+                <div className="min-w-0 space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 leading-snug">{doc.title}</h3>
+                  <p className="text-xs font-medium text-slate-500 leading-relaxed">{doc.subtitle}</p>
                   {doc.file && (
-                    <span className="text-xs font-semibold text-[#0055F6] flex items-center gap-1.5 mt-1.5 font-mono">
+                    <span className="text-xs font-semibold text-[#0055F6] flex items-center gap-1.5 pt-0.5 font-mono">
                       <FileCheck className="w-3.5 h-3.5" /> Attached: {doc.file}
                     </span>
                   )}

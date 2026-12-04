@@ -261,22 +261,22 @@ export default function ShortlistedCandidatesPage() {
               key={cand.id}
               className="bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between gap-4 relative"
             >
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-start justify-between gap-3">
                   <div
                     onClick={() => setSelectedCandidate(cand)}
-                    className="flex items-center gap-3.5 cursor-pointer group"
+                    className="flex items-center gap-3.5 cursor-pointer group min-w-0"
                   >
                     <div className="w-11 h-11 rounded-2xl bg-[#0055F6] text-white font-black text-sm flex items-center justify-center shrink-0">
                       {initials}
                     </div>
-                    <div>
+                    <div className="space-y-1 min-w-0">
                       <div className="flex items-center gap-1.5">
-                        <h3 className="font-extrabold text-slate-900 group-hover:text-[#0055F6] transition-colors">
+                        <h3 className="font-extrabold text-slate-900 leading-snug truncate group-hover:text-[#0055F6] transition-colors">
                           {cand.name}
                         </h3>
                       </div>
-                      <p className="text-xs font-medium text-slate-500">{cand.title}</p>
+                      <p className="text-xs font-medium text-slate-500 truncate">{cand.title}</p>
                     </div>
                   </div>
                 </div>

@@ -279,12 +279,12 @@ function SearchProfessionalsContent() {
                       </div>
 
                       {/* Middle Info */}
-                      <div className="flex-1 space-y-2.5 min-w-0 md:pr-28">
-                        <div>
+                      <div className="flex-1 space-y-3 min-w-0 md:pr-4">
+                        <div className="space-y-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="text-lg font-extrabold text-slate-900">{pro.name}</h3>
+                            <h3 className="text-lg font-extrabold text-slate-900 leading-snug">{pro.name}</h3>
                           </div>
-                          <p className="text-xs font-bold text-[#0055F6] mt-0.5">
+                          <p className="text-xs font-bold text-[#0055F6]">
                             {pro.profession} • {pro.experienceYears} Years Exp.
                           </p>
                         </div>

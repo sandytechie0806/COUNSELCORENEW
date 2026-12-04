@@ -325,26 +325,26 @@ export default function ProfessionalProjectsPage() {
   return (
                   <div
                     key={project.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-4"
+                    className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-4"
                   >
-                    <div className="space-y-2.5">
+                    <div className="space-y-3">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1 min-w-0">
-                          <span className="text-[11px] font-bold text-[#0055F6] uppercase tracking-wider inline-block">
+                        <div className="space-y-1.5 min-w-0">
+                          <span className="text-[11px] font-bold text-[#0055F6] uppercase tracking-wider block leading-none">
                             {project.category}
                           </span>
                           <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-snug line-clamp-1">
                             {project.title}
                           </h3>
-                          <p className="text-xs font-semibold text-slate-600">
+                          <p className="text-xs font-semibold text-slate-600 leading-relaxed">
                             <span>{project.corporateName || project.company}</span>
                             <span className="text-slate-300 mx-1.5">•</span>
                             <span className="text-slate-500 font-normal">{project.location || "Hybrid / Remote"}</span>
                           </p>
                         </div>
 
-                        <div className="text-right shrink-0">
-                          <p className="text-base sm:text-lg font-black text-slate-900">{project.budget}</p>
+                        <div className="text-right shrink-0 space-y-0.5">
+                          <p className="text-base sm:text-lg font-black text-slate-900 leading-snug">{project.budget}</p>
                           <p className="text-[11px] font-semibold text-slate-500">Fixed Budget</p>
                         </div>
                       </div>
@@ -353,16 +353,16 @@ export default function ProfessionalProjectsPage() {
                         {project.description}
                       </p>
 
-                      <div className="grid grid-cols-3 gap-2 py-2.5 px-3 bg-slate-50 rounded-xl text-xs font-medium text-slate-600">
-                        <div>
+                      <div className="grid grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-xl text-xs font-medium text-slate-600">
+                        <div className="space-y-0.5">
                           <p className="text-[11px] text-slate-400">Duration</p>
                           <p className="font-bold text-slate-800 truncate">{project.duration}</p>
                         </div>
-                        <div>
+                        <div className="space-y-0.5">
                           <p className="text-[11px] text-slate-400">Milestones</p>
                           <p className="font-bold text-slate-800">{project.milestonesCount || project.milestoneCount || 0} stages</p>
                         </div>
-                        <div>
+                        <div className="space-y-0.5">
                           <p className="text-[11px] text-slate-400">Proposals</p>
                           <p className="font-bold text-slate-800">{project.proposalsCount || project.proposalsReceived || 0} received</p>
                         </div>
@@ -472,7 +472,7 @@ export default function ProfessionalProjectsPage() {
   return (
                           <div
                             key={m.id}
-                            className={`p-3.5 rounded-xl border transition-all space-y-2 ${
+                            className={`p-4 rounded-xl border transition-all space-y-2.5 ${
                               isInProgress
                                 ? "bg-blue-50/50 border-blue-200 ring-1 ring-blue-200"
                                 : isDone
@@ -480,7 +480,7 @@ export default function ProfessionalProjectsPage() {
                                 : "bg-white border-slate-200/70 opacity-60"
                             }`}
                           >
-                            <div className="flex items-center justify-between">
+                            <div className="flex items-center justify-between gap-2">
                               <span className="text-xs font-bold text-slate-900">{m.amount}</span>
                               <span
                                 className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
@@ -494,7 +494,7 @@ export default function ProfessionalProjectsPage() {
                                 {m.status}
                               </span>
                             </div>
-                            <p className="text-xs font-semibold text-slate-800 line-clamp-1">{m.title}</p>
+                            <p className="text-xs font-semibold text-slate-800 leading-snug line-clamp-1">{m.title}</p>
                             <p className="text-[11px] text-slate-500">Target: {m.deadline || m.dueDate}</p>
                           </div>
                         );

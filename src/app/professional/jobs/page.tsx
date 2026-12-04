@@ -507,7 +507,7 @@ export default function JobsPage() {
                 return (
                   <div
                     key={job.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors group"
+                    className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0055F6]/40 transition-colors group"
                   >
                     <div className="flex items-start justify-between gap-4">
                       {/* Logo and Titles */}
@@ -515,10 +515,10 @@ export default function JobsPage() {
                         <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center font-black text-[#0055F6] text-sm shrink-0">
                           {(job.corporateName || job.company).substring(0, 2).toUpperCase()}
                         </div>
-                        <div className="min-w-0 space-y-1">
+                        <div className="min-w-0 space-y-1.5">
                           <Link
                             href={`/professional/jobs/${job.id}`}
-                            className="text-base sm:text-lg font-bold text-slate-900 group-hover:text-[#0055F6] transition-colors line-clamp-1"
+                            className="block text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[#0055F6] transition-colors line-clamp-1"
                           >
                             {job.title}
                           </Link>
@@ -553,7 +553,7 @@ export default function JobsPage() {
                     </p>
 
                     {/* Meta Highlights Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4 pt-3.5 border-t border-slate-100 text-xs">
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3.5 border-t border-slate-100 text-xs">
                       <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
                         <DollarSign className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                         <span className="truncate">{job.salaryRange}</span>

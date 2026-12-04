@@ -259,10 +259,10 @@ export default function ProfessionalApplicationsPage() {
           {filteredApps.map((app) => (
             <div
               key={app.id}
-              className="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors space-y-3.5"
+              className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0055F6]/40 transition-colors space-y-4"
             >
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1 min-w-0">
+                <div className="space-y-1.5 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-[#0055F6] uppercase tracking-wider">
                       {app.type === "job" ? "Corporate Job" : "Fixed-Scope Project"}
@@ -274,7 +274,7 @@ export default function ProfessionalApplicationsPage() {
                     {app.title}
                   </h3>
 
-                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 flex-wrap">
+                  <p className="text-xs font-semibold text-slate-600 flex items-center gap-1.5 flex-wrap leading-relaxed">
                     <Building2 className="w-3.5 h-3.5 text-slate-400" />
                     <span>{app.corporateName || app.company}</span>
                     {app.practiceArea && (
@@ -292,8 +292,8 @@ export default function ProfessionalApplicationsPage() {
                   </p>
                 </div>
 
-                <div className="sm:text-right shrink-0">
-                  <p className="text-base sm:text-lg font-black text-slate-900">{app.proposedAmount}</p>
+                <div className="sm:text-right shrink-0 space-y-0.5">
+                  <p className="text-base sm:text-lg font-black text-slate-900 leading-snug">{app.proposedAmount}</p>
                   <p className="text-xs text-slate-500 font-medium">Proposed / Offered Pay</p>
                 </div>
               </div>
