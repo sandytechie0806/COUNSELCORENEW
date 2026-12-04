@@ -13,7 +13,6 @@ import {
   CreditCard,
   BarChart3,
   LogOut,
-  PanelLeftClose,
 } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import { SidebarCompanySkeleton } from "@/components/ui/skeleton";
@@ -94,21 +93,36 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
       >
         <div className="flex flex-col min-h-0">
           {/* Top Header Card Row with Logo + Corporate Portal caption */}
-          <div className="flex items-center justify-between px-2 pt-1 pb-5 mb-3 shrink-0 border-b border-white/10">
+          <div className="flex items-start justify-between px-2 pt-1 pb-4 mb-3 shrink-0 border-b border-white/10">
             <Link href="/corporate/dashboard" className="flex flex-col min-w-0 pr-2">
               <Logo variant="white" size="sm" />
-              <span className="text-xs text-blue-200 tracking-wider font-semibold block mt-1">
+              <span className="text-[11px] text-blue-200 tracking-wider font-semibold block mt-1 pl-9 leading-none">
                 Corporate Portal
               </span>
             </Link>
 
             {/* Toggle Icon button to collapse menu */}
             <button
+              type="button"
               onClick={onToggle}
               title="Close Menu"
-              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition-all border border-white/20 pointer-events-auto shadow-sm shrink-0"
+              aria-label="Close Menu"
+              className="w-8 h-8 text-white flex items-center justify-center pointer-events-auto shrink-0 cursor-pointer"
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <svg
+                className="w-6 h-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <path d="M16 12H8" />
+                <path d="M12 8l-4 4 4 4" />
+              </svg>
             </button>
           </div>
 

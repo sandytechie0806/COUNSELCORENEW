@@ -317,9 +317,9 @@ export default function ProfessionalDashboard() {
       </div>
 
       {/* Middle Grid: Recommended Projects + Upcoming Deadlines */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
         {/* Recommended Projects (8 cols) */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-4">
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 flex flex-col gap-4">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <h2 className="text-base font-bold text-slate-900">Recommended Projects &amp; Retainers</h2>
             <Link
@@ -336,7 +336,7 @@ export default function ProfessionalDashboard() {
               No recommended projects available right now.
             </p>
           ) : (
-            <div className="divide-y divide-slate-100">
+            <div className="divide-y divide-slate-100 flex-1 flex flex-col justify-between">
               {recommendedProjects.map((p) => (
                 <div key={p.id} className="py-3.5 first:pt-1 last:pb-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="space-y-1 min-w-0">
@@ -364,63 +364,60 @@ export default function ProfessionalDashboard() {
           )}
         </div>
 
-        {/* Right Deadlines & Activity Column (4 cols) */}
-        <div className="lg:col-span-4 space-y-5">
-          {/* Upcoming Deadlines Widget */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-3.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="text-sm font-bold text-slate-900">Upcoming Deadlines</h3>
-              <Link href="/professional/projects" className="text-xs font-semibold text-[#0055F6] hover:underline">
-                Projects
-              </Link>
-            </div>
-
-            {upcomingDeadlines.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">No upcoming milestones due</p>
-            ) : (
-              <div className="space-y-2.5">
-                {upcomingDeadlines.map((item, idx) => (
-                  <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 text-xs">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-slate-800 line-clamp-1 pr-2">{item.company}</span>
-                      <span className="font-mono font-bold text-emerald-700 shrink-0">{item.amount}</span>
-                    </div>
-                    <p className="text-slate-600 font-medium line-clamp-1">{item.milestone}</p>
-                    <p className="text-[11px] font-semibold text-amber-700">
-                      Due: {item.deadline}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
+        {/* Upcoming Deadlines Widget (4 cols) */}
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 flex flex-col gap-3.5">
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <h3 className="text-sm font-bold text-slate-900">Upcoming Deadlines</h3>
+            <Link href="/professional/projects" className="text-xs font-semibold text-[#0055F6] hover:underline">
+              Projects
+            </Link>
           </div>
 
-          {/* Recent Activity Feed */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-3.5">
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <h3 className="text-sm font-bold text-slate-900">Recent Activity</h3>
-            </div>
-
-            {recentActivities.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center py-4">No recent activity yet</p>
-            ) : (
-              <div className="space-y-3">
-                {recentActivities.map((act) => (
-                  <div key={act.id} className="flex items-start gap-3 text-xs">
-                    <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6] shrink-0 mt-0.5">
-                      {act.type === "app" ? <Send className="w-3.5 h-3.5" /> : <IndianRupee className="w-3.5 h-3.5" />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-bold text-slate-800 line-clamp-1">{act.title}</p>
-                      <p className="text-[11px] text-slate-500 truncate">{act.meta}</p>
-                    </div>
-                    <span className="text-[11px] text-slate-400 font-mono shrink-0">{act.date}</span>
+          {upcomingDeadlines.length === 0 ? (
+            <p className="text-xs text-slate-400 text-center py-4">No upcoming milestones due</p>
+          ) : (
+            <div className="space-y-2.5 flex-1">
+              {upcomingDeadlines.map((item, idx) => (
+                <div key={idx} className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1 text-xs">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-slate-800 line-clamp-1 pr-2">{item.company}</span>
+                    <span className="font-mono font-bold text-emerald-700 shrink-0">{item.amount}</span>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+                  <p className="text-slate-600 font-medium line-clamp-1">{item.milestone}</p>
+                  <p className="text-[11px] font-semibold text-amber-700">
+                    Due: {item.deadline}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
+      </div>
+
+      {/* Bottom Row: Recent Activity Feed */}
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-xs p-5 space-y-3.5">
+        <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+          <h3 className="text-sm font-bold text-slate-900">Recent Activity</h3>
+        </div>
+
+        {recentActivities.length === 0 ? (
+          <p className="text-xs text-slate-400 text-center py-4">No recent activity yet</p>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            {recentActivities.map((act) => (
+              <div key={act.id} className="flex items-start gap-3 text-xs p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6] shrink-0 mt-0.5">
+                  {act.type === "app" ? <Send className="w-3.5 h-3.5" /> : <IndianRupee className="w-3.5 h-3.5" />}
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="font-bold text-slate-800 line-clamp-1">{act.title}</p>
+                  <p className="text-[11px] text-slate-500 truncate">{act.meta}</p>
+                </div>
+                <span className="text-[11px] text-slate-400 font-mono shrink-0">{act.date}</span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

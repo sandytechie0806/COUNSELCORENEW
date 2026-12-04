@@ -270,7 +270,7 @@ export default function CorporateProjectsPage() {
               <ProjectCardSkeleton />
             </div>
           ) : displayedProjects.length === 0 ? (
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 text-center space-y-2">
+            <div className="bg-white rounded-3xl p-8 border border-slate-100 text-center space-y-2">
               <p className="font-bold text-slate-800">No projects in this view</p>
               <p className="text-xs text-slate-500">
                 Create a new legal engagement or switch project status tabs above.

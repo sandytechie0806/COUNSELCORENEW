@@ -10,7 +10,6 @@ import {
   ChevronDown,
   Building2,
   LogOut,
-  Menu,
   CreditCard,
   BarChart3,
 } from "@/components/ui/Icons";
@@ -127,23 +126,43 @@ export default function CorporateHeader({
   return (
     <header className="w-full flex items-center justify-between gap-3 py-2.5 sm:py-4 px-3 sm:px-6 lg:px-8 border-b border-slate-100 bg-white/80 backdrop-blur-md sticky top-0 z-20 shrink-0">
       {/* Left side: Toggle button + Logo */}
-      <div className="flex items-center gap-2.5 sm:gap-3.5 shrink-0">
+      <div className="flex items-center gap-4 sm:gap-5 shrink-0">
         {onToggleSidebar && (
+          <>
           <button
+            type="button"
             onClick={onToggleSidebar}
             title={isSidebarOpen ? "Close Menu" : "Open Menu"}
-            className={`w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white flex items-center justify-center shadow-md shadow-blue-500/25 transition-all shrink-0 ${
+            aria-label={isSidebarOpen ? "Close Menu" : "Open Menu"}
+            className={`items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200/60 text-slate-900 cursor-pointer shrink-0 ${
               isSidebarOpen ? "lg:hidden flex" : "flex"
             }`}
           >
-            <Menu className="w-4 h-4 sm:w-5 sm:h-5" />
+            <span className="text-xs font-extrabold tracking-wider uppercase">MENU</span>
+            <svg
+              className="w-5 h-5 shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              aria-hidden="true"
+            >
+              <line x1="4" y1="6" x2="20" y2="6" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="18" x2="20" y2="18" />
+            </svg>
           </button>
+          <span
+            aria-hidden="true"
+            className={`h-5 w-px bg-slate-300/60 shrink-0 ${
+              isSidebarOpen ? "lg:hidden block" : "block"
+            }`}
+          />
+        </>
         )}
-        <Link href="/corporate/dashboard" className="flex flex-col min-w-0">
+        <Link href="/corporate/dashboard" className="flex items-center min-w-0">
           <Logo size="sm" />
-          <span className="text-[11px] text-slate-500 tracking-wider font-semibold leading-tight mt-0.5 hidden md:block">
-            Corporate Portal
-          </span>
         </Link>
       </div>
 
