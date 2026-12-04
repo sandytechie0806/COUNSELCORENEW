@@ -13,7 +13,6 @@ import {
   FolderKanban,
   Layers,
   ChevronRight,
-  Building2,
   CheckCircle2,
   BookOpen,
   FileText,
@@ -23,7 +22,6 @@ import {
   Lock,
   Menu,
   X,
-  Check,
 } from "@/components/ui/Icons";
 
 /**
@@ -466,36 +464,23 @@ export default function LandingPage() {
           </ScrollReveal>
 
           {/* Dual Solutions Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-8 items-stretch">
             {/* Card 1: Corporate Side */}
             <ScrollReveal delay={150} direction="left">
-              <div className="h-full group relative bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
-                {/* Subtle Top Accent Glow Line */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-[#0055F6] via-blue-400 to-[#0055F6] opacity-80 group-hover:opacity-100 transition-opacity" />
-
+              <div className="h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md transition-[border-color,box-shadow] duration-200 flex flex-col justify-between">
                 <div>
-                  {/* Header Icon + Role Pill */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/90 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-105 group-hover:bg-[#0055F6] group-hover:text-white transition-all duration-300">
-                      <Building2 className="w-6 h-6" strokeWidth={1.9} />
-                    </div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
-                      For Corporates & Enterprises
-                    </span>
-                  </div>
-
                   {/* Title */}
-                  <h3 className="text-2xl sm:text-[26px] font-black text-slate-900 leading-tight tracking-tight group-hover:text-[#0055F6] transition-colors">
+                  <h3 className="text-2xl sm:text-[26px] font-black text-slate-900 leading-tight tracking-tight">
                     Instant Legal Capacity Without Full-Time Overhead
                   </h3>
 
                   {/* Description */}
-                  <p className="text-slate-600 text-sm sm:text-[14.5px] mt-3 font-medium leading-relaxed">
-                    Hire top corporate attorneys, chartered accountants, and compliance officers on demand for contracts, filings, M&A, and regulatory audits.
+                  <p className="text-slate-600 text-sm sm:text-[14.5px] mt-2.5 font-medium leading-relaxed">
+                    On-demand corporate attorneys, CAs, and compliance specialists.
                   </p>
 
                   {/* Crisp Deliverables List */}
-                  <div className="mt-6 space-y-3">
+                  <div className="mt-5 space-y-2.5">
                     {[
                       "Pre-vetted specialists in Corporate Law, MCA, GST & SEBI",
                       "Rapid 24–48 hour turnaround for contract reviews",
@@ -503,12 +488,9 @@ export default function LandingPage() {
                     ].map((item, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/70 border border-slate-100 group-hover:bg-blue-50/30 group-hover:border-blue-100/70 transition-all duration-200"
+                        className="p-3 rounded-2xl bg-slate-50/70 border border-slate-100"
                       >
-                        <div className="w-5 h-5 rounded-full bg-blue-100/80 text-[#0055F6] flex items-center justify-center shrink-0 shadow-2xs">
-                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        </div>
-                        <span className="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug">
+                        <span className="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug block">
                           {item}
                         </span>
                       </div>
@@ -517,13 +499,13 @@ export default function LandingPage() {
                 </div>
 
                 {/* Card Footer with Reassurance Badge */}
-                <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <Link
                     href="/select-role"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/20 active:scale-95 group-hover:shadow-lg group-hover:shadow-blue-500/30"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0044C8] transition-colors"
                   >
                     <span>Hire Corporate Counsel</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   <span className="text-xs font-semibold text-slate-500 text-center sm:text-right">
                     24–48 hr Turnaround
@@ -534,33 +516,20 @@ export default function LandingPage() {
 
             {/* Card 2: Legal Professional Side */}
             <ScrollReveal delay={250} direction="right">
-              <div className="h-full group relative bg-white rounded-3xl p-7 sm:p-10 border border-slate-200/90 shadow-sm hover:shadow-xl hover:border-blue-300 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between overflow-hidden">
-                {/* Subtle Top Accent Glow Line */}
-                <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-600 opacity-80 group-hover:opacity-100 transition-opacity" />
-
+              <div className="h-full bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs hover:border-slate-300 hover:shadow-md transition-[border-color,box-shadow] duration-200 flex flex-col justify-between">
                 <div>
-                  {/* Header Icon + Role Pill */}
-                  <div className="flex items-center justify-between mb-5">
-                    <div className="w-12 h-12 rounded-2xl bg-blue-50 border border-blue-100/90 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-105 group-hover:bg-[#0055F6] group-hover:text-white transition-all duration-300">
-                      <Briefcase className="w-6 h-6" strokeWidth={1.9} />
-                    </div>
-                    <span className="text-xs font-bold uppercase tracking-wider text-slate-600 bg-slate-100/80 px-3 py-1 rounded-full border border-slate-200/70">
-                      For Legal & Financial Professionals
-                    </span>
-                  </div>
-
                   {/* Title */}
-                  <h3 className="text-2xl sm:text-[26px] font-black text-slate-900 leading-tight tracking-tight group-hover:text-[#0055F6] transition-colors">
-                    High-Value Retainers & Direct Enterprise Deals
+                  <h3 className="text-2xl sm:text-[26px] font-black text-slate-900 leading-tight tracking-tight">
+                    High-Value Retainers &amp; Direct Enterprise Deals
                   </h3>
 
                   {/* Description */}
-                  <p className="text-slate-600 text-sm sm:text-[14.5px] mt-3 font-medium leading-relaxed">
-                    Monetize your expertise. Receive direct retainers from funded startups and enterprises with zero business development hassle.
+                  <p className="text-slate-600 text-sm sm:text-[14.5px] mt-2.5 font-medium leading-relaxed">
+                    Direct enterprise retainers and escrow-backed engagements.
                   </p>
 
                   {/* Crisp Deliverables List */}
-                  <div className="mt-6 space-y-3">
+                  <div className="mt-5 space-y-2.5">
                     {[
                       "Direct invites matching your exact practice and experience",
                       "Guaranteed escrow payouts deposited directly to bank",
@@ -568,12 +537,9 @@ export default function LandingPage() {
                     ].map((item, idx) => (
                       <div
                         key={idx}
-                        className="flex items-center gap-3 p-3 rounded-2xl bg-slate-50/70 border border-slate-100 group-hover:bg-blue-50/30 group-hover:border-blue-100/70 transition-all duration-200"
+                        className="p-3 rounded-2xl bg-slate-50/70 border border-slate-100"
                       >
-                        <div className="w-5 h-5 rounded-full bg-blue-100/80 text-[#0055F6] flex items-center justify-center shrink-0 shadow-2xs">
-                          <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        </div>
-                        <span className="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug">
+                        <span className="text-xs sm:text-[13.5px] font-semibold text-slate-800 leading-snug block">
                           {item}
                         </span>
                       </div>
@@ -582,13 +548,13 @@ export default function LandingPage() {
                 </div>
 
                 {/* Card Footer with Reassurance Badge */}
-                <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="mt-7 pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <Link
                     href="/auth?mode=signup&role=professional"
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/20 active:scale-95 group-hover:shadow-lg group-hover:shadow-blue-500/30"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0044C8] transition-colors"
                   >
                     <span>Join as Verified Counsel</span>
-                    <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-4 h-4" />
                   </Link>
                   <span className="text-xs font-semibold text-slate-500 text-center sm:text-right">
                     Milestone Escrow Protected
