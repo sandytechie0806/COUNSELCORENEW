@@ -107,7 +107,7 @@ export default function CorporateLayout({
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
-        <main className="flex-1 p-3.5 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto pb-6 sm:pb-8">
+        <main className="flex-1 p-3.5 sm:p-5 lg:p-6 w-full pb-6 sm:pb-8">
           {isCheckingTerms ? renderCorporateRouteSkeleton(pathname) : children}
         </main>
         <footer className="w-full border-t border-slate-200/70 bg-white/70 px-4 sm:px-8 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2 shrink-0">

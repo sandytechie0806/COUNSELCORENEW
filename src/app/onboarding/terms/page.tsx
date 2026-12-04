@@ -129,7 +129,7 @@ export default function TermsAndConditionsPage() {
       </header>
 
       {/* Main Full-Dimension Container */}
-      <main className="w-full max-w-7xl mx-auto px-4 sm:px-10 lg:px-16 py-6 sm:py-8 flex-1 flex flex-col justify-start animate-in fade-in">
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1 flex flex-col justify-start animate-in fade-in">
         {/* Header Title & Subtitle */}
         <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
           <div className="flex items-center gap-3.5">

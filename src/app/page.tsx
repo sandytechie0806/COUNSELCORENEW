@@ -182,7 +182,7 @@ export default function LandingPage() {
             : "-translate-y-28 opacity-0 pointer-events-none"
         }`}
       >
-        <div className="w-full max-w-[1600px] mx-auto flex items-center justify-between gap-2.5 sm:gap-3">
+        <div className="w-full flex items-center justify-between gap-2.5 sm:gap-3">
           {/* Left Brand Badge */}
           <Link
             href="/"
@@ -242,7 +242,7 @@ export default function LandingPage() {
 
         {/* Mobile Dropdown Menu Panel */}
         {mobileMenuOpen && (
-          <div className="md:hidden w-full max-w-[1600px] mx-auto mt-2.5 p-3.5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
+          <div className="md:hidden w-full mt-2.5 p-3.5 rounded-2xl bg-white/95 backdrop-blur-2xl border border-slate-200/90 shadow-2xl shadow-slate-900/10 space-y-1.5 animate-in fade-in slide-in-from-top-2 duration-200">
             <div className="flex flex-col space-y-1">
               {navItems.map((item) => {
                 const isActive = activeSection === item.id;
@@ -309,7 +309,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content Container (Centered on Mobile, Left-Aligned on Desktop over frosted glass area) */}
-        <div className="relative z-10 w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-10 py-10 sm:py-14 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
+        <div className="relative z-10 w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-14 flex flex-col justify-center items-center sm:items-start text-center sm:text-left">
           <div className="w-full max-w-xl lg:max-w-2xl space-y-3.5 sm:space-y-5 flex flex-col items-center sm:items-start">
             <ScrollReveal delay={100} direction="up" className="w-full">
               <h1 className="text-3xl sm:text-5xl lg:text-[58px] font-black tracking-tight text-slate-900 leading-[1.12] break-words">
@@ -352,7 +352,7 @@ export default function LandingPage() {
 
       {/* 1. FEATURES SECTION */}
       <section id="features" className="w-full bg-white pt-10 pb-16 sm:pt-12 sm:pb-20 px-4 sm:px-6 lg:px-10 scroll-mt-24">
-        <div className="w-full max-w-[1600px] mx-auto">
+        <div className="w-full">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
             <div className="text-center max-w-2xl mx-auto mb-10">
@@ -447,7 +447,7 @@ export default function LandingPage() {
 
       {/* 2. SOLUTIONS SECTION - Crisp, Catchy & Modern Professional Format */}
       <section id="solutions" className="w-full bg-[#FAFCFF] py-20 sm:py-24 px-4 sm:px-6 lg:px-10 border-t border-slate-100 scroll-mt-24 relative">
-        <div className="w-full max-w-[1600px] mx-auto">
+        <div className="w-full">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
             <div className="text-center max-w-2xl mx-auto mb-14 sm:mb-16">
@@ -568,7 +568,7 @@ export default function LandingPage() {
 
       {/* 3. RESOURCES SECTION */}
       <section id="resources" className="w-full bg-white py-20 px-4 sm:px-6 lg:px-10 border-t border-slate-100 scroll-mt-24">
-        <div className="w-full max-w-[1600px] mx-auto">
+        <div className="w-full">
           {/* Section Header */}
           <ScrollReveal delay={100} direction="up">
             <div className="text-center max-w-2xl mx-auto mb-14">
@@ -669,7 +669,7 @@ export default function LandingPage() {
 
       {/* 4. ABOUT SECTION */}
       <section id="about" className="w-full bg-[#FAFCFF] py-20 px-4 sm:px-6 lg:px-10 border-t border-slate-100 scroll-mt-24">
-        <div className="w-full max-w-[1600px] mx-auto">
+        <div className="w-full">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-stretch">
             {/* Left Content Column (7 cols) */}
             <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
@@ -772,7 +772,7 @@ export default function LandingPage() {
 
       {/* Footer in CounselCore Signature Blue */}
       <footer className="w-full bg-[#0055F6] text-white pt-8 pb-10 px-4 sm:px-6 lg:px-10">
-        <div className="w-full max-w-[1600px] mx-auto">
+        <div className="w-full">
           <div className="flex flex-col sm:flex-row items-center sm:items-start justify-between gap-6 pb-8 border-b border-white/20 text-center sm:text-left">
             <div>
               <Logo variant="white" size="md" />

@@ -252,7 +252,7 @@ export default function CorporateDashboardPage() {
 
       {/* Semantic Search Banner */}
       <div className="rounded-3xl bg-[#0F5DF5] p-5 sm:p-6 text-white">
-        <div className="max-w-4xl space-y-3">
+        <div className="w-full space-y-3">
           <h2 className="text-lg sm:text-xl font-black tracking-tight">
             Find Professionals
           </h2>
