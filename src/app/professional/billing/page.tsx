@@ -22,6 +22,7 @@ import {
   Send,
 } from "@/components/ui/Icons";
 import { Transaction } from "@/data/mock";
+import Button from "@/components/ui/Button";
 import {
   getTransactions,
   getBillingSummary,
@@ -224,14 +225,16 @@ export default function ProfessionalBillingPage() {
             </p>
           </div>
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
+            shape="rounded"
+            fullWidth
+            leftIcon={<Send />}
             onClick={handleOpenPayout}
-            className="w-full py-2.5 px-4 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
           >
-            <Send className="w-3.5 h-3.5" />
-            <span>Request Payout</span>
-          </button>
+            Request Payout
+          </Button>
         </div>
       </div>
 
@@ -528,18 +531,21 @@ export default function ProfessionalBillingPage() {
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
               onClick={() => setShowPayoutModal(false)}
-              className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
             >
               Cancel
-            </button>
+            </Button>
             <ActionButton
               type="submit"
+              variant="primary"
+              size="md"
+              shape="rounded"
               pending={isSubmittingPayout}
               pendingLabel="Processing Wire..."
-              className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 disabled:opacity-80"
             >
               Confirm Payout
             </ActionButton>
@@ -560,7 +566,7 @@ export default function ProfessionalBillingPage() {
           ) : (
             <div className="space-y-6">
             {/* Printable Document Sheet Container */}
-            <div id="settlement-invoice-printable" className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl space-y-6 text-slate-900">
+            <div id="settlement-invoice-printable" className="p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl space-y-4 text-slate-900">
               {/* Header */}
               <div className="flex items-start justify-between pb-4 border-b border-slate-200">
                 <div>
@@ -652,21 +658,23 @@ export default function ProfessionalBillingPage() {
 
             {/* Print & Close Actions */}
             <div className="flex items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
+                shape="rounded"
                 onClick={() => setSelectedTxnForInvoice(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
               >
                 Close
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                shape="rounded"
+                leftIcon={<Printer />}
                 onClick={handlePrintInvoice}
-                className="px-5 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 active:scale-95"
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print / Save PDF</span>
-              </button>
+                Print / Save PDF
+              </Button>
             </div>
             </div>
           ))}

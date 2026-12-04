@@ -25,6 +25,7 @@ import {
   canPostJobOrProject,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Button, { getButtonClasses } from "@/components/ui/Button";
 import PostJobModal from "@/components/corporate/PostJobModal";
 import JobApplicantsModal from "@/components/corporate/JobApplicantsModal";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
@@ -232,7 +233,12 @@ export default function CorporateJobsPage() {
           </p>
         </div>
 
-        <button
+        <Button
+          variant="primary"
+          size="md"
+          shape="pill"
+          leftIcon={<Plus />}
+          className="shrink-0"
           onClick={() => {
             const check = canPostJobOrProject("job");
             if (!check.allowed) {
@@ -246,11 +252,9 @@ export default function CorporateJobsPage() {
             setEditingJob(null);
             setIsPostModalOpen(true);
           }}
-          className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors shrink-0"
         >
-          <Plus className="w-4 h-4" />
-          <span>Post a Job</span>
-        </button>
+          Post a Job
+        </Button>
       </div>
 
       {/* 4 KPI Cards */}
@@ -310,7 +314,7 @@ export default function CorporateJobsPage() {
             <JobCardSkeleton />
           </>
         ) : displayedJobs.length === 0 ? (
-          <div className="lg:col-span-2 bg-white rounded-3xl p-12 border border-slate-100 text-center space-y-3">
+          <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 text-center space-y-2.5">
             <Briefcase className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-base font-bold text-slate-800">No job postings found</h3>
             <p className="text-xs text-slate-500">
@@ -415,26 +419,30 @@ export default function CorporateJobsPage() {
                   {job.status === "Draft" && (
                     <ActionButton
                       type="button"
+                      variant="success"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<FileEdit />}
                       pending={isPublishingDraft && publishingJobId === job.id}
                       pendingLabel="Publishing..."
                       onClick={() => handlePublishDraft(job.id)}
-                      className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 transition-all disabled:opacity-80"
                     >
-                      <FileEdit className="w-3.5 h-3.5" />
-                      <span>Publish</span>
+                      Publish
                     </ActionButton>
                   )}
                   {job.status === "Active" && (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      shape="rounded"
                       onClick={() => handleCloseJob(job.id)}
-                      className="px-3.5 py-1.5 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-600 text-xs font-bold transition-all"
                     >
                       Close Role
-                    </button>
+                    </Button>
                   )}
                   <Link
                     href="/corporate/search"
-                    className="px-4 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center gap-1 transition-all"
+                    className={getButtonClasses({ variant: "primary", size: "sm", shape: "rounded" })}
                   >
                     <span>Find Matches</span>
                     <ChevronRight className="w-3.5 h-3.5" />

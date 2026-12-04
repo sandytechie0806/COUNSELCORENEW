@@ -509,7 +509,7 @@ export default function RoleFieldsForm({
   if (currentTab === 2) {
     if (!role) {
       return (
-        <div className="p-8 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300">
+        <div className="p-5 sm:p-6 text-center bg-slate-50 rounded-2xl border border-dashed border-slate-300">
           <AlertCircle className="w-8 h-8 text-amber-500 mx-auto mb-2" />
           <p className="text-sm font-bold text-slate-800">
             Please go back to Tab 1 and select your Professional Role first.

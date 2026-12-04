@@ -122,9 +122,9 @@ export default function CorporateTermsPage() {
       </header>
 
       {/* Main Container */}
-      <main className="w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-8 flex-1 flex flex-col justify-start animate-in fade-in">
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1 flex flex-col justify-start animate-in fade-in">
         {/* Title Row */}
-        <div className="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-6">
+        <div className="mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 pb-5">
           <div className="flex items-center gap-3.5">
             <Scale className="w-8 h-8 text-[#0055F6] shrink-0" strokeWidth={1.8} />
             <div>
@@ -151,9 +151,9 @@ export default function CorporateTermsPage() {
         </div>
 
         {/* 2-Column Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-start">
           {/* Left: Agreement Sections */}
-          <div className="lg:col-span-8 bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 shadow-xs space-y-6">
+          <div className="lg:col-span-8 bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs space-y-5">
             {sections.map((sec) => {
               const Icon = sec.icon;
               return (
@@ -237,19 +237,18 @@ export default function CorporateTermsPage() {
 
             <ActionButton
               type="button"
+              variant="primary"
+              size="lg"
+              shape="pill"
+              fullWidth
+              leftIcon={<Check />}
+              rightIcon={<ArrowRight />}
               onClick={() => void handleAcceptAndContinue()}
               disabled={!isFormValid}
               pending={isSubmitting}
               pendingLabel="Unlocking Dashboard..."
-              className={`w-full py-3.5 px-6 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all ${
-                isFormValid
-                  ? "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-md shadow-blue-500/25 cursor-pointer active:scale-95"
-                  : "bg-slate-100 text-slate-400 cursor-not-allowed"
-              }`}
             >
-              <Check className="w-4 h-4" />
-              <span>Accept &amp; Enter Dashboard</span>
-              <ArrowRight className="w-4 h-4" />
+              Accept &amp; Enter Dashboard
             </ActionButton>
           </div>
         </div>

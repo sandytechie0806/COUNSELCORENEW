@@ -106,7 +106,7 @@ export function Modal({
       >
         {/* Header (if title exists) */}
         {(title || subtitle) && (
-          <div className="px-5 sm:px-7 py-4 sm:py-5 border-b border-slate-100 flex items-center justify-between shrink-0">
+          <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
             <div className="min-w-0 pr-4">
               {title && (
                 <h3 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight truncate">
@@ -131,7 +131,7 @@ export function Modal({
         )}
 
         {/* Modal Body */}
-        <div className="p-5 sm:p-7 overflow-y-auto overflow-x-hidden overscroll-none">{children}</div>
+        <div className="p-4 sm:p-6 overflow-y-auto overflow-x-hidden overscroll-none">{children}</div>
       </div>
     </div>
   );

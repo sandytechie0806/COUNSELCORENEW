@@ -188,9 +188,9 @@ export default function CorporateProfilePage() {
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-300">
+    <div className="space-y-5 animate-in fade-in duration-300">
       {/* Header Row with Save Changes Button */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
           <div className="relative w-16 h-16 flex items-center justify-center shrink-0">
             <svg className="w-full h-full -rotate-90" viewBox="0 0 88 88">
@@ -223,18 +223,17 @@ export default function CorporateProfilePage() {
 
         <ActionButton
           type="button"
+          variant="primary"
+          size="lg"
+          shape="pill"
+          leftIcon={<Save />}
           onClick={() => void handleSave()}
           pending={isSaving}
           pendingLabel="Saving..."
           disabled={!hasChanges}
-          className={`px-6 py-3 rounded-full text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all shrink-0 ${
-            hasChanges
-              ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/25 cursor-pointer"
-              : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
-          }`}
+          className="shrink-0"
         >
-          <Save className="w-4 h-4" />
-          <span>Save Changes</span>
+          Save Changes
         </ActionButton>
       </div>
 
@@ -262,7 +261,7 @@ export default function CorporateProfilePage() {
       </div>
 
       {/* Form Card */}
-      <div className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-xs space-y-6">
+      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-xs space-y-5">
         {isTabLoading ? (
           <div role="status" aria-busy="true" className="py-2">
             <span className="sr-only">Loading</span>
@@ -784,18 +783,16 @@ export default function CorporateProfilePage() {
         <div className="pt-5 border-t border-slate-100 flex justify-end">
           <ActionButton
             type="button"
+            variant="primary"
+            size="lg"
+            shape="pill"
+            leftIcon={<Save />}
             onClick={() => void handleSave()}
             pending={isSaving}
             pendingLabel="Saving..."
             disabled={!hasChanges}
-            className={`px-7 py-3 rounded-full text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
-              hasChanges
-                ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/25 cursor-pointer"
-                : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
-            }`}
           >
-            <Save className="w-4 h-4" />
-            <span>Save Changes</span>
+            Save Changes
           </ActionButton>
         </div>
           </>

@@ -10,6 +10,7 @@ import {
   MapPin,
 } from "@/components/ui/Icons";
 import { useToast } from "@/components/common/Toast";
+import Button from "@/components/ui/Button";
 import { loadCorporateJobs, loadCorporateProjects } from "@/lib/corporateData";
 import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
 import { SECTION_LOAD_MS } from "@/lib/loading";
@@ -266,13 +267,15 @@ export default function CorporateReportsPage() {
             ))}
           </div>
 
-          <button
+          <Button
+            variant="outline"
+            size="md"
+            shape="pill"
+            leftIcon={<Download />}
             onClick={() => window.print()}
-            className="px-4 py-2 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs font-bold flex items-center gap-2 transition-colors cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export PDF</span>
-          </button>
+            Export PDF
+          </Button>
         </div>
       </div>
 
@@ -307,9 +310,9 @@ export default function CorporateReportsPage() {
       </div>
 
       {/* Middle Row: Dynamic Hiring Trends Bar Chart + Skill Donut */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Left: Bar Chart with Dynamic X-Axis */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col justify-between space-y-6">
+        <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs flex flex-col gap-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <h2 className="text-lg font-extrabold text-slate-900">
@@ -331,7 +334,7 @@ export default function CorporateReportsPage() {
             </div>
           </div>
 
-          <div className="h-56 flex items-end justify-between gap-2 sm:gap-4 pt-4 border-b border-slate-100 pb-2">
+          <div className="h-48 sm:h-56 flex items-end justify-between gap-2 sm:gap-4 pt-2 border-b border-slate-100 pb-2">
             {chartData.map((bar) => {
               const screenedPct = Math.round((bar.screened / maxVal) * 100);
               const interviewPct = Math.round((bar.interviews / bar.screened) * 100);
@@ -362,7 +365,7 @@ export default function CorporateReportsPage() {
         </div>
 
         {/* Right: Skill Distribution Donut */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col justify-between space-y-5">
+        <div className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-100 shadow-xs flex flex-col gap-4">
           <div>
             <h2 className="text-lg font-extrabold text-slate-900">Skill Distribution</h2>
             <p className="text-xs text-slate-500 font-medium">Allocation by legal expertise</p>

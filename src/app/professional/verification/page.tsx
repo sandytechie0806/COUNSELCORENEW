@@ -19,6 +19,7 @@ import Modal from "@/components/common/Modal";
 import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
 import { ProfessionalVerificationSkeleton } from "@/components/ui/skeleton";
 import ActionButton from "@/components/ui/ActionButton";
+import Button from "@/components/ui/Button";
 
 export default function ProfessionalVerificationPage() {
   const { showToast } = useToast();
@@ -127,21 +128,25 @@ export default function ProfessionalVerificationPage() {
 
                   {/* Action Button */}
                   {doc.status === "Not Uploaded" ? (
-                    <button
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<Upload />}
                       onClick={() => setUploadModalDocId(doc.id)}
-                      className="px-4 sm:px-5 py-2 rounded-full bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4] transition-colors flex items-center gap-1.5"
                     >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload</span>
-                    </button>
+                      Upload
+                    </Button>
                   ) : (
-                    <button
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<Eye />}
                       onClick={() => setPreviewDoc(doc)}
-                      className="px-4 sm:px-5 py-2 rounded-full border border-slate-200 hover:border-[#0055F6] text-slate-700 hover:text-[#0055F6] text-xs font-bold transition-colors flex items-center gap-1.5"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>Preview</span>
-                    </button>
+                      Preview
+                    </Button>
                   )}
                 </div>
               </div>
@@ -247,21 +252,25 @@ export default function ProfessionalVerificationPage() {
           </div>
 
           <div className="flex justify-end gap-3 pt-2">
-            <button
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
               onClick={() => {
                 setUploadModalDocId(null);
                 setSelectedFileName("");
               }}
-              className="px-5 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
             >
               Cancel
-            </button>
+            </Button>
             <ActionButton
+              variant="primary"
+              size="md"
+              shape="rounded"
               disabled={!selectedFileName}
               pending={isUploading}
               pendingLabel="Uploading..."
               onClick={() => uploadModalDocId && void handleUploadSubmit(uploadModalDocId)}
-              className="px-6 py-2.5 rounded-full bg-[#0055F6] disabled:bg-slate-200 disabled:text-slate-400 text-white text-xs font-bold transition-all shadow-sm shadow-blue-500/20"
             >
               Submit for Verification
             </ActionButton>
@@ -302,12 +311,14 @@ export default function ProfessionalVerificationPage() {
             </p>
 
             <div className="flex justify-end pt-2">
-              <button
+              <Button
+                variant="primary"
+                size="md"
+                shape="rounded"
                 onClick={() => setPreviewDoc(null)}
-                className="px-6 py-2.5 rounded-full bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4]"
               >
                 Close Preview
-              </button>
+              </Button>
             </div>
           </div>
         </Modal>

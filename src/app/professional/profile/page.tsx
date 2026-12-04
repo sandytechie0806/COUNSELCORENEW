@@ -21,6 +21,7 @@ import { ACTION_MS, SECTION_LOAD_MS, delayMock } from "@/lib/loading";
 import { ProfessionalProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import ActionButton from "@/components/ui/ActionButton";
+import Button, { getButtonClasses } from "@/components/ui/Button";
 import {
   validateDynamicProfile,
   cleanRoleSpecificData,
@@ -316,9 +317,9 @@ export default function EditProfilePage() {
   }
 
   return (
-    <div className="space-y-6 sm:space-y-8 animate-in fade-in max-w-5xl mx-auto pb-16">
+    <div className="space-y-5 animate-in fade-in">
       {/* Top Header Card */}
-      <div className="bg-white rounded-2xl p-6 sm:p-7 border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-6">
+      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col md:flex-row items-center justify-between gap-5">
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 w-full md:w-auto">
           {/* Circular Progress Gauge */}
           <div className="relative w-24 h-24 shrink-0 flex items-center justify-center">
@@ -402,24 +403,23 @@ export default function EditProfilePage() {
         <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-stretch sm:justify-end">
           <Link
             href="/professional/dashboard"
-            className="flex-1 sm:flex-initial text-center px-5 py-2.5 rounded-full border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs transition-all"
+            className={getButtonClasses({ variant: "outline", size: "md", shape: "pill", className: "flex-1 sm:flex-initial" })}
           >
             Cancel
           </Link>
           <ActionButton
             type="button"
+            variant="primary"
+            size="md"
+            shape="pill"
+            leftIcon={<Save />}
             onClick={handleSave}
             pending={isSaving}
             pendingLabel="Saving..."
             disabled={!hasChanges}
-            className={`flex-1 sm:flex-initial px-6 py-2.5 rounded-full font-bold text-xs transition-all flex items-center justify-center gap-2 ${
-              hasChanges
-                ? "bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white shadow-md shadow-blue-500/20 cursor-pointer"
-                : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
-            }`}
+            className="flex-1 sm:flex-initial"
           >
-            <Save className="w-3.5 h-3.5" />
-            <span>Save Changes</span>
+            Save Changes
           </ActionButton>
         </div>
       </div>
@@ -478,7 +478,7 @@ export default function EditProfilePage() {
       </div>
 
       {/* Tabs (Responsive Horizontal Scrollable on Mobile) */}
-      <div className="bg-white rounded-2xl p-5 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
         <div className="flex items-center gap-3 sm:gap-6 border-b border-slate-200 overflow-x-auto no-scrollbar whitespace-nowrap pb-px">
           <button
             type="button"
@@ -551,29 +551,28 @@ export default function EditProfilePage() {
           )}
 
           {currentTab < 3 ? (
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="md"
+              shape="pill"
+              rightIcon={<ArrowRight />}
               onClick={() => setCurrentTab(currentTab + 1)}
-              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white font-bold text-xs flex items-center gap-1.5 transition-all shadow-sm shadow-blue-500/25 active:scale-95"
             >
-              <span>Next Tab</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+              Next Tab
+            </Button>
           ) : (
             <ActionButton
               type="button"
+              variant="success"
+              size="md"
+              shape="pill"
+              leftIcon={<Save />}
               onClick={handleSave}
               pending={isSaving}
               pendingLabel="Saving..."
               disabled={!hasChanges}
-              className={`px-6 py-2.5 rounded-full font-bold text-xs flex items-center gap-1.5 transition-all ${
-                hasChanges
-                  ? "bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-500/20 active:scale-95 cursor-pointer"
-                  : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
-              }`}
             >
-              <Save className="w-3.5 h-3.5" />
-              <span>Save Changes</span>
+              Save Changes
             </ActionButton>
           )}
         </div>
@@ -603,20 +602,24 @@ export default function EditProfilePage() {
             {otpError && <p className="text-xs text-red-500 text-center mb-3">{otpError}</p>}
 
             <div className="flex gap-2 mt-2">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="md"
+                shape="rounded"
                 onClick={() => setVerifyType(null)}
-                className="flex-1 py-2.5 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
+                className="flex-1"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="primary"
+                size="md"
+                shape="rounded"
                 onClick={handleVerifyOtp}
-                className="flex-1 py-2.5 rounded-xl bg-[#0055F6] text-white text-xs font-bold hover:bg-[#0047D4]"
+                className="flex-1"
               >
                 Confirm Code
-              </button>
+              </Button>
             </div>
           </div>
         </div>

@@ -6,6 +6,7 @@ import { AvailabilityType, CorporateJob } from "@/lib/corporateData";
 import { PlusCircle, Save } from "@/components/ui/Icons";
 import { useAsyncAction } from "@/hooks/useLoading";
 import ActionButton from "@/components/ui/ActionButton";
+import Button from "@/components/ui/Button";
 
 interface PostJobModalProps {
   isOpen: boolean;
@@ -290,15 +291,20 @@ export default function PostJobModal({
           </div>
 
           <div className="flex items-center gap-2">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
               onClick={onClose}
-              className="px-4 py-2 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
             >
               Cancel
-            </button>
+            </Button>
             <ActionButton
               type="submit"
+              variant="primary"
+              size="md"
+              shape="rounded"
+              leftIcon={isEditing ? <Save /> : <PlusCircle />}
               pending={isSubmitting}
               pendingLabel={
                 status === "Draft"
@@ -307,10 +313,8 @@ export default function PostJobModal({
                   ? "Saving..."
                   : "Posting..."
               }
-              className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 disabled:opacity-80"
             >
-              {isEditing ? <Save className="w-4 h-4" /> : <PlusCircle className="w-4 h-4" />}
-              <span>{isEditing ? "Save Changes" : status === "Draft" ? "Save Draft" : "Publish Job"}</span>
+              {isEditing ? "Save Changes" : status === "Draft" ? "Save Draft" : "Publish Job"}
             </ActionButton>
           </div>
         </div>

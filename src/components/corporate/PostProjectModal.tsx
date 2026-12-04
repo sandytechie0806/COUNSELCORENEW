@@ -214,6 +214,10 @@ export default function PostProjectModal({
 
           <ActionButton
             type="submit"
+            variant="primary"
+            size="md"
+            shape="rounded"
+            leftIcon={<PlusCircle />}
             pending={isSubmitting}
             pendingLabel={
               editingProject
@@ -222,16 +226,12 @@ export default function PostProjectModal({
                 ? "Saving Draft..."
                 : "Publishing..."
             }
-            className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/20 transition-all disabled:opacity-80"
           >
-            <PlusCircle className="w-4 h-4" />
-            <span>
-              {editingProject
-                ? "Save Changes"
-                : status === "Draft"
-                ? "Save Draft"
-                : "Publish Project"}
-            </span>
+            {editingProject
+              ? "Save Changes"
+              : status === "Draft"
+              ? "Save Draft"
+              : "Publish Project"}
           </ActionButton>
         </div>
       </form>

@@ -22,6 +22,7 @@ import {
   Check,
 } from "@/components/ui/Icons";
 import { Job } from "@/data/mock";
+import Button from "@/components/ui/Button";
 import {
   getJobs,
   getSavedJobIds,
@@ -598,14 +599,15 @@ export default function JobsPage() {
                             <Check className="w-3.5 h-3.5" /> Applied
                           </span>
                         ) : (
-                          <button
-                            type="button"
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            shape="rounded"
+                            rightIcon={<ArrowRight />}
                             onClick={(e) => handleOpenApply(job, e)}
-                            className="px-5 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs transition-all active:scale-95 flex items-center gap-1"
                           >
-                            <span>Easy Apply</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </button>
+                            Easy Apply
+                          </Button>
                         )}
                       </div>
                     </div>
@@ -629,11 +631,12 @@ export default function JobsPage() {
               <div className="text-center pt-2">
                 <ActionButton
                   type="button"
+                  variant="outline"
+                  size="md"
+                  shape="pill"
                   pending={isLoadingMore}
                   pendingLabel="Loading openings..."
-                  shimmerVariant="light"
                   onClick={() => void handleLoadMore()}
-                  className="px-6 py-2.5 rounded-full border border-slate-300 hover:bg-white text-slate-700 text-xs font-bold shadow-2xs hover:shadow-sm transition-all disabled:opacity-80"
                 >
                   Load More Openings ({filteredJobs.length - visibleCount} remaining)
                 </ActionButton>
@@ -753,20 +756,23 @@ export default function JobsPage() {
           </div>
 
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              shape="rounded"
               onClick={clearAllFilters}
-              className="text-xs font-bold text-slate-500 hover:text-red-600"
+              className="hover:text-rose-600!"
             >
               Reset All
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              shape="rounded"
               onClick={() => setIsMobileFilterOpen(false)}
-              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold shadow-sm"
             >
               Show {filteredJobs.length} Openings
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>
@@ -867,18 +873,21 @@ export default function JobsPage() {
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="md"
+                shape="rounded"
                 onClick={() => setSelectedJobForApply(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
               >
                 Cancel
-              </button>
+              </Button>
               <ActionButton
                 type="submit"
+                variant="primary"
+                size="md"
+                shape="rounded"
                 pending={isSubmittingApply}
                 pendingLabel="Submitting..."
-                className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-80"
               >
                 Submit Application
               </ActionButton>

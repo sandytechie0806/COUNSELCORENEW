@@ -19,6 +19,7 @@ import {
 } from "@/components/ui/Icons";
 import PaymentSuccessCelebration from "@/components/corporate/PaymentSuccessCelebration";
 import { ModalBodySkeleton } from "@/components/ui/skeleton";
+import Button from "@/components/ui/Button";
 import { ACTION_MS, getLatencyMs } from "@/lib/loading";
 
 interface PlanCheckoutModalProps {
@@ -367,15 +368,19 @@ export default function PlanCheckoutModal({
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-1">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
               onClick={onClose}
-              className="px-4 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50"
             >
               Cancel
-            </button>
-            <button
-              type="button"
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              shape="rounded"
+              rightIcon={<ArrowRight />}
               onClick={() => {
                 if (isFree) {
                   handleCompleteActivation();
@@ -383,13 +388,9 @@ export default function PlanCheckoutModal({
                   setStep("payment");
                 }
               }}
-              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
             >
-              <span>
-                {isFree ? "Confirm & Activate Free Plan" : "Confirm & Continue to Pay"}
-              </span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              {isFree ? "Confirm & Activate Free Plan" : "Confirm & Continue to Pay"}
+            </Button>
           </div>
         </div>
       )}
@@ -474,21 +475,24 @@ export default function PlanCheckoutModal({
           </div>
 
           <div className="flex items-center justify-between gap-2.5 pt-1">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
+              leftIcon={<ArrowLeft />}
               onClick={() => setStep("protocols")}
-              className="px-4 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600 hover:bg-slate-50 flex items-center gap-1.5"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back to Details</span>
-            </button>
-            <button
+              Back to Details
+            </Button>
+            <Button
               type="submit"
-              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 transition-all flex items-center gap-2"
+              variant="primary"
+              size="md"
+              shape="rounded"
+              leftIcon={<ShieldCheck />}
             >
-              <ShieldCheck className="w-4 h-4" />
-              <span>Pay ₹{totalAmount.toLocaleString("en-IN")} &amp; Continue</span>
-            </button>
+              Pay ₹{totalAmount.toLocaleString("en-IN")} &amp; Continue
+            </Button>
           </div>
         </form>
       )}

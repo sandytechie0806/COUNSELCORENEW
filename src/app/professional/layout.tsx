@@ -108,7 +108,7 @@ export default function ProfessionalLayout({
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
         />
-        <main className="p-3.5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto pb-20">
+        <main className="p-3.5 sm:p-5 lg:p-6 max-w-[1440px] w-full mx-auto pb-6 sm:pb-8">
           {isCheckingCompliance ? renderProfessionalRouteSkeleton(pathname) : children}
         </main>
       </div>

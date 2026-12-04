@@ -28,6 +28,7 @@ import {
   canPostJobOrProject,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Button from "@/components/ui/Button";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
 import PostJobModal from "@/components/corporate/PostJobModal";
@@ -172,15 +173,16 @@ export default function CorporateDashboardPage() {
         </div>
 
         <div className="relative shrink-0">
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
+            shape="pill"
+            leftIcon={<Plus />}
+            rightIcon={<ChevronDown />}
             onClick={() => setShowPostDropdown((prev) => !prev)}
-            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-colors"
           >
-            <Plus className="w-4 h-4" />
-            <span>Post</span>
-            <ChevronDown className="w-4 h-4" />
-          </button>
+            Post
+          </Button>
 
           {showPostDropdown && (
             <div
@@ -253,13 +255,16 @@ export default function CorporateDashboardPage() {
                 className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-blue-100/80 text-sm focus:outline-none focus:bg-white/20 focus:border-white transition-colors"
               />
             </div>
-            <button
+            <Button
               type="submit"
-              className="px-6 py-3 rounded-2xl bg-white text-[#0055F6] hover:bg-blue-50 font-black text-xs sm:text-sm flex items-center justify-center gap-2 transition-colors shrink-0"
+              variant="outline"
+              size="lg"
+              shape="rounded"
+              rightIcon={<ArrowRight />}
+              className="bg-white! text-[#0055F6]! hover:bg-blue-50! border-transparent! shrink-0"
             >
-              <span>Search Experts</span>
-              <ArrowRight className="w-4 h-4" />
-            </button>
+              Search Experts
+            </Button>
           </form>
         </div>
       </div>
@@ -312,12 +317,15 @@ export default function CorporateDashboardPage() {
                       </div>
                     </div>
 
-                    <button
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      shape="rounded"
+                      fullWidth
                       onClick={() => setSelectedCandidate(cand)}
-                      className="w-full py-2 rounded-xl bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold transition-colors"
                     >
                       View Profile
-                    </button>
+                    </Button>
                   </div>
                 );
               })}

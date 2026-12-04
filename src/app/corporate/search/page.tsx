@@ -22,6 +22,7 @@ import {
   saveCorporateProfessionals,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Button from "@/components/ui/Button";
 import Modal from "@/components/common/Modal";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
@@ -242,7 +243,7 @@ function SearchProfessionalsContent() {
               <ProfessionalCardSkeleton />
             </div>
           ) : filteredProfessionals.length === 0 ? (
-            <div className="bg-white rounded-3xl p-10 border border-slate-100 text-center space-y-3">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-100 text-center space-y-2.5">
               <Search className="w-10 h-10 text-slate-300 mx-auto" />
               <h3 className="text-lg font-extrabold text-slate-900">No Matching Experts Found</h3>
               <p className="text-sm text-slate-500 max-w-md mx-auto">
@@ -321,28 +322,30 @@ function SearchProfessionalsContent() {
 
                       {/* Right Actions */}
                       <div className="flex flex-row md:flex-col justify-end gap-2.5 shrink-0 md:pt-8">
-                        <button
-                          type="button"
+                        <Button
+                          variant={pro.shortlisted ? "success" : "primary"}
+                          size="md"
+                          shape="rounded"
+                          leftIcon={
+                            <Bookmark
+                              className={pro.shortlisted ? "fill-current" : ""}
+                            />
+                          }
                           onClick={() => handleToggleShortlist(pro.id)}
-                          className={`flex-1 md:flex-none px-5 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                            pro.shortlisted
-                              ? "bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100"
-                              : "bg-[#0055F6] hover:bg-[#0047D4] text-white"
-                          }`}
+                          className="flex-1 md:flex-none"
                         >
-                          <Bookmark
-                            className={`w-3.5 h-3.5 ${pro.shortlisted ? "fill-emerald-600" : ""}`}
-                          />
-                          <span>{pro.shortlisted ? "Shortlisted" : "Shortlist"}</span>
-                        </button>
+                          {pro.shortlisted ? "Shortlisted" : "Shortlist"}
+                        </Button>
 
-                        <button
-                          type="button"
+                        <Button
+                          variant="outline"
+                          size="md"
+                          shape="rounded"
                           onClick={() => setSelectedCandidate(pro)}
-                          className="flex-1 md:flex-none px-5 py-2.5 rounded-2xl border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] bg-white text-slate-700 text-xs font-bold transition-all"
+                          className="flex-1 md:flex-none"
                         >
                           View Profile
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   </div>
@@ -509,18 +512,20 @@ function SearchProfessionalsContent() {
 
           {/* Modal Footer Actions */}
           <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-            <button
-              type="button"
+            <Button
+              variant="ghost"
+              size="sm"
+              shape="rounded"
+              leftIcon={<RotateCcw />}
               onClick={handleResetFilters}
-              className="text-xs font-bold text-slate-500 hover:text-[#0055F6] flex items-center gap-1.5"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset All</span>
-            </button>
-            <button
-              type="button"
+              Reset All
+            </Button>
+            <Button
+              variant="primary"
+              size="md"
+              shape="rounded"
               onClick={() => setIsFilterOpen(false)}
-              className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold shadow-md shadow-blue-500/20 transition-all"
             >
               {isFiltering ? (
                 <span className="inline-flex items-center gap-1.5">
@@ -529,7 +534,7 @@ function SearchProfessionalsContent() {
               ) : (
                 `Show ${filteredProfessionals.length} Results`
               )}
-            </button>
+            </Button>
           </div>
         </div>
       </Modal>

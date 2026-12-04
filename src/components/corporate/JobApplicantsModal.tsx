@@ -14,6 +14,7 @@ import {
 import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
 import { FILTER_LOAD_MS, MODAL_LOAD_MS } from "@/lib/loading";
 import { ModalBodySkeleton, ListRowSkeleton } from "@/components/ui/skeleton";
+import Button from "@/components/ui/Button";
 
 interface JobApplicantsModalProps {
   isOpen: boolean;
@@ -126,7 +127,7 @@ export default function JobApplicantsModal({
             <ListRowSkeleton rows={4} />
           </div>
         ) : processedApplicants.length === 0 ? (
-          <div className="py-12 text-center space-y-2">
+          <div className="py-8 text-center space-y-2">
             <Users className="w-10 h-10 text-slate-300 mx-auto" />
             <p className="text-sm font-bold text-slate-700">No applicants found</p>
             <p className="text-xs text-slate-400">
@@ -193,33 +194,33 @@ export default function JobApplicantsModal({
                       </span>
                     ) : (
                       <>
-                        <button
-                          type="button"
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          shape="rounded"
                           onClick={() => onViewProfile(cand)}
-                          className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition-all"
                         >
                           View Profile
-                        </button>
+                        </Button>
 
-                        <button
-                          type="button"
+                        <Button
+                          variant={cand.shortlisted ? "secondary" : "primary"}
+                          size="sm"
+                          shape="rounded"
                           onClick={() => onToggleShortlist(cand.id)}
-                          className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all ${
-                            cand.shortlisted
-                              ? "bg-blue-50 text-[#0055F6] border border-blue-200"
-                              : "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-xs"
-                          }`}
+                          className={cand.shortlisted ? "bg-blue-50! text-[#0055F6]! border border-blue-200!" : ""}
                         >
                           {cand.shortlisted ? "Shortlisted" : "Shortlist"}
-                        </button>
+                        </Button>
 
-                        <button
-                          type="button"
+                        <Button
+                          variant="destructive-outline"
+                          size="sm"
+                          shape="rounded"
                           onClick={() => handleDecline(cand.id)}
-                          className="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-600 text-slate-500 text-xs font-bold transition-all"
                         >
                           Decline
-                        </button>
+                        </Button>
                       </>
                     )}
                   </div>

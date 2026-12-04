@@ -21,6 +21,7 @@ import { SECTION_LOAD_MS } from "@/lib/loading";
 import { CorporateProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import ActionButton from "@/components/ui/ActionButton";
+import Button from "@/components/ui/Button";
 import {
   CorporateProfileData,
   CorporateValidationErrors,
@@ -210,9 +211,9 @@ export default function CorporateOnboardingPage() {
         </Link>
       </header>
 
-      <main className="w-full px-4 sm:px-8 lg:px-12 py-6 sm:py-8 flex-1 space-y-6">
+      <main className="w-full px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex-1 space-y-5">
         {/* Top Progress Card */}
-        <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+        <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
             <p className="text-xs font-bold uppercase tracking-wider text-[#0055F6]">
               Corporate Verification &amp; Setup
@@ -280,7 +281,7 @@ export default function CorporateOnboardingPage() {
         {/* Form Card */}
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-3xl p-5 sm:p-8 border border-slate-100 shadow-xs space-y-6"
+          className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-xs space-y-5"
         >
           {isTabLoading ? (
             <div role="status" aria-busy="true" className="py-2">
@@ -830,36 +831,40 @@ export default function CorporateOnboardingPage() {
           {/* Footer Navigation */}
           <div className="pt-5 border-t border-slate-100 flex items-center justify-between gap-3">
             {currentTab > 1 ? (
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="md"
+                shape="pill"
+                leftIcon={<ArrowLeft />}
                 onClick={() => setCurrentTab((t) => t - 1)}
-                className="px-5 py-2.5 rounded-full border border-slate-200 hover:border-slate-300 text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-1.5 transition-all"
               >
-                <ArrowLeft className="w-4 h-4" />
-                <span>Previous</span>
-              </button>
+                Previous
+              </Button>
             ) : (
               <div />
             )}
 
             {currentTab < 4 ? (
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="md"
+                shape="pill"
+                rightIcon={<ArrowRight />}
                 onClick={() => setCurrentTab((t) => t + 1)}
-                className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-md shadow-blue-500/20 transition-all"
               >
-                <span>Next Step</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
+                Next Step
+              </Button>
             ) : (
               <ActionButton
                 type="submit"
+                variant="primary"
+                size="md"
+                shape="pill"
+                leftIcon={<Check />}
                 pending={isSubmitting}
                 pendingLabel="Saving..."
-                className="px-7 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] disabled:opacity-70 text-white text-xs sm:text-sm font-bold flex items-center gap-2 shadow-md shadow-blue-500/25 transition-all"
               >
-                <Check className="w-4 h-4" />
-                <span>Save &amp; Continue to Terms</span>
+                Save &amp; Continue to Terms
               </ActionButton>
             )}
           </div>

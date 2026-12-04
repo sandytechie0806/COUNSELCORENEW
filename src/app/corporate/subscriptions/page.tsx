@@ -12,6 +12,7 @@ import {
   AlertCircle,
 } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
+import Button from "@/components/ui/Button";
 import {
   BillingCycle,
   CorporateInvoice,
@@ -378,7 +379,7 @@ export default function CorporateSubscriptionsPage() {
             return (
               <div
                 key={plan.id}
-                className={`relative overflow-hidden rounded-3xl p-6 flex flex-col justify-between border transition-all ${
+                className={`relative overflow-hidden rounded-3xl p-5 flex flex-col gap-4 border transition-all ${
                   isCurrent
                     ? "bg-white border-[#0055F6] ring-2 ring-[#0055F6]/20 shadow-xs"
                     : plan.highlighted
@@ -439,21 +440,21 @@ export default function CorporateSubscriptionsPage() {
                   </ul>
                 </div>
 
-                <button
+                <Button
+                  variant={isCurrent ? "secondary" : "primary"}
+                  size="md"
+                  shape="pill"
+                  fullWidth
                   onClick={() => setCheckoutPlan(plan)}
                   disabled={isCurrent}
-                  className={`relative z-10 mt-6 w-full py-2.5 rounded-full text-xs font-bold transition-all ${
-                    isCurrent
-                      ? "bg-blue-50 text-[#0055F6] border border-blue-200 cursor-default"
-                      : "bg-[#0055F6] hover:bg-[#0047D4] text-white shadow-sm shadow-blue-500/20"
-                  }`}
+                  className="relative z-10 mt-auto"
                 >
                   {isCurrent
                     ? "Selected Plan"
                     : plan.id === "enterprise"
                     ? "Customize Plan"
                     : "Select Plan"}
-                </button>
+                </Button>
               </div>
             );
           })}
@@ -461,7 +462,7 @@ export default function CorporateSubscriptionsPage() {
       </div>
 
       {/* Billing History */}
-      <div className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-100 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <CreditCard className="w-5 h-5 text-[#0055F6]" />
@@ -534,8 +535,8 @@ export default function CorporateSubscriptionsPage() {
           (isInvoiceLoading ? (
             <ModalBodySkeleton rows={4} />
           ) : (
-            <div className="space-y-6">
-            <div className="p-6 sm:p-8 bg-white border border-slate-200 rounded-2xl space-y-6 text-slate-900">
+            <div className="space-y-4">
+            <div className="p-4 sm:p-5 bg-white border border-slate-200 rounded-2xl space-y-4 text-slate-900">
               <div className="flex items-start justify-between pb-4 border-b border-slate-200">
                 <div>
                   <Logo size="md" />
@@ -623,32 +624,36 @@ export default function CorporateSubscriptionsPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="sm"
+                shape="rounded"
                 onClick={() => setSelectedInvoice(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
               >
                 Close
-              </button>
+              </Button>
               <ActionButton
                 type="button"
+                variant="outline"
+                size="sm"
+                shape="rounded"
+                leftIcon={<Mail />}
                 pending={isSendingEmail}
                 pendingLabel="Sending..."
-                shimmerVariant="light"
                 onClick={() => void handleSendEmailInvoice(selectedInvoice.id)}
-                className="px-4 py-2 rounded-full border border-blue-200 bg-blue-50 text-[#0055F6] hover:bg-blue-100 text-xs font-bold flex items-center gap-1.5 disabled:opacity-80"
+                className="border-blue-200! bg-blue-50! text-[#0055F6]! hover:bg-blue-100!"
               >
-                <Mail className="w-3.5 h-3.5" />
-                <span>Send to Email</span>
+                Send to Email
               </ActionButton>
-              <button
-                type="button"
+              <Button
+                variant="primary"
+                size="sm"
+                shape="rounded"
+                leftIcon={<Printer />}
                 onClick={() => window.print()}
-                className="px-5 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs flex items-center gap-1.5 active:scale-95"
               >
-                <Printer className="w-3.5 h-3.5" />
-                <span>Print / Save PDF</span>
-              </button>
+                Print / Save PDF
+              </Button>
             </div>
             </div>
           ))}

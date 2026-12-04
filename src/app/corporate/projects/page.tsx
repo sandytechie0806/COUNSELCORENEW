@@ -22,6 +22,7 @@ import {
   canPostJobOrProject,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Button from "@/components/ui/Button";
 import Modal from "@/components/common/Modal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
 import { formatRelativeOrDate } from "@/lib/dateUtils";
@@ -210,7 +211,11 @@ export default function CorporateProjectsPage() {
             ))}
           </div>
 
-          <button
+          <Button
+            variant="primary"
+            size="md"
+            shape="pill"
+            leftIcon={<Plus />}
             onClick={() => {
               const check = canPostJobOrProject("project");
               if (!check.allowed) {
@@ -223,11 +228,9 @@ export default function CorporateProjectsPage() {
               }
               setIsPostModalOpen(true);
             }}
-            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
           >
-            <Plus className="w-4 h-4" />
-            <span>Post a New Project</span>
-          </button>
+            Post a New Project
+          </Button>
         </div>
       </div>
 
@@ -267,7 +270,7 @@ export default function CorporateProjectsPage() {
               <ProjectCardSkeleton />
             </div>
           ) : displayedProjects.length === 0 ? (
-            <div className="bg-white rounded-3xl p-8 border border-slate-100 text-center space-y-2">
+            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-100 text-center space-y-2">
               <p className="font-bold text-slate-800">No projects in this view</p>
               <p className="text-xs text-slate-500">
                 Create a new legal engagement or switch project status tabs above.
@@ -327,43 +330,53 @@ export default function CorporateProjectsPage() {
                   {proj.status === "Draft" ? (
                     <ActionButton
                       type="button"
+                      variant="primary"
+                      size="md"
+                      shape="rounded"
+                      leftIcon={<FileEdit />}
                       pending={isPublishingDraft && publishingProjectId === proj.id}
                       pendingLabel="Publishing..."
                       onClick={() => handlePublishDraft(proj.id)}
-                      className="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all disabled:opacity-80"
+                      className="flex-1 sm:flex-none"
                     >
-                      <FileEdit className="w-3.5 h-3.5" />
-                      <span>Finish &amp; Post</span>
+                      Finish &amp; Post
                     </ActionButton>
                   ) : (
-                    <button
+                    <Button
+                      variant="primary"
+                      size="md"
+                      shape="rounded"
                       onClick={() => setInspectProject(proj)}
-                      className="flex-1 sm:flex-none px-5 py-2.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold shadow-sm transition-all"
+                      className="flex-1 sm:flex-none"
                     >
                       View Proposals
-                    </button>
+                    </Button>
                   )}
 
                   <div className="flex items-center gap-2">
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<FileEdit />}
                       onClick={() => {
                         setEditingProject(proj);
                         setIsPostModalOpen(true);
                       }}
-                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6] text-slate-600 text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                      className="flex-1"
                     >
-                      <FileEdit className="w-3.5 h-3.5" />
-                      <span>Edit</span>
-                    </button>
-                    <button
-                      type="button"
+                      Edit
+                    </Button>
+                    <Button
+                      variant="destructive-outline"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<Trash2 />}
                       onClick={() => handleDeleteProject(proj.id, proj.title)}
-                      className="flex-1 px-3 py-2 rounded-xl border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 text-slate-600 text-xs font-bold flex items-center justify-center gap-1 transition-all"
+                      className="flex-1"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Delete</span>
-                    </button>
+                      Delete
+                    </Button>
                   </div>
                 </div>
               </div>
@@ -510,20 +523,22 @@ export default function CorporateProjectsPage() {
                         </span>
                       ) : (
                         <div className="flex items-center gap-2">
-                          <button
-                            type="button"
+                          <Button
+                            variant="destructive-outline"
+                            size="sm"
+                            shape="rounded"
                             onClick={() => handleDeclineProposal(inspectProject.id, prop.id)}
-                            className="px-4 py-1.5 rounded-full border border-slate-200 hover:border-rose-300 hover:bg-rose-50 hover:text-rose-600 text-slate-700 text-xs font-bold transition-all"
                           >
                             Decline
-                          </button>
-                          <button
-                            type="button"
+                          </Button>
+                          <Button
+                            variant="primary"
+                            size="sm"
+                            shape="rounded"
                             onClick={() => handleAcceptProposal(inspectProject.id, prop.id)}
-                            className="px-4 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs font-bold transition-all"
                           >
                             Accept &amp; Engage
-                          </button>
+                          </Button>
                         </div>
                       )}
                     </div>

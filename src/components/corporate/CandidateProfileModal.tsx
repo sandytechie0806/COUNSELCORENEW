@@ -17,6 +17,7 @@ import {
 import { useSimulatedLoading } from "@/hooks/useLoading";
 import { MODAL_LOAD_MS } from "@/lib/loading";
 import { ModalBodySkeleton } from "@/components/ui/skeleton";
+import Button from "@/components/ui/Button";
 
 interface CandidateProfileModalProps {
   professional: CorporateProfessional | null;
@@ -219,37 +220,29 @@ export default function CandidateProfileModal({
           </div>
         )}
         <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-end gap-3">
-          <button
-            type="button"
+          <Button
+            variant={professional.shortlisted ? "secondary" : "outline"}
+            size="md"
+            shape="rounded"
+            leftIcon={
+              <Bookmark className={professional.shortlisted ? "fill-[#0055F6] text-[#0055F6]" : ""} />
+            }
             onClick={() => onToggleShortlist(professional.id)}
-            className={`px-5 py-2.5 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all border ${
-              professional.shortlisted
-                ? "bg-blue-50 text-[#0055F6] border-blue-200 hover:bg-blue-100"
-                : "bg-white text-slate-700 border-slate-200 hover:border-[#0055F6] hover:text-[#0055F6]"
-            }`}
+            className={professional.shortlisted ? "bg-blue-50! text-[#0055F6]! border border-blue-200! hover:bg-blue-100!" : ""}
           >
-            <Bookmark className={`w-4 h-4 ${professional.shortlisted ? "fill-[#0055F6]" : ""}`} />
-            <span>{professional.shortlisted ? "Shortlisted" : "Add to Shortlist"}</span>
-          </button>
+            {professional.shortlisted ? "Shortlisted" : "Add to Shortlist"}
+          </Button>
 
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            size="md"
+            shape="rounded"
+            leftIcon={interviewScheduled ? <CheckCircle2 /> : <Calendar />}
             onClick={handleSchedule}
             disabled={interviewScheduled}
-            className="px-6 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md shadow-blue-500/20 transition-all"
           >
-            {interviewScheduled ? (
-              <>
-                <CheckCircle2 className="w-4 h-4" />
-                <span>Interview Invite Sent!</span>
-              </>
-            ) : (
-              <>
-                <Calendar className="w-4 h-4" />
-                <span>Schedule Expert Interview</span>
-              </>
-            )}
-          </button>
+            {interviewScheduled ? "Interview Invite Sent!" : "Schedule Expert Interview"}
+          </Button>
         </div>
       </div>
       )}

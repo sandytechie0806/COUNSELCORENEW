@@ -22,6 +22,7 @@ import {
   Send,
 } from "@/components/ui/Icons";
 import { Project, ActiveEngagement } from "@/data/mock";
+import Button from "@/components/ui/Button";
 import {
   getProjects,
   getActiveEngagements,
@@ -379,14 +380,15 @@ export default function ProfessionalProjectsPage() {
                           <Check className="w-3.5 h-3.5" /> Proposal Submitted
                         </span>
                       ) : (
-                        <button
-                          type="button"
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          shape="rounded"
+                          rightIcon={<ArrowRight />}
                           onClick={() => handleOpenProposal(project)}
-                          className="px-5 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5"
                         >
-                          <span>Submit Proposal</span>
-                          <ArrowRight className="w-3.5 h-3.5" />
-                        </button>
+                          Submit Proposal
+                        </Button>
                       )}
                     </div>
                   </div>
@@ -502,23 +504,25 @@ export default function ProfessionalProjectsPage() {
 
                   {/* Quick Action Buttons */}
                   <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2.5">
-                    <button
-                      type="button"
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<Upload />}
                       onClick={() => setUploadDeliverableModalEng(eng)}
-                      className="px-4 py-2 rounded-full border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-bold flex items-center gap-1.5 hover:bg-slate-50 transition-colors"
                     >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Deliverable</span>
-                    </button>
+                      Upload Deliverable
+                    </Button>
 
-                    <button
-                      type="button"
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      shape="rounded"
+                      leftIcon={<Send />}
                       onClick={() => handleRequestMilestoneApproval(eng)}
-                      className="px-5 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1.5"
                     >
-                      <Send className="w-3.5 h-3.5" />
-                      <span>Request Milestone Approval</span>
-                    </button>
+                      Request Milestone Approval
+                    </Button>
                   </div>
                 </div>
               ))}
@@ -641,18 +645,21 @@ export default function ProfessionalProjectsPage() {
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="md"
+                shape="rounded"
                 onClick={() => setSelectedProjectForProposal(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
               >
                 Cancel
-              </button>
+              </Button>
               <ActionButton
                 type="submit"
+                variant="primary"
+                size="md"
+                shape="rounded"
                 pending={isSubmittingProposal}
                 pendingLabel="Submitting..."
-                className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-80"
               >
                 Submit Proposal
               </ActionButton>
@@ -702,19 +709,22 @@ export default function ProfessionalProjectsPage() {
             </div>
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="md"
+                shape="rounded"
                 onClick={() => setUploadDeliverableModalEng(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
               >
                 Cancel
-              </button>
-              <button
+              </Button>
+              <Button
                 type="submit"
-                className="px-5 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20"
+                variant="primary"
+                size="md"
+                shape="rounded"
               >
-                Upload & Share with Client
-              </button>
+                Upload &amp; Share with Client
+              </Button>
             </div>
           </form>
         )}

@@ -17,6 +17,7 @@ import {
   saveCorporateProfessionals,
 } from "@/lib/corporateData";
 import { useToast } from "@/components/common/Toast";
+import Button, { getButtonClasses } from "@/components/ui/Button";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
 import { FILTER_LOAD_MS } from "@/lib/loading";
@@ -137,16 +138,18 @@ export default function ShortlistedCandidatesPage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
+          <Button
+            variant="outline"
+            size="md"
+            shape="pill"
+            leftIcon={<Download />}
             onClick={handleExportCsv}
-            className="px-4 py-2.5 rounded-full border border-slate-200 bg-white hover:border-[#0055F6] hover:text-[#0055F6] text-slate-700 text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
           >
-            <Download className="w-4 h-4" />
-            <span>Export List</span>
-          </button>
+            Export List
+          </Button>
           <Link
             href="/corporate/search"
-            className="px-5 py-2.5 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white text-xs sm:text-sm font-bold flex items-center gap-2 transition-colors"
+            className={getButtonClasses({ variant: "primary", size: "md", shape: "pill" })}
           >
             <Search className="w-4 h-4" />
             <span>Find Talent</span>
@@ -324,14 +327,17 @@ export default function ShortlistedCandidatesPage() {
                   </option>
                 </select>
 
-                <button
-                  type="button"
+                <Button
+                  variant="destructive-outline"
+                  size="sm"
+                  shape="rounded"
                   onClick={() => handleRemoveFromShortlist(cand.id)}
                   title="Remove from shortlist"
-                  className="w-10 h-10 rounded-2xl border border-slate-200 hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-slate-400 flex items-center justify-center transition-all shrink-0"
+                  aria-label="Remove from shortlist"
+                  className="w-10! h-10! p-0! shrink-0"
                 >
-                  <Trash2 className="w-4 h-4" />
-                </button>
+                  <Trash2 />
+                </Button>
               </div>
             </div>
           );
@@ -340,7 +346,7 @@ export default function ShortlistedCandidatesPage() {
         {/* Find More Talent Card */}
         <Link
           href="/corporate/search"
-          className="rounded-3xl p-6 border-2 border-dashed border-slate-200 bg-slate-50/60 hover:bg-blue-50/40 hover:border-[#0055F6]/50 transition-all flex flex-col items-center justify-center text-center gap-3 min-h-[220px] group"
+          className="rounded-3xl p-5 sm:p-6 border-2 border-dashed border-slate-200 bg-slate-50/60 hover:bg-blue-50/40 hover:border-[#0055F6]/50 transition-all flex flex-col items-center justify-center text-center gap-3 h-full min-h-[160px] sm:min-h-[180px] group"
         >
           <div className="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center text-[#0055F6] shadow-xs group-hover:scale-110 transition-transform">
             <Search className="w-5 h-5" />

@@ -146,11 +146,15 @@ export default function ProfessionalSupportPage() {
 
               <ActionButton
                 type="submit"
+                variant="primary"
+                size="lg"
+                shape="pill"
+                fullWidth
+                leftIcon={<Send />}
                 pending={isSubmitting}
                 pendingLabel="Submitting..."
-                className="w-full py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-colors flex items-center justify-center gap-2 disabled:opacity-80"
               >
-                <Send className="w-4 h-4" /> Submit Ticket
+                Submit Ticket
               </ActionButton>
             </form>
           )}
@@ -159,7 +163,7 @@ export default function ProfessionalSupportPage() {
         {/* Right Side: FAQs & Direct Contact */}
         <div className="lg:col-span-5 space-y-6">
           {/* Quick Contact Info */}
-          <div className="bg-slate-900 text-white rounded-2xl p-7 border border-slate-800 shadow-xs">
+          <div className="bg-slate-900 text-white rounded-2xl p-5 sm:p-6 border border-slate-800 shadow-xs">
             <h3 className="text-base font-bold mb-1">Direct Priority Assistance</h3>
             <p className="text-xs text-slate-400 font-medium mb-4">
               Available Monday - Saturday, 9:00 AM - 7:00 PM IST
@@ -178,7 +182,7 @@ export default function ProfessionalSupportPage() {
           </div>
 
           {/* FAQs List */}
-          <div className="bg-white rounded-2xl p-7 border border-slate-200/90 shadow-2xs space-y-4">
+          <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/90 shadow-2xs space-y-4">
             <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
               <FileQuestion className="w-5 h-5 text-[#0055F6]" /> Frequently Asked Questions
             </h3>

@@ -23,6 +23,7 @@ import {
 import { Application } from "@/data/mock";
 import { getApplications, removeApplication } from "@/lib/mockStore";
 import { useToast } from "@/components/ui/Toast";
+import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
 import EmptyState from "@/components/ui/EmptyState";
 import PageHeader from "@/components/ui/PageHeader";
@@ -311,23 +312,25 @@ export default function ProfessionalApplicationsPage() {
                 </span>
 
                 <div className="flex items-center gap-2 self-end sm:self-auto">
-                  <button
-                    type="button"
+                  <Button
+                    variant="destructive-outline"
+                    size="sm"
+                    shape="rounded"
+                    leftIcon={<Trash2 />}
                     onClick={() => setAppToWithdraw(app)}
-                    className="px-3 py-1.5 rounded-full text-slate-500 hover:text-red-600 hover:bg-red-50 text-xs font-semibold transition-colors flex items-center gap-1"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    <span>Withdraw</span>
-                  </button>
+                    Withdraw
+                  </Button>
 
-                  <button
-                    type="button"
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    shape="rounded"
+                    leftIcon={<Eye />}
                     onClick={() => setSelectedAppForStatus(app)}
-                    className="px-4 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-xs active:scale-95 transition-all flex items-center gap-1"
                   >
-                    <Eye className="w-3.5 h-3.5" />
-                    <span>View Status</span>
-                  </button>
+                    View Status
+                  </Button>
                 </div>
               </div>
             </div>
@@ -447,20 +450,22 @@ export default function ProfessionalApplicationsPage() {
             </p>
 
             <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-              <button
-                type="button"
+              <Button
+                variant="outline"
+                size="md"
+                shape="rounded"
                 onClick={() => setAppToWithdraw(null)}
-                className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 font-semibold hover:bg-slate-50"
               >
                 Cancel
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button
+                variant="destructive"
+                size="md"
+                shape="rounded"
                 onClick={handleConfirmWithdraw}
-                className="px-5 py-2 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold shadow-xs"
               >
                 Confirm Withdrawal
-              </button>
+              </Button>
             </div>
           </div>
         )}

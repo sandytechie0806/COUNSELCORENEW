@@ -26,6 +26,7 @@ import Modal from "@/components/ui/Modal";
 import { useSimulatedLoading, useAsyncAction } from "@/hooks/useLoading";
 import { ProfessionalJobDetailSkeleton } from "@/components/ui/skeleton";
 import ActionButton from "@/components/ui/ActionButton";
+import Button, { getButtonClasses } from "@/components/ui/Button";
 
 export default function JobDetailPage() {
   const params = useParams();
@@ -145,18 +146,16 @@ export default function JobDetailPage() {
           <span>Back to All Openings</span>
         </Link>
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
+            shape="pill"
+            leftIcon={isSaved ? <BookmarkCheck /> : <Bookmark />}
             onClick={handleToggleSave}
-            className={`p-2 rounded-full border text-xs font-bold transition-all flex items-center gap-1.5 ${
-              isSaved
-                ? "bg-blue-50 border-blue-200 text-[#0055F6]"
-                : "border-slate-200 hover:bg-slate-50 text-slate-600"
-            }`}
+            className={isSaved ? "bg-blue-50! border-blue-200! text-[#0055F6]!" : ""}
           >
-            {isSaved ? <BookmarkCheck className="w-4 h-4" /> : <Bookmark className="w-4 h-4" />}
             <span className="hidden sm:inline">{isSaved ? "Saved" : "Save Job"}</span>
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -296,17 +295,19 @@ export default function JobDetailPage() {
                   <Check className="w-4 h-4" /> Application Submitted
                 </div>
               ) : (
-                <button
-                  type="button"
+                <Button
+                  variant="primary"
+                  size="lg"
+                  shape="pill"
+                  fullWidth
                   onClick={() => setIsApplyModalOpen(true)}
-                  className="w-full py-3 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs sm:text-sm font-bold shadow-md shadow-blue-500/25 active:scale-95 transition-all flex items-center justify-center gap-1.5"
                 >
-                  <span>Apply Now</span>
-                </button>
+                  Apply Now
+                </Button>
               )}
               <Link
                 href="/professional/applications"
-                className="w-full py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+                className={getButtonClasses({ variant: "outline", size: "md", shape: "pill", fullWidth: true })}
               >
                 <span>View All My Applications</span>
               </Link>
@@ -400,18 +401,21 @@ export default function JobDetailPage() {
           </div>
 
           <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
               onClick={() => setIsApplyModalOpen(false)}
-              className="px-4 py-2 rounded-full border border-slate-200 text-slate-700 text-xs font-semibold hover:bg-slate-50"
             >
               Cancel
-            </button>
+            </Button>
             <ActionButton
               type="submit"
+              variant="primary"
+              size="md"
+              shape="rounded"
               pending={isSubmitting}
               pendingLabel="Submitting..."
-              className="px-6 py-2 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold shadow-sm shadow-blue-500/20 disabled:opacity-80"
             >
               Submit Application
             </ActionButton>

@@ -28,6 +28,7 @@ import { validateDynamicProfile } from "@/lib/validation";
 import { useSimulatedLoading } from "@/hooks/useLoading";
 import { ProfessionalDashboardSkeleton } from "@/components/ui/skeleton";
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
+import { getButtonClasses } from "@/components/ui/Button";
 
 export default function ProfessionalDashboard() {
   const [profile, setProfile] = useState<Record<string, unknown> | null>(null);
@@ -352,7 +353,7 @@ export default function ProfessionalDashboard() {
                     <p className="text-sm font-black text-slate-900">{p.budget}</p>
                     <Link
                       href="/professional/projects"
-                      className="px-3.5 py-1.5 rounded-full bg-[#0055F6] hover:bg-[#0044C8] text-white text-xs font-bold transition-colors"
+                      className={getButtonClasses({ variant: "primary", size: "sm", shape: "rounded" })}
                     >
                       Submit Proposal
                     </Link>
