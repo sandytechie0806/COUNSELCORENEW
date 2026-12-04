@@ -6,6 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import CorporateSidebar from "@/components/corporate/Sidebar";
 import CorporateHeader from "@/components/corporate/Header";
 import { isCorporateTermsAcceptedLocally } from "@/lib/corporateValidation";
+import { getSession } from "@/lib/mockStore";
 import {
   CorporateDashboardSkeleton,
   CorporateSearchSkeleton,
@@ -52,6 +53,21 @@ export default function CorporateLayout({
   }, []);
 
   useEffect(() => {
+    const session = getSession();
+    if (!session) {
+      setIsCompliant(false);
+      setIsCheckingTerms(false);
+      router.replace("/select-role");
+      return;
+    }
+
+    if ((session.user?.role || "").trim().toLowerCase() !== "corporate") {
+      setIsCompliant(false);
+      setIsCheckingTerms(false);
+      router.replace("/professional/dashboard");
+      return;
+    }
+
     if (isOnboardingOrTerms) {
       setIsCheckingTerms(false);
       setIsCompliant(true);

@@ -584,7 +584,7 @@ export default function LandingPage() {
                 {/* Card Footer with Reassurance Badge */}
                 <div className="mt-8 pt-6 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <Link
-                    href="/onboarding/profile"
+                    href="/auth?mode=signup&role=professional"
                     className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-[#0055F6] text-white text-sm font-bold hover:bg-[#0047D4] transition-all shadow-md shadow-blue-500/20 active:scale-95 group-hover:shadow-lg group-hover:shadow-blue-500/30"
                   >
                     <span>Join as Verified Counsel</span>
@@ -637,7 +637,7 @@ export default function LandingPage() {
                 </div>
                 <div className="mt-8 pt-4 border-t border-slate-100">
                   <Link
-                    href="/onboarding/profile"
+                    href="/select-role"
                     className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
                   >
                     Access Vault <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -663,7 +663,7 @@ export default function LandingPage() {
                 </div>
                 <div className="mt-8 pt-4 border-t border-slate-100">
                   <Link
-                    href="/onboarding/profile"
+                    href="/select-role"
                     className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
                   >
                     Download Checklist <ArrowRight className="w-3.5 h-3.5 ml-1" />
@@ -689,7 +689,7 @@ export default function LandingPage() {
                 </div>
                 <div className="mt-8 pt-4 border-t border-slate-100">
                   <Link
-                    href="/onboarding/profile"
+                    href="/select-role"
                     className="inline-flex items-center text-xs font-bold text-[#0055F6] hover:underline"
                   >
                     Explore Rates <ArrowRight className="w-3.5 h-3.5 ml-1" />

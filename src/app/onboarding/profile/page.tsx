@@ -22,6 +22,7 @@ import { ACTION_MS, SECTION_LOAD_MS, delayMock } from "@/lib/loading";
 import { OnboardingProfileSkeleton, FormSkeleton } from "@/components/ui/skeleton";
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import ActionButton from "@/components/ui/ActionButton";
+import Button, { getButtonClasses } from "@/components/ui/Button";
 import {
   validateDynamicProfile,
   cleanRoleSpecificData,
@@ -402,7 +403,7 @@ export default function OnboardingProfilePage() {
   return (
     <div className="min-h-screen w-full max-w-full overflow-x-clip bg-white text-slate-900 flex flex-col justify-between selection:bg-[#0055F6] selection:text-white">
       {/* Full Width Clean Top Navbar */}
-      <header className="w-full px-4 sm:px-12 lg:px-16 py-4 sm:py-6 flex items-center justify-between border-b border-slate-100">
+      <header className="w-full px-4 sm:px-6 lg:px-10 py-4 sm:py-5 flex items-center justify-between border-b border-slate-100">
         <Link href="/" className="flex items-center select-none">
           <Logo size="sm" />
         </Link>
@@ -423,7 +424,7 @@ export default function OnboardingProfilePage() {
       </header>
 
       {/* Main Full Width Form Body */}
-      <main className="w-full px-4 sm:px-12 lg:px-16 py-6 sm:py-8 flex-1 flex flex-col space-y-6 sm:space-y-8 animate-in fade-in">
+      <main className="w-full px-4 sm:px-6 lg:px-10 py-5 sm:py-6 flex-1 flex flex-col space-y-5 sm:space-y-6 animate-in fade-in">
         {/* Profile Header Stage: Avatar + Live Circular Ring + Dynamic Role */}
         <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 pb-4 border-b border-slate-100">
           {/* Dynamic SVG Circular Ring */}
@@ -459,7 +460,7 @@ export default function OnboardingProfilePage() {
               src={formData.photoUrl}
               alt="Avatar"
               fallbackNode={<User className="w-8 h-8 text-slate-300" />}
-              containerClassName="relative inset-0 m-auto w-20 h-20 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center"
+              containerClassName="absolute inset-0 m-auto w-20 h-20 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center"
               className="w-full h-full object-cover"
             />
 
@@ -591,14 +592,16 @@ export default function OnboardingProfilePage() {
         {/* Navigation Action Buttons Footer */}
         <div className="pt-6 border-t border-slate-100 flex items-center justify-between gap-3">
           {currentTab > 1 ? (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="lg"
+              shape="pill"
+              leftIcon={<ArrowLeft />}
               onClick={handleBack}
-              className="px-4 sm:px-6 py-3 rounded-2xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 shrink-0"
+              className="shrink-0"
             >
-              <ArrowLeft className="w-4 h-4" />
-              <span>Back</span>
-            </button>
+              Back
+            </Button>
           ) : (
             <Link
               href="/select-role"
@@ -617,7 +620,7 @@ export default function OnboardingProfilePage() {
                   }
                 }
               }}
-              className="px-4 sm:px-6 py-3 rounded-2xl border border-slate-200 hover:border-slate-300 text-slate-700 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5 sm:gap-2 shrink-0"
+              className={getButtonClasses({ variant: "outline", size: "lg", shape: "pill", className: "shrink-0" })}
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Change Role</span>
@@ -626,22 +629,16 @@ export default function OnboardingProfilePage() {
 
           <ActionButton
             type="button"
+            variant="primary"
+            size="lg"
+            shape="pill"
+            rightIcon={<ArrowRight />}
             onClick={handleNext}
             pending={isSubmitting}
             pendingLabel="Validating & Saving..."
-            className="px-5 sm:px-8 py-3 sm:py-3.5 rounded-2xl bg-[#0055F6] hover:bg-[#0047D4] active:scale-95 text-white font-bold text-xs sm:text-sm transition-all shadow-lg shadow-blue-500/20 flex items-center gap-1.5 sm:gap-2 disabled:opacity-80 shrink-0"
+            className="shrink-0"
           >
-            {currentTab === 3 ? (
-              <>
-                <span>Save & Continue to Terms</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            ) : (
-              <>
-                <span>Continue to Step {currentTab + 1}</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
+            {currentTab === 3 ? "Save & Continue to Terms" : `Continue to Step ${currentTab + 1}`}
           </ActionButton>
         </div>
       </main>

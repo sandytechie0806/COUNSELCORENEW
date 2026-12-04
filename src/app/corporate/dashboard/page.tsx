@@ -270,7 +270,7 @@ export default function CorporateDashboardPage() {
       </div>
 
       {/* Middle 2-Column Section: Recent Shortlisted Candidates + Quick Actions */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 sm:gap-6 items-start">
         {/* Recent Shortlisted Candidates */}
         <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
           <div className="flex items-center justify-between">
@@ -292,7 +292,7 @@ export default function CorporateDashboardPage() {
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {shortlistedList.slice(0, 2).map((cand) => {
+              {shortlistedList.slice(0, 4).map((cand) => {
                 const initials = cand.name
                   .split(" ")
                   .map((n) => n[0])

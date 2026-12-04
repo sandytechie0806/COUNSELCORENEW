@@ -353,7 +353,7 @@ export default function EditProfilePage() {
               src={formData.photoUrl}
               alt="Avatar"
               fallbackNode={<User className="w-6 h-6 text-slate-300" />}
-              containerClassName="relative inset-0 m-auto w-16 h-16 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center"
+              containerClassName="absolute inset-0 m-auto w-16 h-16 rounded-full overflow-hidden shadow-inner bg-slate-50 ring-4 ring-white flex items-center justify-center"
               className="w-full h-full object-cover"
             />
 

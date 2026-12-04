@@ -1,11 +1,30 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Home, LayoutDashboard } from "@/components/ui/Icons";
 import Logo from "@/components/ui/Logo";
+import { getSession } from "@/lib/mockStore";
 
 export default function NotFound() {
+  const [dashboardHref, setDashboardHref] = useState("/select-role");
+  const [dashboardLabel, setDashboardLabel] = useState("Select Role");
+
+  useEffect(() => {
+    const session = getSession();
+    if (!session) {
+      setDashboardHref("/select-role");
+      setDashboardLabel("Select Role");
+      return;
+    }
+
+    const isCorporate =
+      (session.user?.role || "").trim().toLowerCase() === "corporate";
+    setDashboardHref(
+      isCorporate ? "/corporate/dashboard" : "/professional/dashboard"
+    );
+    setDashboardLabel("Go to Dashboard");
+  }, []);
   return (
     <div className="min-h-dvh w-full max-w-full overflow-x-clip bg-[#F8FAFD] flex flex-col justify-between selection:bg-blue-500 selection:text-white">
       {/* Top Header */}
@@ -44,11 +63,11 @@ export default function NotFound() {
               <span>Back to Home</span>
             </Link>
             <Link
-              href="/professional/dashboard"
+              href={dashboardHref}
               className="w-full sm:w-auto px-7 py-3 rounded-full bg-[#0055F6] hover:bg-[#0047D4] text-white font-bold text-sm transition-all flex items-center justify-center gap-2 shadow-md shadow-blue-500/25 active:scale-95"
             >
               <LayoutDashboard className="w-4 h-4" />
-              <span>Go to Dashboard</span>
+              <span>{dashboardLabel}</span>
             </Link>
           </div>
         </div>

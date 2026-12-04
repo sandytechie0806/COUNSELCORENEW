@@ -102,9 +102,7 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
             onClick={onToggleSidebar}
             title={isSidebarOpen ? "Close Menu" : "Open Menu"}
             aria-label={isSidebarOpen ? "Close Menu" : "Open Menu"}
-            className={`items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200/60 text-slate-900 cursor-pointer shrink-0 ${
-              isSidebarOpen ? "lg:hidden flex" : "flex"
-            }`}
+            className="lg:hidden flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-slate-200/60 text-slate-900 cursor-pointer shrink-0"
           >
             <span className="text-xs font-extrabold tracking-wider uppercase">MENU</span>
             <svg
@@ -123,9 +121,7 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
           </button>
           <span
             aria-hidden="true"
-            className={`h-5 w-px bg-slate-300/60 shrink-0 ${
-              isSidebarOpen ? "lg:hidden block" : "block"
-            }`}
+            className="lg:hidden block h-5 w-px bg-slate-300/60 shrink-0"
           />
         </>
         )}

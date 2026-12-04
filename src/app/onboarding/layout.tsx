@@ -6,7 +6,6 @@ import { getSession } from "@/lib/mockStore";
 import {
   OnboardingProfileSkeleton,
   OnboardingTermsSkeleton,
-  SelectRoleSkeleton,
 } from "@/components/ui/skeleton";
 
 export default function OnboardingLayout({
@@ -29,7 +28,6 @@ export default function OnboardingLayout({
 
   if (isChecking) {
     if (pathname?.startsWith("/onboarding/terms")) return <OnboardingTermsSkeleton />;
-    if (pathname?.startsWith("/onboarding/select-role")) return <SelectRoleSkeleton />;
     return <OnboardingProfileSkeleton />;
   }
 

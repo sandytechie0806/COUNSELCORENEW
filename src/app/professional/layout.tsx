@@ -52,10 +52,15 @@ export default function ProfessionalLayout({
   // Verify session and terms compliance before allowing access to Dashboard
   useEffect(() => {
     async function verifyCompliance() {
-      // 0. Verify authenticated session
+      // 0. Verify authenticated session & role isolation
       const session = getSession();
       if (!session) {
         router.replace("/select-role");
+        return;
+      }
+
+      if ((session.user?.role || "").trim().toLowerCase() === "corporate") {
+        router.replace("/corporate/dashboard");
         return;
       }
 

@@ -82,24 +82,56 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
 
       {/* Collapsible Blue Sidebar matching Professional Portal design system */}
       <aside
-        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 px-4 shadow-2xl rounded-r-[2.5rem] select-none transition-all duration-300 ease-in-out overscroll-contain 
-          fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] 
-          lg:relative lg:z-40 lg:max-w-none 
+        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 shadow-2xl rounded-r-[2.5rem] select-none transition-all duration-300 ease-in-out overscroll-contain 
+          fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] px-4
+          lg:relative lg:z-40 lg:max-w-none lg:translate-x-0 lg:pointer-events-auto
           ${
             isOpen
-              ? "translate-x-0 lg:w-64"
-              : "-translate-x-full lg:-ml-64 lg:w-64 pointer-events-none"
+              ? "translate-x-0 lg:w-64 lg:px-4"
+              : "-translate-x-full pointer-events-none lg:w-20 lg:px-3"
           }`}
       >
         <div className="flex flex-col min-h-0">
-          {/* Top Header Card Row with Logo + Corporate Portal caption */}
-          <div className="flex items-start justify-between px-2 pt-1 pb-4 mb-3 shrink-0 border-b border-white/10">
-            <Link href="/corporate/dashboard" className="flex flex-col min-w-0 pr-2">
+          {/* Top Header Card Row with Logo (expanded) or Menu Icon (collapsed rail) */}
+          <div
+            className={`flex items-start px-2 pt-1 pb-4 mb-3 shrink-0 border-b border-white/10 ${
+              isOpen ? "justify-between" : "justify-between lg:justify-center lg:px-0"
+            }`}
+          >
+            <Link
+              href="/corporate/dashboard"
+              title="CounselCore Dashboard"
+              className={`flex flex-col min-w-0 pr-2 ${isOpen ? "block" : "block lg:hidden"}`}
+            >
               <Logo variant="white" size="sm" />
               <span className="text-[11px] text-blue-200 tracking-wider font-semibold block mt-1 pl-9 leading-none">
                 Corporate Portal
               </span>
             </Link>
+
+            {!isOpen && (
+              <button
+                type="button"
+                onClick={onToggle}
+                title="Open Menu"
+                aria-label="Open Menu"
+                className="hidden lg:flex w-9 h-9 text-white items-center justify-center pointer-events-auto shrink-0 cursor-pointer"
+              >
+                <svg
+                  className="w-6 h-6"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.5"
+                  strokeLinecap="round"
+                  aria-hidden="true"
+                >
+                  <line x1="4" y1="6" x2="20" y2="6" />
+                  <line x1="4" y1="12" x2="20" y2="12" />
+                  <line x1="4" y1="18" x2="20" y2="18" />
+                </svg>
+              </button>
+            )}
 
             {/* Toggle Icon button to collapse menu */}
             <button
@@ -107,7 +139,9 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
               onClick={onToggle}
               title="Close Menu"
               aria-label="Close Menu"
-              className="w-8 h-8 text-white flex items-center justify-center pointer-events-auto shrink-0 cursor-pointer"
+              className={`w-8 h-8 text-white items-center justify-center pointer-events-auto shrink-0 cursor-pointer ${
+                isOpen ? "flex" : "flex lg:hidden"
+              }`}
             >
               <svg
                 className="w-6 h-6"
@@ -136,14 +170,19 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
                 <Link
                   key={item.name}
                   href={item.href}
+                  title={item.name}
                   onClick={() => {
                     if (typeof window !== "undefined" && window.innerWidth < 1024) {
                       onToggle();
                     }
                   }}
                   className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14.5px] font-medium transition-all duration-200 ${
+                    !isOpen ? "lg:justify-center lg:px-0" : ""
+                  } ${
                     isActive
-                      ? "bg-white text-[#0055F6] font-bold shadow-md shadow-black/10 translate-x-1"
+                      ? `bg-white text-[#0055F6] font-bold shadow-md shadow-black/10 ${
+                          isOpen ? "translate-x-1" : "translate-x-1 lg:translate-x-0"
+                        }`
                       : "text-blue-100 hover:bg-white/10 hover:text-white"
                   }`}
                 >
@@ -152,7 +191,7 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
                       isActive ? "text-[#0055F6]" : "text-blue-200"
                     }`}
                   />
-                  <span className="truncate">{item.name}</span>
+                  <span className={`truncate ${!isOpen ? "lg:hidden" : ""}`}>{item.name}</span>
                 </Link>
               );
             })}
@@ -164,11 +203,16 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
           {!isHydrated ? (
             <SidebarCompanySkeleton />
           ) : (
-            <div className="flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15">
+            <div
+              title={companyName}
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-2xl bg-white/10 border border-white/15 ${
+                !isOpen ? "lg:justify-center lg:px-2" : ""
+              }`}
+            >
               <div className="w-8 h-8 rounded-full bg-white text-[#0055F6] font-black text-xs flex items-center justify-center shrink-0">
                 {initials || "AC"}
               </div>
-              <div className="min-w-0 leading-tight">
+              <div className={`min-w-0 leading-tight ${!isOpen ? "lg:hidden" : ""}`}>
                 <p className="text-xs font-bold text-white truncate">{companyName}</p>
                 <p className="text-[10px] text-blue-200 truncate">{companyType}</p>
               </div>
@@ -177,10 +221,13 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
 
           <button
             onClick={handleLogout}
-            className="w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-[14px] font-medium text-blue-200 hover:bg-red-500/20 hover:text-white transition-all"
+            title="Logout"
+            className={`w-full flex items-center gap-3.5 px-4 py-2.5 rounded-2xl text-[14px] font-medium text-blue-200 hover:bg-red-500/20 hover:text-white transition-all ${
+              !isOpen ? "lg:justify-center lg:px-0" : ""
+            }`}
           >
             <LogOut className="w-5 h-5 shrink-0" />
-            <span>Logout</span>
+            <span className={!isOpen ? "lg:hidden" : ""}>Logout</span>
           </button>
         </div>
       </aside>
