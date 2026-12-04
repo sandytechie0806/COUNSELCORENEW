@@ -300,13 +300,13 @@ export default function ShortlistedCandidatesPage() {
               </div>
 
               {/* Status Selector + Delete */}
-              <div className="pt-3 border-t border-slate-100 flex items-center gap-2">
+              <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
                 <select
                   value={cand.shortlistStatus}
                   onChange={(e) =>
                     handleStatusChange(cand.id, e.target.value as ShortlistStatus)
                   }
-                  className={`flex-1 px-3 py-2.5 rounded-2xl text-xs font-bold text-center cursor-pointer focus:outline-none transition-all ${
+                  className={`w-auto min-w-[160px] max-w-[200px] px-4 py-2.5 rounded-xl text-xs font-bold text-center cursor-pointer focus:outline-none transition-colors ${
                     STATUS_BADGE_MAP[cand.shortlistStatus]
                   }`}
                 >
