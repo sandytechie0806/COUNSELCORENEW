@@ -110,13 +110,18 @@ export default function CorporateProjectsPage() {
     void runPublishDraft(id);
   };
 
-  const handleAcceptProposal = (projectId: string, proposalId: string) => {
+  const updateProposalStatus = (
+    projectId: string,
+    proposalId: string,
+    status: "Pending" | "Accepted" | "Declined",
+    toastMessage: string
+  ) => {
     const updated = projects.map((p) => {
       if (p.id !== projectId) return p;
       return {
         ...p,
         proposals: p.proposals.map((pr) =>
-          pr.id === proposalId ? { ...pr, status: "Accepted" as const } : pr
+          pr.id === proposalId ? { ...pr, status } : pr
         ),
       };
     });
@@ -124,25 +129,27 @@ export default function CorporateProjectsPage() {
     saveCorporateProjects(updated);
     const refreshed = updated.find((p) => p.id === projectId) || null;
     setInspectProject(refreshed);
-    showToast("Proposal accepted! Engagement kickoff initiated.");
+    showToast(toastMessage);
   };
 
-  const handleDeclineProposal = (projectId: string, proposalId: string) => {
-    const updated = projects.map((p) => {
-      if (p.id !== projectId) return p;
-      return {
-        ...p,
-        proposals: p.proposals.map((pr) =>
-          pr.id === proposalId ? { ...pr, status: "Declined" as const } : pr
-        ),
-      };
-    });
-    setProjects(updated);
-    saveCorporateProjects(updated);
-    const refreshed = updated.find((p) => p.id === projectId) || null;
-    setInspectProject(refreshed);
-    showToast("Proposal declined.");
-  };
+  const handleAcceptProposal = (projectId: string, proposalId: string) =>
+    updateProposalStatus(
+      projectId,
+      proposalId,
+      "Accepted",
+      "Proposal accepted! Engagement kickoff initiated."
+    );
+
+  const handleDeclineProposal = (projectId: string, proposalId: string) =>
+    updateProposalStatus(projectId, proposalId, "Declined", "Proposal declined.");
+
+  const handleUndoProposal = (projectId: string, proposalId: string) =>
+    updateProposalStatus(
+      projectId,
+      proposalId,
+      "Pending",
+      "Proposal decision undone. You can now review and resubmit."
+    );
 
   const activeAndReviewing = projects.filter(
     (p) => p.status === "Active" || p.status === "Reviewing" || p.status === "Draft"
@@ -513,14 +520,27 @@ export default function CorporateProjectsPage() {
                       <span className="text-[11px] font-bold text-slate-400">
                         Submitted {prop.submittedAt}
                       </span>
-                      {prop.status === "Accepted" ? (
-                        <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-                          ✓ Proposal Accepted
-                        </span>
-                      ) : prop.status === "Declined" ? (
-                        <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold">
-                          Declined
-                        </span>
+                      {prop.status === "Accepted" || prop.status === "Declined" ? (
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            shape="rounded"
+                            leftIcon={<RefreshCw />}
+                            onClick={() => handleUndoProposal(inspectProject.id, prop.id)}
+                          >
+                            Undo
+                          </Button>
+                          <span
+                            className={`px-3 py-1 rounded-full border text-xs font-bold ${
+                              prop.status === "Accepted"
+                                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                                : "bg-rose-50 text-rose-600 border-rose-200"
+                            }`}
+                          >
+                            {prop.status === "Accepted" ? "✓ Proposal Accepted" : "Declined"}
+                          </span>
+                        </div>
                       ) : (
                         <div className="flex items-center gap-2">
                           <Button
