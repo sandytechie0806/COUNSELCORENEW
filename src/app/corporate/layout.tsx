@@ -61,13 +61,6 @@ export default function CorporateLayout({
       return;
     }
 
-    if ((session.user?.role || "").trim().toLowerCase() !== "corporate") {
-      setIsCompliant(false);
-      setIsCheckingTerms(false);
-      router.replace("/professional/dashboard");
-      return;
-    }
-
     if (isOnboardingOrTerms) {
       setIsCheckingTerms(false);
       setIsCompliant(true);
@@ -102,7 +95,7 @@ export default function CorporateLayout({
       />
 
       {/* Main Content Area */}
-      <div className="flex-1 h-full overflow-y-auto flex flex-col min-w-0 transition-all duration-300">
+      <div className="flex-1 h-full overflow-y-auto flex flex-col min-w-0">
         <CorporateHeader
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}

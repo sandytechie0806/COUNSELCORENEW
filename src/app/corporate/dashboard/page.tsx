@@ -5,6 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
+  Bookmark,
+  Calendar,
   Search,
   ArrowRight,
   ChevronRight,
@@ -140,17 +142,20 @@ export default function CorporateDashboardPage() {
   const stats = [
     {
       title: "Active Projects",
-      value: activeProjectsList.length.toString(),
+      value: String(activeProjectsList.length).padStart(2, "0"),
+      icon: Briefcase,
       href: "/corporate/projects",
     },
     {
       title: "Shortlisted Candidates",
-      value: shortlistedList.length.toString(),
+      value: String(shortlistedList.length).padStart(2, "0"),
+      icon: Bookmark,
       href: "/corporate/shortlisted",
     },
     {
       title: "Upcoming Interviews",
-      value: interviewsCount.toString(),
+      value: String(interviewsCount).padStart(2, "0"),
+      icon: Calendar,
       href: "/corporate/shortlisted",
     },
   ];
@@ -218,48 +223,64 @@ export default function CorporateDashboardPage() {
 
       {/* 3 KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
-        {stats.map((stat) => (
-          <Link
-            key={stat.title}
-            href={stat.href}
-            className="group bg-white rounded-3xl p-5 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between"
-          >
-            <div className="flex items-start justify-between gap-2">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                {stat.title}
-              </p>
-              <svg
-                className="w-4 h-4 text-slate-400 group-hover:text-[#0055F6] transition-colors shrink-0"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-                <polyline points="15 3 21 3 21 9" />
-                <line x1="10" y1="14" x2="21" y2="3" />
-              </svg>
-            </div>
-            <p className="text-3xl font-black text-slate-900 tracking-tight mt-2">
-              {stat.value}
-            </p>
-          </Link>
-        ))}
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <Link
+              key={stat.title}
+              href={stat.href}
+              className="group bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between"
+            >
+              <div className="flex items-start justify-between gap-2 mb-4">
+                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6]">
+                  <Icon className="w-5 h-5" strokeWidth={1.9} />
+                </div>
+                <svg
+                  className="w-4 h-4 text-slate-400 group-hover:text-[#0055F6] transition-colors shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  {stat.title}
+                </p>
+                <p className="text-3xl font-black text-slate-900 tracking-tight mt-1">
+                  {stat.value}
+                </p>
+              </div>
+            </Link>
+          );
+        })}
       </div>
 
       {/* Semantic Search Banner */}
-      <div className="rounded-3xl bg-[#0F5DF5] p-5 sm:p-6 text-white">
-        <div className="w-full space-y-3">
-          <h2 className="text-lg sm:text-xl font-black tracking-tight">
-            Find Professionals
-          </h2>
+      <div className="rounded-3xl bg-[#0F5DF5] p-6 sm:p-7 text-white">
+        <div className="w-full space-y-3.5">
+          <div className="space-y-1.5">
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+              Smart Semantic Search
+            </h2>
+            <p className="text-xs sm:text-sm text-blue-100 leading-relaxed max-w-xl">
+              Find your next legal expert using natural language queries. Example:{" "}
+              <span className="italic font-semibold text-white">
+                &ldquo;Need a maritime lawyer with experience in South Asian trade disputes.&rdquo;
+              </span>
+            </p>
+          </div>
 
           <form
             onSubmit={handleSemanticSearch}
-            className="flex flex-col sm:flex-row gap-2.5 sm:gap-3"
+            className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 pt-1"
           >
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-blue-100 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -267,7 +288,7 @@ export default function CorporateDashboardPage() {
                 type="text"
                 value={semanticQuery}
                 onChange={(e) => setSemanticQuery(e.target.value)}
-                placeholder="Search by expertise, location, or years of experience..."
+                placeholder="Describe the expertise, jurisdiction, or years of experience you need..."
                 className="w-full pl-11 pr-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-blue-100/80 text-sm focus:outline-none focus:bg-white/20 focus:border-white transition-colors"
               />
             </div>

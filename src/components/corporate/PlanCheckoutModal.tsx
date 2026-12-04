@@ -151,10 +151,10 @@ export default function PlanCheckoutModal({
           onClose={step === "processing" ? () => {} : onClose}
           title={
             isEnterprise
-              ? "Enterprise — Customize Your Plan"
+              ? "Enterprise - Customize Your Plan"
               : step === "payment"
-              ? `Complete Payment — ${plan.name} Plan`
-              : `${plan.name} Plan — Protocol Details`
+              ? `Complete Payment - ${plan.name} Plan`
+              : `${plan.name} Plan - Protocol Details`
           }
           maxWidth="max-w-2xl"
         >

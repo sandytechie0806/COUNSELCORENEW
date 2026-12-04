@@ -115,11 +115,11 @@ export default function CorporateSubscriptionsPage() {
 
   const totalContactCredits = effectiveContactCredits + subState.extraContactCredits;
   const remainingContactCredits = Math.max(0, totalContactCredits - subState.usedContactCredits);
-  const remainingPostSlots = Math.max(0, effectiveActivePostLimit - combinedActivePosts);
 
   const contactPct = Math.round((remainingContactCredits / Math.max(totalContactCredits, 1)) * 100);
-  const slotsPct = Math.round((remainingPostSlots / Math.max(effectiveActivePostLimit, 1)) * 100);
-  const needsUpgradeReminder = contactPct <= 15 || slotsPct <= 15;
+  const needsUpgradeReminder =
+    (subState.usedContactCredits > 0 && contactPct <= 15) ||
+    (subState.usedApplications > 0 && subState.usedApplications >= effectiveAppsLimit);
 
   const handleConfirmPayment = (
     plan: SubscriptionPlanTier,

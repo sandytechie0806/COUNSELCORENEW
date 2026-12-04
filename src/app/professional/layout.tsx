@@ -52,15 +52,10 @@ export default function ProfessionalLayout({
   // Verify session and terms compliance before allowing access to Dashboard
   useEffect(() => {
     async function verifyCompliance() {
-      // 0. Verify authenticated session & role isolation
+      // 0. Verify authenticated session
       const session = getSession();
       if (!session) {
         router.replace("/select-role");
-        return;
-      }
-
-      if ((session.user?.role || "").trim().toLowerCase() === "corporate") {
-        router.replace("/corporate/dashboard");
         return;
       }
 
@@ -108,7 +103,7 @@ export default function ProfessionalLayout({
       />
 
       {/* Main Content Area: dynamically expands when sidebar is closed */}
-      <div className="flex-1 h-full overflow-y-auto overflow-x-hidden overscroll-none flex flex-col min-w-0 transition-all duration-300">
+      <div className="flex-1 h-full overflow-y-auto overflow-x-hidden overscroll-none flex flex-col min-w-0">
         <ProfessionalHeader
           isSidebarOpen={isSidebarOpen}
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}

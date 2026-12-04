@@ -82,9 +82,9 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
 
       {/* Collapsible Blue Sidebar matching Professional Portal design system */}
       <aside
-        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 shadow-2xl rounded-r-[2.5rem] select-none transition-all duration-300 ease-in-out overscroll-contain 
-          fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] px-4
-          lg:relative lg:z-40 lg:max-w-none lg:translate-x-0 lg:pointer-events-auto
+        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 shadow-2xl rounded-r-[2.5rem] select-none overflow-hidden overscroll-contain 
+          fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] px-4 transition-transform duration-200 ease-out
+          lg:relative lg:z-40 lg:max-w-none lg:translate-x-0 lg:pointer-events-auto lg:transition-[width] lg:duration-150 lg:ease-out
           ${
             isOpen
               ? "translate-x-0 lg:w-64 lg:px-4"

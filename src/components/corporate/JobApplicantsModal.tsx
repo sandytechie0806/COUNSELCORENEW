@@ -86,7 +86,7 @@ export default function JobApplicantsModal({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={`Applicants — ${job.title}`}
+      title={`Applicants - ${job.title}`}
       maxWidth="max-w-3xl"
     >
       {isModalLoading ? (

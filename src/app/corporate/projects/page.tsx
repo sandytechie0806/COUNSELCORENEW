@@ -309,7 +309,7 @@ export default function CorporateProjectsPage() {
                     <span className="text-xs font-bold text-slate-500">{proj.budgetRange}</span>
                   </div>
 
-                  <h3 className="text-lg font-extrabold text-slate-900 leading-snug">{proj.title}</h3>
+                  <h3 className="text-lg font-extrabold text-slate-900 leading-snug">{proj.title.replace(/—/g, "-")}</h3>
                   <p className="text-xs sm:text-sm text-slate-600 leading-relaxed line-clamp-2">
                     {proj.description}
                   </p>
@@ -466,7 +466,7 @@ export default function CorporateProjectsPage() {
       <Modal
         isOpen={!!inspectProject}
         onClose={() => setInspectProject(null)}
-        title={inspectProject ? `Proposals — ${inspectProject.title}` : "Proposals"}
+        title={inspectProject ? `Proposals - ${inspectProject.title.replace(/—/g, "-")}` : "Proposals"}
         maxWidth="max-w-2xl"
       >
         {inspectProject &&

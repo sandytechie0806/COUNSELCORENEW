@@ -493,7 +493,7 @@ export const INITIAL_CORPORATE_PROJECTS: CorporateProject[] = [
   },
   {
     id: "LP-9018",
-    title: "Senior Compliance Officer — FEMA & RBI Filings",
+    title: "Senior Compliance Officer - FEMA & RBI Filings",
     category: "Finance & Regulatory",
     description:
       "Ongoing retainer for quarterly FEMA compliance, ODI reporting, and board regulatory review for subsidiary operations.",
@@ -543,7 +543,7 @@ export const INITIAL_CORPORATE_PROJECTS: CorporateProject[] = [
   },
   {
     id: "LP-9009",
-    title: "General Counsel Outsourcing — Phase 2",
+    title: "General Counsel Outsourcing - Phase 2",
     category: "Corporate Law",
     description:
       "Definition of scope for long-term fractional general counsel support across commercial contracts and vendor MSAs.",

@@ -200,7 +200,7 @@ export default function CandidateProfileModal({
             <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-start justify-between gap-3">
               <div>
                 <p className="text-sm font-bold text-slate-900">
-                  Senior Associate — {professional.practiceArea}
+                  Senior Associate - {professional.practiceArea}
                 </p>
                 <p className="text-xs font-medium text-slate-500 mt-0.5">
                   {professional.profession} Practice • Corporate &amp; Regulatory Matters

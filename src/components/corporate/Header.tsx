@@ -291,8 +291,12 @@ export default function CorporateHeader({
                   className="w-full h-full object-cover"
                 />
                 <div className="text-left hidden md:block">
-                  <p className="text-sm font-bold text-slate-800 leading-tight">{corpInfo.name}</p>
-                  <p className="text-[11px] font-medium text-slate-500">{corpInfo.company}</p>
+                  <p title={corpInfo.name} className="text-sm font-bold text-slate-800 leading-tight">
+                    {corpInfo.name.length > 10 ? `${corpInfo.name.slice(0, 10)}...` : corpInfo.name}
+                  </p>
+                  <p title={corpInfo.company} className="text-[11px] font-medium text-slate-500">
+                    {corpInfo.company.length > 10 ? `${corpInfo.company.slice(0, 10)}...` : corpInfo.company}
+                  </p>
                 </div>
               </>
             )}
@@ -305,9 +309,17 @@ export default function CorporateHeader({
               className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50 animate-in fade-in slide-in-from-top-2"
             >
               <div className="px-4 py-2 border-b border-slate-100">
-                <p className="text-xs font-bold text-slate-900">{corpInfo.name}</p>
-                <p className="text-[11px] text-slate-500">
-                  {corpInfo.designation} • {corpInfo.company}
+                <p title={corpInfo.name} className="text-xs font-bold text-slate-900">
+                  {corpInfo.name.length > 7 ? `${corpInfo.name.slice(0, 7)}...` : corpInfo.name}
+                </p>
+                <p title={`${corpInfo.designation} • ${corpInfo.company}`} className="text-[11px] text-slate-500">
+                  {corpInfo.designation.length > 7
+                    ? `${corpInfo.designation.slice(0, 7)}...`
+                    : corpInfo.designation}{" "}
+                  •{" "}
+                  {corpInfo.company.length > 7
+                    ? `${corpInfo.company.slice(0, 7)}...`
+                    : corpInfo.company}
                 </p>
               </div>
               <Link

@@ -177,11 +177,21 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
                   height={40}
                 />
                 <div className="text-left hidden md:block">
-                  <div className="text-sm font-bold text-slate-900 leading-tight">
-                    {userProfile.fullName || "My Profile"}
+                  <div
+                    title={userProfile.fullName || "My Profile"}
+                    className="text-sm font-bold text-slate-900 leading-tight"
+                  >
+                    {(userProfile.fullName || "My Profile").length > 10
+                      ? `${(userProfile.fullName || "My Profile").slice(0, 10)}...`
+                      : userProfile.fullName || "My Profile"}
                   </div>
-                  <div className="text-xs text-slate-500 font-medium truncate max-w-[140px]">
-                    {userProfile.professionalTitle || "Professional Account"}
+                  <div
+                    title={userProfile.professionalTitle || "Professional Account"}
+                    className="text-xs text-slate-500 font-medium"
+                  >
+                    {(userProfile.professionalTitle || "Professional Account").length > 10
+                      ? `${(userProfile.professionalTitle || "Professional Account").slice(0, 10)}...`
+                      : userProfile.professionalTitle || "Professional Account"}
                   </div>
                 </div>
               </>
