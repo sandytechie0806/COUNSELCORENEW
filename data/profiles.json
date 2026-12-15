@@ -1,46 +1,47 @@
 {
   "version": "1.0",
-  "updatedAt": "2026-11-19T14:40:07.987Z",
+  "updatedAt": "2026-12-12T22:52:43.723Z",
   "profiles": {
     "current_user": {
-      "role": "Advocate",
-      "fullName": "Adv. Surya V",
-      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
-      "email": "surya@counselcore.com",
-      "phone": "9876543210",
-      "location": "Coimbatore, Tamil Nadu, India",
+      "role": "Chartered Accountant (CA)",
+      "fullName": "SURYA",
+      "photoUrl": "",
+      "email": "vvsurya2107@gmail.com",
+      "phone": "8270793109",
+      "dialCode": "+91",
+      "location": "Addanki, Andhra Pradesh, India",
       "country": "India",
-      "state": "Tamil Nadu",
-      "city": "Coimbatore",
-      "bio": "Advocate with more than 10 years experience specializing in corporate law, commercial litigation, arbitration, contract review, regulatory compliance, and advisory.",
+      "state": "Andhra Pradesh",
+      "city": "Addanki",
+      "bio": "cqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "resumeName": "",
+      "resumeUrl": "",
+      "workExperiences": [],
+      "educationEntries": [],
       "supportingDocuments": [
         {
-          "uploadedAt": "2026-11-17",
+          "name": "Chartered_Accountant__CA__Certificate.pdf",
+          "size": 1420000,
           "type": "application/pdf",
-          "name": "BarCouncilCert.pdf",
-          "size": 1048576
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "4 Dec 2026"
         }
       ],
-      "isEmailVerified": false,
+      "isEmailVerified": true,
       "isPhoneVerified": false,
-      "professionalTitle": "High Court Advocate",
-      "stateBarCouncil": "Bar Council of Tamil Nadu & Puducherry",
-      "barCouncilEnrollmentNumber": "MS/1234/2016",
-      "enrollmentDate": "2016-05-15",
-      "yearsOfPractice": "10",
-      "courtJurisdiction": "Madras High Court",
+      "icaiMembershipNumber": "",
+      "membershipType": "ACA - Associate",
+      "qualification": "FCA / B.Com",
+      "yearOfQualification": "",
+      "yearsOfExperience": "",
       "practiceAreas": [
-        "Corporate Law",
-        "Commercial Disputes"
+        "Commercial Contracts & Redlining"
       ],
-      "legalSpecializations": [
-        "Contract Drafting",
-        "M&A"
-      ],
-      "educationLawDegree": "LL.B., National Law School of India University",
+      "specializations": [],
+      "firmOrganizationName": "",
       "termsAccepted": false,
       "privacyAccepted": false,
-      "updatedAt": "2026-11-19T14:40:07.987Z",
+      "updatedAt": "2026-12-12T22:52:43.723Z",
       "createdAt": "2026-11-15T08:26:52.395Z"
     },
     "surya.counsel@gmail.com": {
@@ -80,42 +81,78 @@
       "createdAt": "2026-11-15T08:26:52.395Z"
     },
     "vsurya2107@gmail.com": {
-      "role": "Advocate",
-      "fullName": "LEEYA",
-      "photoUrl": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300&auto=format&fit=crop&q=80",
+      "role": "Lawyer / Legal Practitioner",
+      "fullName": "suryaa",
+      "photoUrl": "",
       "email": "vsurya2107@gmail.com",
-      "phone": "9876543198",
-      "location": "coimbatore,tamil nadu",
-      "bio": "qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "phone": "9234567890",
+      "dialCode": "+91",
+      "location": "Basar, Arunachal Pradesh, India",
+      "country": "India",
+      "state": "Arunachal Pradesh",
+      "city": "Basar",
+      "bio": "ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "resumeName": "",
+      "resumeUrl": "",
+      "workExperiences": [
+        {
+          "id": "exp_1795808993998_03uy",
+          "title": "ad",
+          "organization": "d",
+          "startYear": "2026",
+          "endYear": "Present",
+          "description": ""
+        },
+        {
+          "id": "exp_1795809003934_xs6s",
+          "title": "d",
+          "organization": "d",
+          "startYear": "2026",
+          "endYear": "Present",
+          "description": ""
+        }
+      ],
+      "educationEntries": [
+        {
+          "id": "edu_1795809012885_nrm9",
+          "degree": "d",
+          "institution": "d",
+          "completionYear": "2026"
+        },
+        {
+          "id": "edu_1795809017915_u8rb",
+          "degree": "d",
+          "institution": "d",
+          "completionYear": "2026"
+        }
+      ],
       "supportingDocuments": [
         {
-          "name": "Advocate_Certificate.pdf",
+          "name": "Lawyer___Legal_Practitioner_Certificate.pdf",
           "size": 1420000,
           "type": "application/pdf",
           "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
-          "uploadedAt": "15 Nov 2026"
+          "uploadedAt": "28 Nov 2026"
         }
       ],
-      "isEmailVerified": false,
+      "isEmailVerified": true,
       "isPhoneVerified": false,
-      "professionalTitle": "High Court Advocate",
-      "stateBarCouncil": "Bar Council of Karnataka",
-      "barCouncilEnrollmentNumber": "1234567",
-      "enrollmentDate": "2007-02-21",
-      "yearsOfPractice": "5",
-      "courtJurisdiction": "Madras High Court",
-      "practiceAreas": [
-        "Commercial Arbitration",
-        "White Collar Defense"
+      "lawDegree": "vvvv",
+      "universityInstitution": "fffffffffffffffff",
+      "barCouncilEnrollmentStatus": "Non-Enrolled / In-House",
+      "enrollmentNumber": "",
+      "yearsOfExperience": "5",
+      "legalPracticeAreas": [
+        "Mergers & Acquisitions (M&A)"
       ],
-      "legalSpecializations": [
-        "Cross-Border M&A",
-        "Appellate Advocacy"
+      "specializations": [
+        "Commercial Contracts & Redlining",
+        "Direct Taxation & IT Appeals"
       ],
-      "educationLawDegree": "b tech ",
+      "currentOrganization": "ffffffffffffffffffff",
       "termsAccepted": false,
       "privacyAccepted": false,
-      "updatedAt": "2026-11-15T17:45:07.796Z",
+      "updatedAt": "2026-11-27T20:02:30.040Z",
       "createdAt": "2026-11-15T08:26:52.395Z"
     },
     "sandytechie0806@gmail.com": {
@@ -197,6 +234,152 @@
       "termsAccepted": false,
       "privacyAccepted": false,
       "updatedAt": "2026-11-19T14:40:07.987Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "surya@gmail.com": {
+      "role": "Chartered Accountant (CA)",
+      "fullName": "Surya",
+      "photoUrl": "",
+      "email": "surya@gmail.com",
+      "phone": "9876543219",
+      "dialCode": "+91",
+      "location": "Bamboo Flat, Andaman and Nicobar Islands, India",
+      "country": "India",
+      "state": "Andaman and Nicobar Islands",
+      "city": "Bamboo Flat",
+      "bio": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "resumeName": "",
+      "resumeUrl": "",
+      "workExperiences": [
+        {
+          "id": "exp_1795810145073_ipk9",
+          "title": "d",
+          "organization": "d",
+          "startYear": "2026",
+          "endYear": "Present",
+          "description": ""
+        }
+      ],
+      "educationEntries": [
+        {
+          "id": "edu_1795810151009_v9sd",
+          "degree": "d",
+          "institution": "d",
+          "completionYear": "2026"
+        }
+      ],
+      "supportingDocuments": [
+        {
+          "name": "Chartered_Accountant__CA__Certificate.pdf",
+          "size": 1420000,
+          "type": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "28 Nov 2026"
+        }
+      ],
+      "isEmailVerified": true,
+      "isPhoneVerified": false,
+      "icaiMembershipNumber": "5555555",
+      "membershipType": "ACA - Associate",
+      "qualification": "FCA / B.Com",
+      "yearOfQualification": "2024",
+      "yearsOfExperience": "5",
+      "practiceAreas": [
+        "Mergers & Acquisitions (M&A)"
+      ],
+      "specializations": [
+        "Mergers & Acquisitions (M&A)"
+      ],
+      "firmOrganizationName": "surya ",
+      "termsAccepted": true,
+      "privacyAccepted": true,
+      "termsAcceptedAt": "2026-11-27T20:09:33.106Z",
+      "termsVersion": "2026.1",
+      "updatedAt": "2026-11-27T20:09:33.106Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "vvvsurya2107@gmail.com": {
+      "role": "Chartered Accountant (CA)",
+      "fullName": "SURYA",
+      "photoUrl": "",
+      "email": "vvvsurya2107@gmail.com",
+      "phone": "8270793109",
+      "dialCode": "+91",
+      "location": "Addanki, Andhra Pradesh, India",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "city": "Addanki",
+      "bio": "cqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "resumeName": "",
+      "resumeUrl": "",
+      "workExperiences": [],
+      "educationEntries": [],
+      "supportingDocuments": [
+        {
+          "name": "Chartered_Accountant__CA__Certificate.pdf",
+          "size": 1420000,
+          "type": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "4 Dec 2026"
+        }
+      ],
+      "isEmailVerified": true,
+      "isPhoneVerified": false,
+      "icaiMembershipNumber": "",
+      "membershipType": "ACA - Associate",
+      "qualification": "FCA / B.Com",
+      "yearOfQualification": "",
+      "yearsOfExperience": "",
+      "practiceAreas": [
+        "Commercial Contracts & Redlining"
+      ],
+      "specializations": [],
+      "firmOrganizationName": "",
+      "termsAccepted": false,
+      "privacyAccepted": false,
+      "updatedAt": "2026-12-06T08:41:29.349Z",
+      "createdAt": "2026-11-15T08:26:52.395Z"
+    },
+    "vvsurya2107@gmail.com": {
+      "role": "Chartered Accountant (CA)",
+      "fullName": "SURYA",
+      "photoUrl": "",
+      "email": "vvsurya2107@gmail.com",
+      "phone": "8270793109",
+      "dialCode": "+91",
+      "location": "Addanki, Andhra Pradesh, India",
+      "country": "India",
+      "state": "Andhra Pradesh",
+      "city": "Addanki",
+      "bio": "cqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqcqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq",
+      "resumeName": "",
+      "resumeUrl": "",
+      "workExperiences": [],
+      "educationEntries": [],
+      "supportingDocuments": [
+        {
+          "name": "Chartered_Accountant__CA__Certificate.pdf",
+          "size": 1420000,
+          "type": "application/pdf",
+          "dataUrl": "data:application/pdf;base64,JVBERi0xLjQKJ...",
+          "uploadedAt": "4 Dec 2026"
+        }
+      ],
+      "isEmailVerified": true,
+      "isPhoneVerified": false,
+      "icaiMembershipNumber": "",
+      "membershipType": "ACA - Associate",
+      "qualification": "FCA / B.Com",
+      "yearOfQualification": "",
+      "yearsOfExperience": "",
+      "practiceAreas": [
+        "Commercial Contracts & Redlining"
+      ],
+      "specializations": [],
+      "firmOrganizationName": "",
+      "termsAccepted": false,
+      "privacyAccepted": false,
+      "updatedAt": "2026-12-12T22:52:43.723Z",
       "createdAt": "2026-11-15T08:26:52.395Z"
     }
   }

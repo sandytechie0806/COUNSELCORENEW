@@ -18,6 +18,7 @@ import {
   AlertCircle,
 } from "@/components/ui/Icons";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
+import { getSession } from "@/lib/mockStore";
 import WelcomeSuccessModal from "@/components/common/WelcomeSuccessModal";
 import { useSimulatedLoading } from "@/hooks/useLoading";
 import { ACTION_MS, delayMock } from "@/lib/loading";
@@ -44,7 +45,11 @@ export default function TermsAndConditionsPage() {
 
       // 2. Server database check
       try {
-        const res = await fetch("/api/terms/status");
+        const session = getSession();
+        const emailParam = session?.user?.email
+          ? `?email=${encodeURIComponent(session.user.email)}`
+          : "";
+        const res = await fetch(`/api/terms/status${emailParam}`);
         const data = await res.json();
         if (data.success && data.accepted) {
           markTermsAcceptedLocally("2026.1");
@@ -73,6 +78,7 @@ export default function TermsAndConditionsPage() {
     try {
       await delayMock(ACTION_MS);
       // Requirement 8: Save acceptance details and timestamp to backend database
+      const session = getSession();
       const response = await fetch("/api/terms/accept", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -80,6 +86,7 @@ export default function TermsAndConditionsPage() {
           termsAccepted: true,
           privacyAccepted: true,
           version: "2026.1",
+          email: session?.user?.email,
         }),
       });
 

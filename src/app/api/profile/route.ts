@@ -5,11 +5,13 @@ import {
   DynamicProfileFormData,
   ProfessionalRole,
 } from "@/lib/validation";
-import { saveProfileToDb, getLatestProfile } from "@/lib/db";
+import { saveProfileToDb, getProfileFromDb, getLatestProfile } from "@/lib/db";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const profile = await getLatestProfile();
+    const { searchParams } = new URL(request.url);
+    const email = searchParams.get("email")?.trim().toLowerCase();
+    const profile = email ? await getProfileFromDb(email) : await getLatestProfile();
     if (!profile) {
       return NextResponse.json({ success: true, profile: null });
     }
@@ -38,8 +40,9 @@ export async function POST(request: Request) {
     const cleaned = cleanRoleSpecificData(rawData, role);
     const result = validateDynamicProfile(cleaned);
 
-    // Persist to actual database (supports partial updates and 100% verified submissions)
-    const saved = await saveProfileToDb(cleaned);
+    // Persist to actual database keyed by normalized email when available
+    const userId = cleaned.email?.trim().toLowerCase() || "current_user";
+    const saved = await saveProfileToDb(cleaned, userId);
 
     return NextResponse.json({
       success: true,

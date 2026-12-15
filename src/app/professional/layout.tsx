@@ -68,7 +68,10 @@ export default function ProfessionalLayout({
 
       // 2. Authoritative backend database verification
       try {
-        const res = await fetch("/api/terms/status");
+        const emailParam = session.user?.email
+          ? `?email=${encodeURIComponent(session.user.email)}`
+          : "";
+        const res = await fetch(`/api/terms/status${emailParam}`);
         const data = await res.json();
         if (data.success && data.accepted) {
           markTermsAcceptedLocally("2026.1");

@@ -273,10 +273,36 @@ export function validateCorporateProfile(data: CorporateProfileData): {
 
 const CORP_PROFILE_KEY = "counselcore_corporate_profile_v1";
 
+function getCorpSessionEmail(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem("counselcore_session");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const email = parsed?.user?.email;
+    return typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+function getScopedCorpKey(baseKey: string, email: string | null): string {
+  return email ? `${baseKey}:${email}` : baseKey;
+}
+
 export function saveCorporateProfileLocally(profile: CorporateProfileData) {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(CORP_PROFILE_KEY, JSON.stringify(profile));
+    const email =
+      getCorpSessionEmail() ||
+      (typeof profile.officialEmail === "string" && profile.officialEmail.trim()
+        ? profile.officialEmail.trim().toLowerCase()
+        : null);
+    const serialized = JSON.stringify(profile);
+    if (email) {
+      localStorage.setItem(getScopedCorpKey(CORP_PROFILE_KEY, email), serialized);
+    }
+    localStorage.setItem(CORP_PROFILE_KEY, serialized);
     window.dispatchEvent(new Event("counselcore_corporate_profile_updated"));
   } catch {
     // ignore
@@ -286,8 +312,23 @@ export function saveCorporateProfileLocally(profile: CorporateProfileData) {
 export function loadCorporateProfileLocally(): CorporateProfileData | null {
   if (typeof window === "undefined") return null;
   try {
+    const email = getCorpSessionEmail();
+    if (!email) return null;
+
+    const scopedRaw = localStorage.getItem(getScopedCorpKey(CORP_PROFILE_KEY, email));
+    if (scopedRaw) return JSON.parse(scopedRaw);
+
     const raw = localStorage.getItem(CORP_PROFILE_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (
+        (typeof parsed?.officialEmail === "string" && parsed.officialEmail.trim().toLowerCase() === email) ||
+        (typeof parsed?.authEmail === "string" && parsed.authEmail.trim().toLowerCase() === email)
+      ) {
+        localStorage.setItem(getScopedCorpKey(CORP_PROFILE_KEY, email), raw);
+        return parsed;
+      }
+    }
   } catch {
     // ignore
   }
@@ -299,10 +340,12 @@ const CORP_TERMS_KEY = "counselcore_corporate_terms_v1";
 export function markCorporateTermsAcceptedLocally(version = "2026.1") {
   if (typeof window === "undefined") return;
   try {
-    localStorage.setItem(
-      CORP_TERMS_KEY,
-      JSON.stringify({ accepted: true, version, acceptedAt: new Date().toISOString() })
-    );
+    const email = getCorpSessionEmail();
+    const payload = JSON.stringify({ accepted: true, version, acceptedAt: new Date().toISOString() });
+    if (email) {
+      localStorage.setItem(getScopedCorpKey(CORP_TERMS_KEY, email), payload);
+    }
+    localStorage.setItem(CORP_TERMS_KEY, payload);
   } catch {
     // ignore
   }
@@ -311,7 +354,9 @@ export function markCorporateTermsAcceptedLocally(version = "2026.1") {
 export function isCorporateTermsAcceptedLocally(version = "2026.1"): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const raw = localStorage.getItem(CORP_TERMS_KEY);
+    const email = getCorpSessionEmail();
+    if (!email) return false;
+    const raw = localStorage.getItem(getScopedCorpKey(CORP_TERMS_KEY, email));
     if (!raw) return false;
     const parsed = JSON.parse(raw);
     return Boolean(parsed?.accepted && parsed?.version === version);

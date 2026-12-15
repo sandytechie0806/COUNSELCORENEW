@@ -186,42 +186,32 @@ function AuthContent() {
         }
       } else {
         // Login mode
-        const user = findUserByEmail(email.trim());
-        let resolvedRole = roleParam;
+        const trimmedEmail = email.trim();
+        const user = findUserByEmail(trimmedEmail);
         if (!user) {
-          const fallbackUser = registerUser({
-            fullName: email
-              .split("@")[0]
-              .replace(/[._]/g, " ")
-              .replace(/\b\w/g, (c) => c.toUpperCase()),
-            email: email.trim(),
-            password,
-            role: roleParam,
-          });
-
-          setSession({
-            user: fallbackUser,
-            token: `mock_jwt_${Date.now()}`,
-            loginTime: new Date().toISOString(),
-          });
-        } else {
-          if (user.password && user.password !== password) {
-            setErrors({ password: "Incorrect password. Please try again." });
-            return;
-          }
-
-          resolvedRole = searchParams.get("role")
-            ? roleParam
-            : user.role === "Corporate"
-            ? "Corporate"
-            : "Professional";
-
-          setSession({
-            user,
-            token: `mock_jwt_${Date.now()}`,
-            loginTime: new Date().toISOString(),
-          });
+          const notRegisteredMsg =
+            "Your credentials are not registered yet. Please sign up to create an account first.";
+          setErrors({ email: notRegisteredMsg });
+          showToast(notRegisteredMsg, "error");
+          return;
         }
+
+        if (user.password && user.password !== password) {
+          setErrors({ password: "Incorrect password. Please try again." });
+          return;
+        }
+
+        const resolvedRole = searchParams.get("role")
+          ? roleParam
+          : user.role === "Corporate"
+          ? "Corporate"
+          : "Professional";
+
+        setSession({
+          user,
+          token: `mock_jwt_${Date.now()}`,
+          loginTime: new Date().toISOString(),
+        });
 
         showToast("Logged in successfully!", "success");
 

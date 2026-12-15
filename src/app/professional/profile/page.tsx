@@ -22,6 +22,7 @@ import { ProfessionalProfileSkeleton, FormSkeleton } from "@/components/ui/skele
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import ActionButton from "@/components/ui/ActionButton";
 import Button, { getButtonClasses } from "@/components/ui/Button";
+import { getSession } from "@/lib/mockStore";
 import {
   validateDynamicProfile,
   cleanRoleSpecificData,
@@ -86,9 +87,13 @@ export default function EditProfilePage() {
     async function fetchProfile() {
       let profileToSet: DynamicProfileFormData | null = null;
 
-      // 1. Try server API first
+      // 1. Try server API first (scoped to active session user's email)
       try {
-        const res = await fetch("/api/profile");
+        const session = getSession();
+        const emailParam = session?.user?.email
+          ? `?email=${encodeURIComponent(session.user.email)}`
+          : "";
+        const res = await fetch(`/api/profile${emailParam}`);
         const json = await res.json();
         if (json.success && json.profile && (json.profile.fullName || json.profile.role)) {
           profileToSet = json.profile;

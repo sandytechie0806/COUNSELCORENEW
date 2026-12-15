@@ -73,17 +73,49 @@ function safeSetItem<T>(key: string, value: T): void {
 
 // ======================== SESSION & AUTH ========================
 
+function getActiveSessionEmail(): string | null {
+  const session = getSession();
+  const email = session?.user?.email;
+  return typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null;
+}
+
+function getScopedKey(baseKey: string, email: string | null): string {
+  return email ? `${baseKey}:${email}` : baseKey;
+}
+
 export function getSession(): MockSession | null {
   return safeGetItem<MockSession | null>(STORAGE_KEYS.SESSION, null);
 }
 
 export function setSession(session: MockSession): void {
+  if (typeof window !== "undefined") {
+    const nextEmail = session?.user?.email?.trim().toLowerCase();
+    // Clear legacy unscoped active cache if it belongs to a different user
+    try {
+      const rawProfile = localStorage.getItem(STORAGE_KEYS.PROFILE);
+      if (rawProfile) {
+        const parsed = JSON.parse(rawProfile);
+        if (!parsed?.email || parsed.email.toLowerCase() !== nextEmail) {
+          localStorage.removeItem(STORAGE_KEYS.PROFILE);
+        }
+      }
+    } catch {
+      localStorage.removeItem(STORAGE_KEYS.PROFILE);
+    }
+  }
   safeSetItem(STORAGE_KEYS.SESSION, session);
 }
 
 export function clearSession(): void {
   if (typeof window !== "undefined") {
     localStorage.removeItem(STORAGE_KEYS.SESSION);
+    localStorage.removeItem(STORAGE_KEYS.PROFILE);
+    localStorage.removeItem(STORAGE_KEYS.TERMS);
+    localStorage.removeItem("counselcore_terms_accepted");
+    localStorage.removeItem("counselcore_terms_version");
+    localStorage.removeItem("counselcore_terms_accepted_at");
+    localStorage.removeItem("counselcore_corporate_profile_v1");
+    localStorage.removeItem("counselcore_corporate_terms_v1");
     window.dispatchEvent(new Event("counselcore_store_updated"));
     window.dispatchEvent(new Event("storage"));
   }
@@ -285,7 +317,7 @@ export function requestPayout(amount: number): boolean {
 // ======================== BANK DETAILS ========================
 
 export function getBankDetails(): BankDetails {
-  const profile = safeGetItem<Record<string, unknown> | null>(STORAGE_KEYS.PROFILE, null);
+  const profile = getUserProfile();
   const storedBank = safeGetItem<BankDetails>(STORAGE_KEYS.BANK_DETAILS, DEFAULT_BANK_DETAILS);
   const profileName = typeof profile?.fullName === "string" ? profile.fullName : "";
   return {
@@ -301,10 +333,38 @@ export function saveBankDetails(details: BankDetails): void {
 // ======================== USER PROFILE & TERMS ========================
 
 export function getUserProfile(): Record<string, unknown> | null {
-  return safeGetItem<Record<string, unknown> | null>(STORAGE_KEYS.PROFILE, null);
+  const email = getActiveSessionEmail();
+  if (!email) return null;
+
+  const scoped = safeGetItem<Record<string, unknown> | null>(
+    getScopedKey(STORAGE_KEYS.PROFILE, email),
+    null
+  );
+  if (scoped) return scoped;
+
+  // Backwards-compatible fallback: only use unscoped profile if it belongs to this exact user
+  const legacy = safeGetItem<Record<string, unknown> | null>(STORAGE_KEYS.PROFILE, null);
+  if (
+    legacy &&
+    typeof legacy.email === "string" &&
+    legacy.email.trim().toLowerCase() === email
+  ) {
+    safeSetItem(getScopedKey(STORAGE_KEYS.PROFILE, email), legacy);
+    return legacy;
+  }
+
+  return null;
 }
 
 export function saveUserProfile(profile: Record<string, unknown>): void {
+  const profileEmail =
+    typeof profile.email === "string" && profile.email.trim()
+      ? profile.email.trim().toLowerCase()
+      : getActiveSessionEmail();
+
+  if (profileEmail) {
+    safeSetItem(getScopedKey(STORAGE_KEYS.PROFILE, profileEmail), profile);
+  }
   safeSetItem(STORAGE_KEYS.PROFILE, profile);
 }
 
@@ -316,12 +376,21 @@ export function isProfileComplete(): boolean {
 
 export function isTermsAccepted(): boolean {
   if (typeof window === "undefined") return false;
-  const version = localStorage.getItem(STORAGE_KEYS.TERMS) || localStorage.getItem("counselcore_terms_accepted");
+  const email = getActiveSessionEmail();
+  if (!email) return false;
+  const version =
+    localStorage.getItem(getScopedKey(STORAGE_KEYS.TERMS, email)) ||
+    localStorage.getItem(getScopedKey("counselcore_terms_accepted", email));
   return Boolean(version);
 }
 
 export function markTermsAccepted(version = "2026.1"): void {
   if (typeof window === "undefined") return;
+  const email = getActiveSessionEmail();
+  if (email) {
+    localStorage.setItem(getScopedKey(STORAGE_KEYS.TERMS, email), version);
+    localStorage.setItem(getScopedKey("counselcore_terms_accepted", email), "true");
+  }
   localStorage.setItem(STORAGE_KEYS.TERMS, version);
   localStorage.setItem("counselcore_terms_accepted", "true");
   window.dispatchEvent(new Event("counselcore_store_updated"));

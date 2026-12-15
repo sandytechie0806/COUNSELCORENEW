@@ -19,15 +19,42 @@ export function sanitizeProfileForStorage(data: DynamicProfileFormData): Dynamic
   return sanitized;
 }
 
+function getActiveSessionEmail(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem("counselcore_session");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const email = parsed?.user?.email;
+    return typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+function getScopedStorageKey(baseKey: string, email: string | null): string {
+  return email ? `${baseKey}:${email}` : baseKey;
+}
+
 /**
  * Safely saves profile to localStorage without throwing QuotaExceededError.
  */
 export function safeSaveProfileLocally(data: DynamicProfileFormData): boolean {
   if (typeof window === "undefined") return false;
 
+  const email =
+    typeof data.email === "string" && data.email.trim()
+      ? data.email.trim().toLowerCase()
+      : getActiveSessionEmail();
+  const scopedKey = getScopedStorageKey("counselcore_user_profile", email);
+
   try {
     const sanitized = sanitizeProfileForStorage(data);
-    localStorage.setItem("counselcore_user_profile", JSON.stringify(sanitized));
+    const serialized = JSON.stringify(sanitized);
+    if (email) {
+      localStorage.setItem(scopedKey, serialized);
+    }
+    localStorage.setItem("counselcore_user_profile", serialized);
     return true;
   } catch (error: any) {
     console.warn("Storage quota warning, attempting aggressive minimization...", error);
@@ -39,7 +66,11 @@ export function safeSaveProfileLocally(data: DynamicProfileFormData): boolean {
         delete (sanitized as any).photoUrl;
       }
 
-      localStorage.setItem("counselcore_user_profile", JSON.stringify(sanitized));
+      const serialized = JSON.stringify(sanitized);
+      if (email) {
+        localStorage.setItem(scopedKey, serialized);
+      }
+      localStorage.setItem("counselcore_user_profile", serialized);
       return true;
     } catch (fallbackError) {
       console.error("Unable to save to localStorage due to quota limit:", fallbackError);
@@ -54,8 +85,10 @@ export function safeSaveProfileLocally(data: DynamicProfileFormData): boolean {
 export function isTermsAcceptedLocally(requiredVersion = "2026.1"): boolean {
   if (typeof window === "undefined") return false;
   try {
-    const accepted = localStorage.getItem("counselcore_terms_accepted");
-    const version = localStorage.getItem("counselcore_terms_version");
+    const email = getActiveSessionEmail();
+    if (!email) return false;
+    const accepted = localStorage.getItem(getScopedStorageKey("counselcore_terms_accepted", email));
+    const version = localStorage.getItem(getScopedStorageKey("counselcore_terms_version", email));
     return accepted === "true" && version === requiredVersion;
   } catch {
     return false;
@@ -68,9 +101,16 @@ export function isTermsAcceptedLocally(requiredVersion = "2026.1"): boolean {
 export function markTermsAcceptedLocally(version = "2026.1"): void {
   if (typeof window === "undefined") return;
   try {
+    const email = getActiveSessionEmail();
+    const now = new Date().toISOString();
+    if (email) {
+      localStorage.setItem(getScopedStorageKey("counselcore_terms_accepted", email), "true");
+      localStorage.setItem(getScopedStorageKey("counselcore_terms_version", email), version);
+      localStorage.setItem(getScopedStorageKey("counselcore_terms_accepted_at", email), now);
+    }
     localStorage.setItem("counselcore_terms_accepted", "true");
     localStorage.setItem("counselcore_terms_version", version);
-    localStorage.setItem("counselcore_terms_accepted_at", new Date().toISOString());
+    localStorage.setItem("counselcore_terms_accepted_at", now);
   } catch (e) {
     // ignore
   }
@@ -83,9 +123,23 @@ export function safeLoadProfileLocally(): DynamicProfileFormData | null {
   if (typeof window === "undefined") return null;
 
   try {
+    const email = getActiveSessionEmail();
+    if (!email) return null;
+
+    const scopedRaw = localStorage.getItem(getScopedStorageKey("counselcore_user_profile", email));
+    if (scopedRaw) {
+      return JSON.parse(scopedRaw);
+    }
+
+    // Only fall back to legacy unscoped key if it belongs to the active session user
     const raw = localStorage.getItem("counselcore_user_profile");
     if (!raw) return null;
-    return JSON.parse(raw);
+    const parsed = JSON.parse(raw);
+    if (typeof parsed?.email === "string" && parsed.email.trim().toLowerCase() === email) {
+      localStorage.setItem(getScopedStorageKey("counselcore_user_profile", email), raw);
+      return parsed;
+    }
+    return null;
   } catch {
     return null;
   }

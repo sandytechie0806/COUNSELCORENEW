@@ -4,7 +4,7 @@ import { saveTermsAcceptanceToDb, CURRENT_TERMS_VERSION } from "@/lib/db";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { termsAccepted, privacyAccepted, version } = body;
+    const { termsAccepted, privacyAccepted, version, email } = body;
 
     // Strict backend verification - both must be explicitly true
     if (!termsAccepted || !privacyAccepted) {
@@ -18,7 +18,11 @@ export async function POST(request: Request) {
     }
 
     const targetVersion = version || CURRENT_TERMS_VERSION;
-    const record = await saveTermsAcceptanceToDb("current_user", targetVersion);
+    const userId =
+      typeof email === "string" && email.trim()
+        ? email.trim().toLowerCase()
+        : "current_user";
+    const record = await saveTermsAcceptanceToDb(userId, targetVersion);
 
     return NextResponse.json({
       success: true,
