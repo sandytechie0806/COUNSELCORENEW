@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
+import { clearSession } from "@/lib/mockStore";
 import {
   Bell,
   Search,
@@ -349,7 +350,10 @@ export default function CorporateHeader({
               <div className="h-[1px] bg-slate-100 my-1" />
               <Link
                 href="/"
-                onClick={() => setShowDropdown(false)}
+                onClick={() => {
+                  clearSession();
+                  setShowDropdown(false);
+                }}
                 className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
               >
                 <LogOut className="w-4 h-4" />

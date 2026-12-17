@@ -60,6 +60,7 @@ export interface CorporateProject {
   proposalsCount: number;
   unreadProposals: number;
   proposals: ProjectProposal[];
+  isSeededDemo?: boolean;
 }
 
 export interface CorporateJob {
@@ -76,6 +77,7 @@ export interface CorporateJob {
   postedAt: string;
   applicantsCount: number;
   openings?: number;
+  isSeededDemo?: boolean;
 }
 
 export interface CorporateInvoice {
@@ -765,6 +767,23 @@ const CORP_PLAN_KEY = "counselcore_corp_plan_v1";
 const CORP_SUB_STATE_KEY = "counselcore_corp_sub_state_v1";
 const CORP_INVOICES_KEY = "counselcore_corp_invoices_v1";
 
+function getActiveCorporateEmail(): string | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem("counselcore_session");
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    const email = parsed?.user?.email;
+    return typeof email === "string" && email.trim() ? email.trim().toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+function getScopedCorporateKey(baseKey: string, email: string | null): string {
+  return email ? `${baseKey}:${email}` : baseKey;
+}
+
 export const INITIAL_CORPORATE_JOBS: CorporateJob[] = [
   {
     id: "JOB-401",
@@ -830,8 +849,10 @@ export const INITIAL_CORPORATE_JOBS: CorporateJob[] = [
 
 export function loadCorporateProfessionals(): CorporateProfessional[] {
   if (typeof window === "undefined") return INITIAL_PROFESSIONALS;
+  const email = getActiveCorporateEmail();
+  if (!email) return INITIAL_PROFESSIONALS;
   try {
-    const raw = localStorage.getItem(CORP_PROS_KEY);
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_PROS_KEY, email));
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
@@ -841,8 +862,10 @@ export function loadCorporateProfessionals(): CorporateProfessional[] {
 
 export function saveCorporateProfessionals(list: CorporateProfessional[]) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
-    localStorage.setItem(CORP_PROS_KEY, JSON.stringify(list));
+    localStorage.setItem(getScopedCorporateKey(CORP_PROS_KEY, email), JSON.stringify(list));
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -851,8 +874,10 @@ export function saveCorporateProfessionals(list: CorporateProfessional[]) {
 
 export function loadCorporateProjects(): CorporateProject[] {
   if (typeof window === "undefined") return INITIAL_CORPORATE_PROJECTS;
+  const email = getActiveCorporateEmail();
+  if (!email) return INITIAL_CORPORATE_PROJECTS;
   try {
-    const raw = localStorage.getItem(CORP_PROJECTS_KEY);
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_PROJECTS_KEY, email));
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
@@ -862,8 +887,10 @@ export function loadCorporateProjects(): CorporateProject[] {
 
 export function saveCorporateProjects(list: CorporateProject[]) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
-    localStorage.setItem(CORP_PROJECTS_KEY, JSON.stringify(list));
+    localStorage.setItem(getScopedCorporateKey(CORP_PROJECTS_KEY, email), JSON.stringify(list));
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -872,8 +899,10 @@ export function saveCorporateProjects(list: CorporateProject[]) {
 
 export function loadCorporateJobs(): CorporateJob[] {
   if (typeof window === "undefined") return INITIAL_CORPORATE_JOBS;
+  const email = getActiveCorporateEmail();
+  if (!email) return INITIAL_CORPORATE_JOBS;
   try {
-    const raw = localStorage.getItem(CORP_JOBS_KEY);
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_JOBS_KEY, email));
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
@@ -883,8 +912,10 @@ export function loadCorporateJobs(): CorporateJob[] {
 
 export function saveCorporateJobs(list: CorporateJob[]) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
-    localStorage.setItem(CORP_JOBS_KEY, JSON.stringify(list));
+    localStorage.setItem(getScopedCorporateKey(CORP_JOBS_KEY, email), JSON.stringify(list));
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -893,8 +924,10 @@ export function saveCorporateJobs(list: CorporateJob[]) {
 
 export function loadCorporatePlan(): string {
   if (typeof window === "undefined") return "basic";
+  const email = getActiveCorporateEmail();
+  if (!email) return "basic";
   try {
-    return localStorage.getItem(CORP_PLAN_KEY) || "basic";
+    return localStorage.getItem(getScopedCorporateKey(CORP_PLAN_KEY, email)) || "basic";
   } catch {
     return "basic";
   }
@@ -902,8 +935,10 @@ export function loadCorporatePlan(): string {
 
 export function saveCorporatePlan(planId: string) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
-    localStorage.setItem(CORP_PLAN_KEY, planId);
+    localStorage.setItem(getScopedCorporateKey(CORP_PLAN_KEY, email), planId);
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -971,8 +1006,10 @@ export function getPlanSpec(planId: string): SubscriptionPlanTier {
 
 export function loadSubscriptionState(): CorporateSubscriptionState {
   if (typeof window === "undefined") return DEFAULT_SUBSCRIPTION_STATE;
+  const email = getActiveCorporateEmail();
+  if (!email) return DEFAULT_SUBSCRIPTION_STATE;
   try {
-    const raw = localStorage.getItem(CORP_SUB_STATE_KEY);
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_SUB_STATE_KEY, email));
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<CorporateSubscriptionState>;
       return { ...DEFAULT_SUBSCRIPTION_STATE, ...parsed };
@@ -985,9 +1022,11 @@ export function loadSubscriptionState(): CorporateSubscriptionState {
 
 export function saveSubscriptionState(state: CorporateSubscriptionState) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
-    localStorage.setItem(CORP_SUB_STATE_KEY, JSON.stringify(state));
-    localStorage.setItem(CORP_PLAN_KEY, state.planId);
+    localStorage.setItem(getScopedCorporateKey(CORP_SUB_STATE_KEY, email), JSON.stringify(state));
+    localStorage.setItem(getScopedCorporateKey(CORP_PLAN_KEY, email), state.planId);
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -996,8 +1035,10 @@ export function saveSubscriptionState(state: CorporateSubscriptionState) {
 
 export function loadCorporateInvoices(): CorporateInvoice[] {
   if (typeof window === "undefined") return INITIAL_INVOICES;
+  const email = getActiveCorporateEmail();
+  if (!email) return INITIAL_INVOICES;
   try {
-    const raw = localStorage.getItem(CORP_INVOICES_KEY);
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_INVOICES_KEY, email));
     if (raw) return JSON.parse(raw);
   } catch {
     // ignore
@@ -1007,8 +1048,10 @@ export function loadCorporateInvoices(): CorporateInvoice[] {
 
 export function saveCorporateInvoices(invoices: CorporateInvoice[]) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
-    localStorage.setItem(CORP_INVOICES_KEY, JSON.stringify(invoices));
+    localStorage.setItem(getScopedCorporateKey(CORP_INVOICES_KEY, email), JSON.stringify(invoices));
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -1017,10 +1060,41 @@ export function saveCorporateInvoices(invoices: CorporateInvoice[]) {
 
 export function addCorporateInvoice(invoice: CorporateInvoice) {
   if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
   try {
     const current = loadCorporateInvoices();
     const updated = [invoice, ...current];
-    localStorage.setItem(CORP_INVOICES_KEY, JSON.stringify(updated));
+    localStorage.setItem(getScopedCorporateKey(CORP_INVOICES_KEY, email), JSON.stringify(updated));
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function initializeNewCorporateAccount(email: string): void {
+  if (typeof window === "undefined") return;
+  const normalized = email?.trim().toLowerCase();
+  if (!normalized) return;
+
+  try {
+    const jobsKey = getScopedCorporateKey(CORP_JOBS_KEY, normalized);
+    const projectsKey = getScopedCorporateKey(CORP_PROJECTS_KEY, normalized);
+    const planKey = getScopedCorporateKey(CORP_PLAN_KEY, normalized);
+    const subKey = getScopedCorporateKey(CORP_SUB_STATE_KEY, normalized);
+
+    if (localStorage.getItem(jobsKey) === null) {
+      localStorage.setItem(jobsKey, JSON.stringify([]));
+    }
+    if (localStorage.getItem(projectsKey) === null) {
+      localStorage.setItem(projectsKey, JSON.stringify([]));
+    }
+    if (localStorage.getItem(planKey) === null) {
+      localStorage.setItem(planKey, "basic");
+    }
+    if (localStorage.getItem(subKey) === null) {
+      localStorage.setItem(subKey, JSON.stringify(DEFAULT_SUBSCRIPTION_STATE));
+    }
     window.dispatchEvent(new Event("counselcore_corporate_updated"));
   } catch {
     // ignore
@@ -1029,9 +1103,11 @@ export function addCorporateInvoice(invoice: CorporateInvoice) {
 
 export function getCombinedActivePostCount(): number {
   const projects = loadCorporateProjects().filter(
-    (p) => p.status === "Active" || p.status === "Reviewing"
+    (p) => !p.isSeededDemo && (p.status === "Active" || p.status === "Reviewing")
   ).length;
-  const jobs = loadCorporateJobs().filter((j) => j.status === "Active").length;
+  const jobs = loadCorporateJobs().filter(
+    (j) => !j.isSeededDemo && j.status === "Active"
+  ).length;
   return projects + jobs;
 }
 

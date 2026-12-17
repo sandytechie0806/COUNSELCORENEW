@@ -109,7 +109,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
               title="Close Menu"
               aria-label="Close Menu"
               className={`w-8 h-8 text-white items-center justify-center pointer-events-auto shrink-0 cursor-pointer ${
-                isOpen ? "flex" : "flex lg:hidden"
+                isOpen ? "flex" : "hidden"
               }`}
             >
               <svg

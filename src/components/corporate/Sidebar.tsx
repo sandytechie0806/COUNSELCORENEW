@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { loadCorporateProfileLocally } from "@/lib/corporateValidation";
+import { clearSession } from "@/lib/mockStore";
 import {
   LayoutDashboard,
   UserSearch,
@@ -66,6 +67,7 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
 
   const handleLogout = () => {
     if (confirm("Are you sure you want to log out of the Corporate Portal?")) {
+      clearSession();
       router.push("/");
     }
   };
@@ -140,7 +142,7 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
               title="Close Menu"
               aria-label="Close Menu"
               className={`w-8 h-8 text-white items-center justify-center pointer-events-auto shrink-0 cursor-pointer ${
-                isOpen ? "flex" : "flex lg:hidden"
+                isOpen ? "flex" : "hidden"
               }`}
             >
               <svg
@@ -171,11 +173,6 @@ export default function CorporateSidebar({ isOpen, onToggle }: CorporateSidebarP
                   key={item.name}
                   href={item.href}
                   title={item.name}
-                  onClick={() => {
-                    if (typeof window !== "undefined" && window.innerWidth < 1024) {
-                      onToggle();
-                    }
-                  }}
                   className={`flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14.5px] font-medium transition-all duration-200 ${
                     !isOpen ? "lg:justify-center lg:px-0" : ""
                   } ${

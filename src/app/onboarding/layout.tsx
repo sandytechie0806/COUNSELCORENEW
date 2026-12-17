@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { getSession } from "@/lib/mockStore";
+import { getSession, isProfileComplete } from "@/lib/mockStore";
 import {
   OnboardingProfileSkeleton,
   OnboardingTermsSkeleton,
@@ -19,12 +19,23 @@ export default function OnboardingLayout({
 
   useEffect(() => {
     const session = getSession();
-    if (!session) {
+    if (!session || !session.user?.email) {
       router.replace("/select-role");
-    } else {
-      setIsChecking(false);
+      return;
     }
-  }, [router]);
+
+    if (session.user.role === "Corporate") {
+      router.replace("/corporate/dashboard");
+      return;
+    }
+
+    if (pathname?.startsWith("/onboarding/terms") && !isProfileComplete()) {
+      router.replace("/onboarding/profile");
+      return;
+    }
+
+    setIsChecking(false);
+  }, [pathname, router]);
 
   if (isChecking) {
     if (pathname?.startsWith("/onboarding/terms")) return <OnboardingTermsSkeleton />;

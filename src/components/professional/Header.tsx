@@ -7,7 +7,7 @@ import { Bell, HelpCircle, ChevronDown, User, LogOut } from "@/components/ui/Ico
 import { Logo } from "@/components/ui/Logo";
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSession, clearSession } from "@/lib/mockStore";
+import { getSession, clearSession, getUserProfile } from "@/lib/mockStore";
 import { isForcedSkeletonMode } from "@/lib/loading";
 
 interface HeaderProps {
@@ -45,17 +45,18 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
       professionalTitle = session.user.role || "";
     }
 
-    // 2. Check saved profile
+    // 2. Check saved profile (user-scoped via getUserProfile)
     try {
-      const saved = localStorage.getItem("counselcore_user_profile");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.fullName) fullName = parsed.fullName;
-        if (parsed.professionalTitle || parsed.role) {
-          professionalTitle = parsed.professionalTitle || parsed.role;
+      const parsed = getUserProfile();
+      if (parsed) {
+        if (typeof parsed.fullName === "string" && parsed.fullName) fullName = parsed.fullName;
+        if (typeof parsed.professionalTitle === "string" && parsed.professionalTitle) {
+          professionalTitle = parsed.professionalTitle;
+        } else if (typeof parsed.role === "string" && parsed.role) {
+          professionalTitle = parsed.role;
         }
-        if (parsed.email) email = parsed.email;
-        if (parsed.photoUrl) photoUrl = parsed.photoUrl;
+        if (typeof parsed.email === "string" && parsed.email) email = parsed.email;
+        if (typeof parsed.photoUrl === "string" && parsed.photoUrl) photoUrl = parsed.photoUrl;
       }
     } catch (e) {
       // ignore

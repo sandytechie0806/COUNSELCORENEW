@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import ProfessionalSidebar from "@/components/professional/Sidebar";
 import ProfessionalHeader from "@/components/professional/Header";
 import { isTermsAcceptedLocally, markTermsAcceptedLocally } from "@/lib/storage";
-import { getSession } from "@/lib/mockStore";
+import { getSession, isProfileComplete } from "@/lib/mockStore";
 import {
   ProfessionalDashboardSkeleton,
   ProfessionalJobsSkeleton,
@@ -42,20 +42,43 @@ export default function ProfessionalLayout({
   const [isCompliant, setIsCompliant] = useState(false);
   const [isCheckingCompliance, setIsCheckingCompliance] = useState(true);
 
-  // Initialize responsive sidebar: open on desktop (>=1024), closed on mobile (<1024)
+  // Sync responsive sidebar with (min-width: 1024px) breakpoint
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsSidebarOpen(window.innerWidth >= 1024);
-    }
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const handleViewportChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      setIsSidebarOpen(e.matches);
+    };
+    handleViewportChange(mediaQuery);
+    mediaQuery.addEventListener("change", handleViewportChange);
+    return () => mediaQuery.removeEventListener("change", handleViewportChange);
   }, []);
+
+  // Close mobile drawer after route navigation
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setIsSidebarOpen(false);
+    }
+  }, [pathname]);
 
   // Verify session and terms compliance before allowing access to Dashboard
   useEffect(() => {
     async function verifyCompliance() {
-      // 0. Verify authenticated session
+      // 0. Verify authenticated session and authoritative role
       const session = getSession();
-      if (!session) {
+      if (!session || !session.user?.email) {
         router.replace("/select-role");
+        return;
+      }
+
+      if (session.user.role === "Corporate") {
+        router.replace("/corporate/dashboard");
+        return;
+      }
+
+      // 0b. Verify profile onboarding is completed before dashboard access
+      if (!isProfileComplete()) {
+        router.replace("/onboarding/profile");
         return;
       }
 
@@ -102,7 +125,7 @@ export default function ProfessionalLayout({
       {/* Collapsible Sidebar */}
       <ProfessionalSidebar
         isOpen={isSidebarOpen}
-        onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
+        onToggle={() => setIsSidebarOpen((prev) => !prev)}
       />
 
       {/* Main Content Area: dynamically expands when sidebar is closed */}

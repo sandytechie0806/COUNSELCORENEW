@@ -5,8 +5,12 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import CorporateSidebar from "@/components/corporate/Sidebar";
 import CorporateHeader from "@/components/corporate/Header";
-import { isCorporateTermsAcceptedLocally } from "@/lib/corporateValidation";
-import { getSession } from "@/lib/mockStore";
+import {
+  isCorporateTermsAcceptedLocally,
+  loadCorporateProfileLocally,
+  validateCorporateProfile,
+} from "@/lib/corporateValidation";
+import { getSession, isProfileComplete, isTermsAccepted } from "@/lib/mockStore";
 import {
   CorporateDashboardSkeleton,
   CorporateSearchSkeleton,
@@ -45,23 +49,79 @@ export default function CorporateLayout({
     pathname?.startsWith("/corporate/onboarding") ||
     pathname?.startsWith("/corporate/terms");
 
-  // Open on desktop (>=1024), closed on mobile (<1024) — matches ProfessionalLayout
+  // Sync responsive sidebar with (min-width: 1024px) breakpoint
   useEffect(() => {
-    if (typeof window !== "undefined") {
-      setIsSidebarOpen(window.innerWidth >= 1024);
-    }
+    if (typeof window === "undefined") return;
+    const mediaQuery = window.matchMedia("(min-width: 1024px)");
+    const handleViewportChange = (e: MediaQueryListEvent | MediaQueryList) => {
+      setIsSidebarOpen(e.matches);
+    };
+    handleViewportChange(mediaQuery);
+    mediaQuery.addEventListener("change", handleViewportChange);
+    return () => mediaQuery.removeEventListener("change", handleViewportChange);
   }, []);
+
+  // Close mobile drawer after route navigation
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      setIsSidebarOpen(false);
+    }
+  }, [pathname]);
+
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    if (typeof window === "undefined" || !isSidebarOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && window.innerWidth < 1024) {
+        setIsSidebarOpen(false);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isSidebarOpen]);
 
   useEffect(() => {
     const session = getSession();
-    if (!session) {
+    if (!session || !session.user?.email) {
       setIsCompliant(false);
       setIsCheckingTerms(false);
       router.replace("/select-role");
       return;
     }
 
-    if (isOnboardingOrTerms) {
+    // Authoritative role guard: block non-Corporate users from Corporate routes
+    if (session.user.role !== "Corporate") {
+      setIsCompliant(false);
+      setIsCheckingTerms(false);
+      if (!isProfileComplete()) {
+        router.replace("/onboarding/profile");
+      } else if (!isTermsAccepted()) {
+        router.replace("/onboarding/terms");
+      } else {
+        router.replace("/professional/dashboard");
+      }
+      return;
+    }
+
+    const corpProfile = loadCorporateProfileLocally();
+    const corpValid = corpProfile
+      ? validateCorporateProfile(corpProfile).isValid
+      : false;
+
+    if (pathname?.startsWith("/corporate/onboarding")) {
+      setIsCheckingTerms(false);
+      setIsCompliant(true);
+      return;
+    }
+
+    if (!corpValid) {
+      setIsCompliant(false);
+      setIsCheckingTerms(false);
+      router.replace("/corporate/onboarding");
+      return;
+    }
+
+    if (pathname?.startsWith("/corporate/terms")) {
       setIsCheckingTerms(false);
       setIsCompliant(true);
       return;
@@ -91,14 +151,14 @@ export default function CorporateLayout({
       {/* Collapsible Sidebar */}
       <CorporateSidebar
         isOpen={isSidebarOpen}
-        onToggle={() => setIsSidebarOpen(!isSidebarOpen)}
+        onToggle={() => setIsSidebarOpen((prev) => !prev)}
       />
 
       {/* Main Content Area */}
       <div className="flex-1 h-full overflow-y-auto flex flex-col min-w-0">
         <CorporateHeader
           isSidebarOpen={isSidebarOpen}
-          onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
+          onToggleSidebar={() => setIsSidebarOpen((prev) => !prev)}
         />
         <main className="flex-1 p-3.5 sm:p-5 lg:p-6 w-full pb-6 sm:pb-8">
           {isCheckingTerms ? renderCorporateRouteSkeleton(pathname) : children}

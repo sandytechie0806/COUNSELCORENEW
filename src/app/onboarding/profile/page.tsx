@@ -343,6 +343,12 @@ export default function OnboardingProfilePage() {
 
         // Clear previous terms acceptance so user must review and accept on the Terms page
         if (typeof window !== "undefined") {
+          const emailKey = cleanedData.email?.trim().toLowerCase();
+          if (emailKey) {
+            localStorage.removeItem(`counselcore_terms_accepted:${emailKey}`);
+            localStorage.removeItem(`counselcore_terms_version:${emailKey}`);
+            localStorage.removeItem(`counselcore_terms_accepted_version:${emailKey}`);
+          }
           localStorage.removeItem("counselcore_terms_accepted");
           localStorage.removeItem("counselcore_terms_version");
         }
@@ -357,6 +363,12 @@ export default function OnboardingProfilePage() {
         safeSaveProfileLocally(cleanedData);
         window.dispatchEvent(new Event("counselcore_profile_updated"));
         if (typeof window !== "undefined") {
+          const emailKey = cleanedData.email?.trim().toLowerCase();
+          if (emailKey) {
+            localStorage.removeItem(`counselcore_terms_accepted:${emailKey}`);
+            localStorage.removeItem(`counselcore_terms_version:${emailKey}`);
+            localStorage.removeItem(`counselcore_terms_accepted_version:${emailKey}`);
+          }
           localStorage.removeItem("counselcore_terms_accepted");
           localStorage.removeItem("counselcore_terms_version");
         }

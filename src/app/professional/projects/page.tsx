@@ -271,12 +271,13 @@ export default function ProfessionalProjectsPage() {
               >
                 <option value="">All Practice Areas</option>
                 <option value="Corporate Law">Corporate Law</option>
-                <option value="Direct Tax">Direct Tax</option>
-                <option value="GST & Indirect Taxes">GST & Indirect Taxes</option>
-                <option value="Statutory Audit">Statutory Audit</option>
-                <option value="Secretarial & ROC">Secretarial & ROC</option>
-                <option value="SEBI & Capital Markets">SEBI & Capital Markets</option>
+                <option value="Contracts">Contracts</option>
+                <option value="GST & Tax">GST & Tax</option>
+                <option value="Audit & Tax">Audit & Tax</option>
+                <option value="ROC & Secretarial">ROC & Secretarial</option>
+                <option value="Compliance">Compliance</option>
                 <option value="Intellectual Property">Intellectual Property</option>
+                <option value="Labour Law">Labour Law</option>
               </select>
 
               {(searchQuery || selectedPracticeArea) && (

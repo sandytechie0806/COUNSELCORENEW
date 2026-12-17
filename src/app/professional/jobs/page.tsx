@@ -51,19 +51,16 @@ import ActionButton from "@/components/ui/ActionButton";
 
 const PRACTICE_AREAS = [
   "Corporate Law",
-  "Commercial Contracts",
-  "Direct Taxation",
-  "GST & Indirect Taxes",
-  "Statutory Audit",
-  "Secretarial & Compliance",
-  "SEBI Regulations",
-  "NCLT & Insolvency",
+  "Contracts",
+  "GST & Tax",
+  "Audit & Assurance",
+  "ROC & Secretarial",
+  "Compliance",
   "Intellectual Property",
-  "Labour & Employment",
-  "Banking & Finance",
+  "Labour Law",
 ];
 
-const WORK_MODES = ["Remote", "Hybrid", "On-site"];
+const WORK_MODES = ["Remote", "Hybrid", "Onsite"];
 const EMPLOYMENT_TYPES = ["Full-time", "Part-time", "Contract", "Retainer"];
 const EXPERIENCE_LEVELS = [
   { label: "< 3 years", value: "0-3" },

@@ -161,7 +161,9 @@ export function getJobById(id: string): Job | undefined {
 }
 
 export function getSavedJobIds(): string[] {
-  return safeGetItem<string[]>(STORAGE_KEYS.SAVED_JOBS, []);
+  const email = getActiveSessionEmail();
+  if (!email) return [];
+  return safeGetItem<string[]>(getScopedKey(STORAGE_KEYS.SAVED_JOBS, email), []);
 }
 
 export function isJobSaved(id: string): boolean {
@@ -169,6 +171,8 @@ export function isJobSaved(id: string): boolean {
 }
 
 export function toggleSaveJob(id: string): boolean {
+  const email = getActiveSessionEmail();
+  if (!email) return false;
   const saved = getSavedJobIds();
   let updated: string[];
   let isNowSaved = false;
@@ -178,7 +182,7 @@ export function toggleSaveJob(id: string): boolean {
     updated = [...saved, id];
     isNowSaved = true;
   }
-  safeSetItem(STORAGE_KEYS.SAVED_JOBS, updated);
+  safeSetItem(getScopedKey(STORAGE_KEYS.SAVED_JOBS, email), updated);
   return isNowSaved;
 }
 
@@ -193,7 +197,9 @@ export function getProjectById(id: string): Project | undefined {
 }
 
 export function getSavedProjectIds(): string[] {
-  return safeGetItem<string[]>(STORAGE_KEYS.SAVED_PROJECTS, []);
+  const email = getActiveSessionEmail();
+  if (!email) return [];
+  return safeGetItem<string[]>(getScopedKey(STORAGE_KEYS.SAVED_PROJECTS, email), []);
 }
 
 export function isProjectSaved(id: string): boolean {
@@ -201,6 +207,8 @@ export function isProjectSaved(id: string): boolean {
 }
 
 export function toggleSaveProject(id: string): boolean {
+  const email = getActiveSessionEmail();
+  if (!email) return false;
   const saved = getSavedProjectIds();
   let updated: string[];
   let isNowSaved = false;
@@ -210,24 +218,29 @@ export function toggleSaveProject(id: string): boolean {
     updated = [...saved, id];
     isNowSaved = true;
   }
-  safeSetItem(STORAGE_KEYS.SAVED_PROJECTS, updated);
+  safeSetItem(getScopedKey(STORAGE_KEYS.SAVED_PROJECTS, email), updated);
   return isNowSaved;
 }
 
 // ======================== APPLICATIONS ========================
 
 export function getApplications(): Application[] {
-  return safeGetItem<Application[]>(STORAGE_KEYS.APPLICATIONS, MOCK_APPLICATIONS);
+  const email = getActiveSessionEmail();
+  if (!email) return MOCK_APPLICATIONS;
+  return safeGetItem<Application[]>(getScopedKey(STORAGE_KEYS.APPLICATIONS, email), MOCK_APPLICATIONS);
 }
 
 export function addApplication(app: Omit<Application, "id">): Application {
+  const email = getActiveSessionEmail();
   const apps = getApplications();
   const newApp: Application = {
     ...app,
     id: `APP-${Date.now().toString().slice(-4)}`,
   };
   const updated = [newApp, ...apps];
-  safeSetItem(STORAGE_KEYS.APPLICATIONS, updated);
+  if (email) {
+    safeSetItem(getScopedKey(STORAGE_KEYS.APPLICATIONS, email), updated);
+  }
   return newApp;
 }
 
@@ -240,25 +253,36 @@ export function hasAppliedTo(listingId: string): boolean {
 }
 
 export function removeApplication(id: string): void {
+  const email = getActiveSessionEmail();
+  if (!email) return;
   const apps = getApplications().filter((a) => a.id !== id);
-  safeSetItem(STORAGE_KEYS.APPLICATIONS, apps);
+  safeSetItem(getScopedKey(STORAGE_KEYS.APPLICATIONS, email), apps);
 }
 
 // ======================== ACTIVE ENGAGEMENTS ========================
 
 export function getActiveEngagements(): ActiveEngagement[] {
-  return safeGetItem<ActiveEngagement[]>(STORAGE_KEYS.ACTIVE_ENGAGEMENTS, MOCK_ACTIVE_ENGAGEMENTS);
+  const email = getActiveSessionEmail();
+  if (!email) return MOCK_ACTIVE_ENGAGEMENTS;
+  return safeGetItem<ActiveEngagement[]>(
+    getScopedKey(STORAGE_KEYS.ACTIVE_ENGAGEMENTS, email),
+    MOCK_ACTIVE_ENGAGEMENTS
+  );
 }
 
 // ======================== TRANSACTIONS & SETTLEMENT ========================
 
 export function getTransactions(): Transaction[] {
-  return safeGetItem<Transaction[]>(STORAGE_KEYS.TRANSACTIONS, MOCK_TRANSACTIONS);
+  const email = getActiveSessionEmail();
+  if (!email) return MOCK_TRANSACTIONS;
+  return safeGetItem<Transaction[]>(getScopedKey(STORAGE_KEYS.TRANSACTIONS, email), MOCK_TRANSACTIONS);
 }
 
 export function addTransaction(txn: Transaction): void {
+  const email = getActiveSessionEmail();
+  if (!email) return;
   const current = getTransactions();
-  safeSetItem(STORAGE_KEYS.TRANSACTIONS, [txn, ...current]);
+  safeSetItem(getScopedKey(STORAGE_KEYS.TRANSACTIONS, email), [txn, ...current]);
 }
 
 export function getBillingSummary() {
@@ -317,8 +341,11 @@ export function requestPayout(amount: number): boolean {
 // ======================== BANK DETAILS ========================
 
 export function getBankDetails(): BankDetails {
+  const email = getActiveSessionEmail();
   const profile = getUserProfile();
-  const storedBank = safeGetItem<BankDetails>(STORAGE_KEYS.BANK_DETAILS, DEFAULT_BANK_DETAILS);
+  const storedBank = email
+    ? safeGetItem<BankDetails>(getScopedKey(STORAGE_KEYS.BANK_DETAILS, email), DEFAULT_BANK_DETAILS)
+    : DEFAULT_BANK_DETAILS;
   const profileName = typeof profile?.fullName === "string" ? profile.fullName : "";
   return {
     ...storedBank,
@@ -327,7 +354,9 @@ export function getBankDetails(): BankDetails {
 }
 
 export function saveBankDetails(details: BankDetails): void {
-  safeSetItem(STORAGE_KEYS.BANK_DETAILS, details);
+  const email = getActiveSessionEmail();
+  if (!email) return;
+  safeSetItem(getScopedKey(STORAGE_KEYS.BANK_DETAILS, email), details);
 }
 
 // ======================== USER PROFILE & TERMS ========================

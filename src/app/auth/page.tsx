@@ -29,6 +29,7 @@ import {
   validateCorporateProfile,
   isCorporateTermsAcceptedLocally,
 } from "@/lib/corporateValidation";
+import { initializeNewCorporateAccount } from "@/lib/corporateData";
 import { useAsyncAction } from "@/hooks/useLoading";
 import { AuthPageSkeleton } from "@/components/ui/skeleton";
 import ActionButton from "@/components/ui/ActionButton";
@@ -172,6 +173,7 @@ function AuthContent() {
         });
 
         if (isCorporate) {
+          initializeNewCorporateAccount(newUser.email);
           showToast(
             "Account created successfully! Let's set up your corporate profile.",
             "success"
@@ -201,11 +203,8 @@ function AuthContent() {
           return;
         }
 
-        const resolvedRole = searchParams.get("role")
-          ? roleParam
-          : user.role === "Corporate"
-          ? "Corporate"
-          : "Professional";
+        const resolvedRole =
+          user.role === "Corporate" ? "Corporate" : "Professional";
 
         setSession({
           user,
