@@ -78,6 +78,25 @@ export default function CorporateJobsPage() {
   const isSearchLoading = useLoadingOnChange([searchQuery], FILTER_LOAD_MS, 250);
   const { run: runPublishDraft, pending: isPublishingDraft } = useAsyncAction(
     async (id: string) => {
+      const targetJob = jobs.find((j) => j.id === id);
+      if (!targetJob) {
+        setPublishingJobId(null);
+        return;
+      }
+
+      if (targetJob.status !== "Active") {
+        const check = canPostJobOrProject("job");
+        if (!check.allowed) {
+          setPublishingJobId(null);
+          showToast(
+            check.reason || "Upgrade your plan to post more jobs.",
+            "error"
+          );
+          router.push("/corporate/subscriptions");
+          return;
+        }
+      }
+
       const updated = jobs.map((j) =>
         j.id === id
           ? {
@@ -95,6 +114,17 @@ export default function CorporateJobsPage() {
   );
 
   const handleCreateJob = (newJob: CorporateJob) => {
+    if (newJob.status === "Active") {
+      const check = canPostJobOrProject("job");
+      if (!check.allowed) {
+        showToast(
+          check.reason || "Upgrade your plan to post more jobs.",
+          "error"
+        );
+        router.push("/corporate/subscriptions");
+        return;
+      }
+    }
     const updated = [newJob, ...jobs];
     setJobs(updated);
     saveCorporateJobs(updated);
@@ -102,6 +132,18 @@ export default function CorporateJobsPage() {
   };
 
   const handleUpdateJob = (updatedJob: CorporateJob) => {
+    const existingJob = jobs.find((j) => j.id === updatedJob.id);
+    if (updatedJob.status === "Active" && existingJob?.status !== "Active") {
+      const check = canPostJobOrProject("job");
+      if (!check.allowed) {
+        showToast(
+          check.reason || "Upgrade your plan to post more jobs.",
+          "error"
+        );
+        router.push("/corporate/subscriptions");
+        return;
+      }
+    }
     const updated = jobs.map((j) => (j.id === updatedJob.id ? updatedJob : j));
     setJobs(updated);
     saveCorporateJobs(updated);

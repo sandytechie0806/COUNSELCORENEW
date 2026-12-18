@@ -35,6 +35,19 @@ export interface CorporateProfessional {
   education: string;
   shortlisted: boolean;
   shortlistStatus: ShortlistStatus;
+  mobile?: string;
+  email?: string;
+  resumeName?: string;
+  resumeUrl?: string;
+  contactVisibilityDisabled?: boolean;
+}
+
+export interface ProjectMilestone {
+  id: string;
+  title: string;
+  deliverables: string;
+  targetDate: string;
+  budgetAllocation?: number;
 }
 
 export interface ProjectProposal {
@@ -61,6 +74,7 @@ export interface CorporateProject {
   unreadProposals: number;
   proposals: ProjectProposal[];
   isSeededDemo?: boolean;
+  milestones?: ProjectMilestone[];
 }
 
 export interface CorporateJob {
@@ -748,6 +762,8 @@ export interface CorporateSubscriptionState {
   usedContactCredits: number;
   usedApplications: number;
   customConfig?: EnterpriseCustomConfig;
+  monthlyRenewalAt?: string;
+  extraListingSlots?: number;
 }
 
 export const DEFAULT_SUBSCRIPTION_STATE: CorporateSubscriptionState = {
@@ -1121,10 +1137,11 @@ export function canPostJobOrProject(type: "job" | "project"): {
   const state = loadSubscriptionState();
   const spec = getPlanSpec(state.planId);
   const currentCount = getCombinedActivePostCount();
-  const effectiveLimit =
+  const baseLimit =
     state.planId === "enterprise" && state.customConfig
       ? state.customConfig.activePostLimit
       : spec.activePostLimit;
+  const effectiveLimit = baseLimit + (state.extraListingSlots || 0);
 
   if (type === "project" && !spec.projectPostingAllowed) {
     return {
@@ -1154,29 +1171,872 @@ export function canPostJobOrProject(type: "job" | "project"): {
   };
 }
 
+// ============================================================================
+// CENTRALIZED CORPORATE CREDIT ENGINE & ADD-ONS (Integer Tenths: 1 credit = 10)
+// ============================================================================
+
+export const CREDIT_UNIT_SCALE = 10;
+
+export const CREDIT_COSTS_TENTHS = {
+  mobile_unlock: 8, // 0.8 credits
+  email_unlock: 9, // 0.9 credits
+  resume_download: 35, // 3.5 credits
+} as const;
+
+export interface CreditPackOption {
+  id: string;
+  credits: number;
+  priceInr: number;
+  label: string;
+}
+
+export const CREDIT_PACK_OPTIONS: CreditPackOption[] = [
+  { id: "pack_25", credits: 25, priceInr: 299, label: "25 Credits" },
+  { id: "pack_50", credits: 50, priceInr: 499, label: "50 Credits" },
+  { id: "pack_100", credits: 100, priceInr: 899, label: "100 Credits" },
+  { id: "pack_250", credits: 250, priceInr: 1999, label: "250 Credits" },
+  { id: "pack_500", credits: 500, priceInr: 3499, label: "500 Credits" },
+];
+
+export interface PaidAddonOption {
+  id:
+    | "extra_listing_slot"
+    | "featured_job"
+    | "featured_project"
+    | "candidate_verification"
+    | "employer_verification"
+    | "premium_matching";
+  name: string;
+  priceInr: number;
+  billingUnit: string;
+  description: string;
+  targetType: "none" | "job" | "project" | "candidate" | "requirement";
+}
+
+export const ADDITIONAL_PAID_ADDONS: PaidAddonOption[] = [
+  {
+    id: "extra_listing_slot",
+    name: "Extra active listing slot",
+    priceInr: 499,
+    billingUnit: "Per listing",
+    description: "Adds +1 active listing slot to your shared quota without changing your plan.",
+    targetType: "none",
+  },
+  {
+    id: "featured_job",
+    name: "Featured job listing",
+    priceInr: 399,
+    billingUnit: "Per listing",
+    description: "Highlights a selected job opening in discovery results.",
+    targetType: "job",
+  },
+  {
+    id: "featured_project",
+    name: "Featured project listing",
+    priceInr: 499,
+    billingUnit: "Per project",
+    description: "Highlights a selected legal project in discovery results.",
+    targetType: "project",
+  },
+  {
+    id: "candidate_verification",
+    name: "Candidate verification",
+    priceInr: 999,
+    billingUnit: "Per candidate",
+    description: "Requests credential verification review for a candidate (demo selection only).",
+    targetType: "candidate",
+  },
+  {
+    id: "employer_verification",
+    name: "Employer verification",
+    priceInr: 999,
+    billingUnit: "Per employer",
+    description: "Requests employer KYC/compliance review (demo selection only).",
+    targetType: "none",
+  },
+  {
+    id: "premium_matching",
+    name: "Premium candidate matching",
+    priceInr: 999,
+    billingUnit: "Per requirement",
+    description: "Requests curated matching for a selected job or project requirement.",
+    targetType: "requirement",
+  },
+];
+
+export interface PurchasedCreditPack {
+  id: string;
+  packId: string;
+  credits: number;
+  totalUnits: number;
+  remainingUnits: number;
+  priceInr: number;
+  purchasedAt: string;
+  expiresAt: string;
+  status: "Active" | "Expired" | "Exhausted";
+}
+
+export type CreditActionType =
+  | "mobile_unlock"
+  | "email_unlock"
+  | "resume_download"
+  | "pack_purchase"
+  | "addon_purchase";
+
+export interface CreditLedgerEntry {
+  id: string;
+  employerEmail: string;
+  candidateId?: string;
+  actionType: CreditActionType;
+  creditsDeltaTenths: number;
+  creditsDisplay: string;
+  timestamp: string;
+  referenceId: string;
+  status: "Completed" | "Failed" | "Expired";
+  expiresAt?: string;
+  note?: string;
+}
+
+export interface ContactUnlockRecord {
+  candidateId: string;
+  contactType: "mobile" | "email";
+  unlockedAt: string;
+  visibleUntil: string;
+  initialCharged: boolean;
+  lastLedgerId: string;
+}
+
+export interface ResumeDownloadRequest {
+  id: string;
+  candidateId: string;
+  employerEmail: string;
+  createdAt: string;
+  expiresAt: string;
+  usedAt?: string;
+  status: "Active" | "Used" | "Expired";
+  resumeName: string;
+}
+
+export interface AddonDemoPurchase {
+  id: string;
+  addonId: PaidAddonOption["id"];
+  name: string;
+  priceInr: number;
+  billingUnit: string;
+  targetType?: string;
+  targetId?: string;
+  targetLabel?: string;
+  purchasedAt: string;
+  status: "Completed (Demo)";
+}
+
+const CORP_CREDIT_PACKS_KEY = "counselcore_corp_credit_packs_v1";
+const CORP_CREDIT_LEDGER_KEY = "counselcore_corp_credit_ledger_v1";
+const CORP_CONTACT_UNLOCKS_KEY = "counselcore_corp_contact_unlocks_v1";
+const CORP_RESUME_REQUESTS_KEY = "counselcore_corp_resume_requests_v1";
+const CORP_ADDON_PURCHASES_KEY = "counselcore_corp_addon_purchases_v1";
+
+export function formatCredits(tenths: number): string {
+  return (Math.max(0, tenths) / CREDIT_UNIT_SCALE).toFixed(1);
+}
+
+function getNextMonthlyRenewalIso(fromDate = new Date()): string {
+  const next = new Date(fromDate);
+  next.setMonth(next.getMonth() + 1);
+  return next.toISOString();
+}
+
+function syncMonthlyRenewalIfDue(state: CorporateSubscriptionState): CorporateSubscriptionState {
+  if (typeof window === "undefined") return state;
+  const now = Date.now();
+  const baseStart = state.activatedAt ? new Date(state.activatedAt) : new Date();
+  const renewalAt = state.monthlyRenewalAt
+    ? new Date(state.monthlyRenewalAt)
+    : new Date(getNextMonthlyRenewalIso(baseStart));
+
+  if (Number.isFinite(renewalAt.getTime()) && now >= renewalAt.getTime()) {
+    const updated: CorporateSubscriptionState = {
+      ...state,
+      usedContactCredits: 0,
+      monthlyRenewalAt: getNextMonthlyRenewalIso(new Date(now)),
+    };
+    saveSubscriptionState(updated);
+    return updated;
+  }
+  return state;
+}
+
+export function loadPurchasedCreditPacks(): PurchasedCreditPack[] {
+  if (typeof window === "undefined") return [];
+  const email = getActiveCorporateEmail();
+  if (!email) return [];
+  try {
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_CREDIT_PACKS_KEY, email));
+    if (!raw) return [];
+    const parsed = JSON.parse(raw) as PurchasedCreditPack[];
+    const now = Date.now();
+    return parsed.map((p) => {
+      const expired = new Date(p.expiresAt).getTime() <= now;
+      return {
+        ...p,
+        status: expired ? "Expired" : p.remainingUnits <= 0 ? "Exhausted" : "Active",
+      };
+    });
+  } catch {
+    return [];
+  }
+}
+
+function savePurchasedCreditPacks(packs: PurchasedCreditPack[]): void {
+  if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
+  try {
+    localStorage.setItem(getScopedCorporateKey(CORP_CREDIT_PACKS_KEY, email), JSON.stringify(packs));
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadCreditLedger(): CreditLedgerEntry[] {
+  if (typeof window === "undefined") return [];
+  const email = getActiveCorporateEmail();
+  if (!email) return [];
+  try {
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_CREDIT_LEDGER_KEY, email));
+    return raw ? (JSON.parse(raw) as CreditLedgerEntry[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function appendCreditLedger(entry: CreditLedgerEntry): void {
+  if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
+  try {
+    const current = loadCreditLedger();
+    localStorage.setItem(
+      getScopedCorporateKey(CORP_CREDIT_LEDGER_KEY, email),
+      JSON.stringify([entry, ...current])
+    );
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadAddonPurchases(): AddonDemoPurchase[] {
+  if (typeof window === "undefined") return [];
+  const email = getActiveCorporateEmail();
+  if (!email) return [];
+  try {
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_ADDON_PURCHASES_KEY, email));
+    return raw ? (JSON.parse(raw) as AddonDemoPurchase[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export interface CreditSummary {
+  planId: SubscriptionPlanId;
+  planName: string;
+  monthlyTotalTenths: number;
+  monthlyUsedTenths: number;
+  monthlyRemainingTenths: number;
+  purchasedTotalTenths: number;
+  purchasedRemainingTenths: number;
+  expiredPurchasedTenths: number;
+  totalAvailableTenths: number;
+  nextRenewalAt: string;
+}
+
+export function getCreditSummary(): CreditSummary {
+  const rawState = loadSubscriptionState();
+  const state = syncMonthlyRenewalIfDue(rawState);
+  const spec = getPlanSpec(state.planId);
+  const monthlyCredits =
+    state.planId === "enterprise" && state.customConfig
+      ? state.customConfig.contactCreditsPerMonth
+      : spec.contactCreditsPerMonth;
+
+  const monthlyTotalTenths = Math.round(monthlyCredits * CREDIT_UNIT_SCALE);
+  const legacyExtraTenths = Math.round((state.extraContactCredits || 0) * CREDIT_UNIT_SCALE);
+  const totalUsedTenths = Math.round((state.usedContactCredits || 0) * CREDIT_UNIT_SCALE);
+
+  const monthlyUsedTenths = Math.min(monthlyTotalTenths, totalUsedTenths);
+  const monthlyRemainingTenths = Math.max(0, monthlyTotalTenths - monthlyUsedTenths);
+  const overflowUsedIntoLegacy = Math.max(0, totalUsedTenths - monthlyTotalTenths);
+  const legacyExtraRemaining = Math.max(0, legacyExtraTenths - overflowUsedIntoLegacy);
+
+  const packs = loadPurchasedCreditPacks();
+  const now = Date.now();
+  let purchasedTotalTenths = legacyExtraTenths;
+  let purchasedRemainingTenths = legacyExtraRemaining;
+  let expiredPurchasedTenths = 0;
+
+  for (const pack of packs) {
+    purchasedTotalTenths += pack.totalUnits;
+    if (new Date(pack.expiresAt).getTime() <= now) {
+      expiredPurchasedTenths += pack.remainingUnits;
+    } else {
+      purchasedRemainingTenths += pack.remainingUnits;
+    }
+  }
+
+  return {
+    planId: state.planId,
+    planName: spec.name,
+    monthlyTotalTenths,
+    monthlyUsedTenths,
+    monthlyRemainingTenths,
+    purchasedTotalTenths,
+    purchasedRemainingTenths,
+    expiredPurchasedTenths,
+    totalAvailableTenths: monthlyRemainingTenths + purchasedRemainingTenths,
+    nextRenewalAt:
+      state.monthlyRenewalAt ||
+      getNextMonthlyRenewalIso(state.activatedAt ? new Date(state.activatedAt) : new Date()),
+  };
+}
+
+/**
+ * Deducts tenths using demo allocation order:
+ * 1) Monthly subscription credits first (no rollover)
+ * 2) Legacy extraContactCredits (if any from pre-pack state)
+ * 3) Earliest-expiring valid purchased credit packs (12-month validity)
+ */
+function deductCreditUnits(
+  costTenths: number,
+  actionType: Exclude<CreditActionType, "pack_purchase" | "addon_purchase">,
+  referenceId: string,
+  candidateId?: string,
+  note?: string
+): { ok: boolean; ledgerId?: string; error?: string } {
+  const email = getActiveCorporateEmail();
+  if (!email) return { ok: false, error: "No active corporate session." };
+
+  const summary = getCreditSummary();
+  if (summary.totalAvailableTenths < costTenths) {
+    return {
+      ok: false,
+      error: `Insufficient credits. This action requires ${formatCredits(
+        costTenths
+      )} credits, but you have ${formatCredits(summary.totalAvailableTenths)} available.`,
+    };
+  }
+
+  const state = syncMonthlyRenewalIfDue(loadSubscriptionState());
+  const legacyExtraTenths = Math.round((state.extraContactCredits || 0) * CREDIT_UNIT_SCALE);
+  const currentUsedTenths = Math.round((state.usedContactCredits || 0) * CREDIT_UNIT_SCALE);
+  const monthlyAndLegacyCap = summary.monthlyTotalTenths + legacyExtraTenths;
+  const availableInMonthlyAndLegacy = Math.max(0, monthlyAndLegacyCap - currentUsedTenths);
+
+  let remainingToDeduct = costTenths;
+  const deductFromMonthlyOrLegacy = Math.min(availableInMonthlyAndLegacy, remainingToDeduct);
+  remainingToDeduct -= deductFromMonthlyOrLegacy;
+
+  if (deductFromMonthlyOrLegacy > 0) {
+    const nextUsedTenths = currentUsedTenths + deductFromMonthlyOrLegacy;
+    saveSubscriptionState({
+      ...state,
+      usedContactCredits: nextUsedTenths / CREDIT_UNIT_SCALE,
+    });
+  }
+
+  if (remainingToDeduct > 0) {
+    const packs = loadPurchasedCreditPacks();
+    const now = Date.now();
+    // Sort active non-expired packs by earliest expiry first
+    const validIndices = packs
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p }) => new Date(p.expiresAt).getTime() > now && p.remainingUnits > 0)
+      .sort((a, b) => new Date(a.p.expiresAt).getTime() - new Date(b.p.expiresAt).getTime());
+
+    for (const { idx } of validIndices) {
+      if (remainingToDeduct <= 0) break;
+      const take = Math.min(packs[idx].remainingUnits, remainingToDeduct);
+      packs[idx] = {
+        ...packs[idx],
+        remainingUnits: packs[idx].remainingUnits - take,
+        status: packs[idx].remainingUnits - take <= 0 ? "Exhausted" : "Active",
+      };
+      remainingToDeduct -= take;
+    }
+    savePurchasedCreditPacks(packs);
+  }
+
+  const ledgerId = `CRD-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  appendCreditLedger({
+    id: ledgerId,
+    employerEmail: email,
+    candidateId,
+    actionType,
+    creditsDeltaTenths: -costTenths,
+    creditsDisplay: `-${formatCredits(costTenths)}`,
+    timestamp: new Date().toISOString(),
+    referenceId,
+    status: "Completed",
+    note,
+  });
+
+  return { ok: true, ledgerId };
+}
+
+export function purchaseCreditPackDemo(packId: string): {
+  success: boolean;
+  pack?: PurchasedCreditPack;
+  message: string;
+} {
+  const email = getActiveCorporateEmail();
+  if (!email) return { success: false, message: "No active corporate session." };
+
+  const spec = CREDIT_PACK_OPTIONS.find((p) => p.id === packId);
+  if (!spec) return { success: false, message: "Invalid credit pack selected." };
+
+  const now = new Date();
+  const expires = new Date(now);
+  expires.setMonth(expires.getMonth() + 12);
+
+  const newPack: PurchasedCreditPack = {
+    id: `PCK-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+    packId: spec.id,
+    credits: spec.credits,
+    totalUnits: spec.credits * CREDIT_UNIT_SCALE,
+    remainingUnits: spec.credits * CREDIT_UNIT_SCALE,
+    priceInr: spec.priceInr,
+    purchasedAt: now.toISOString(),
+    expiresAt: expires.toISOString(),
+    status: "Active",
+  };
+
+  const existing = loadPurchasedCreditPacks();
+  savePurchasedCreditPacks([newPack, ...existing]);
+
+  appendCreditLedger({
+    id: `CRD-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+    employerEmail: email,
+    actionType: "pack_purchase",
+    creditsDeltaTenths: newPack.totalUnits,
+    creditsDisplay: `+${spec.credits.toFixed(1)}`,
+    timestamp: now.toISOString(),
+    referenceId: newPack.id,
+    status: "Completed",
+    expiresAt: newPack.expiresAt,
+    note: `DEMO Purchase: ${spec.label} (₹${spec.priceInr.toLocaleString("en-IN")})`,
+  });
+
+  return {
+    success: true,
+    pack: newPack,
+    message: `Demo purchase recorded: +${spec.credits} credits valid for 12 months.`,
+  };
+}
+
+export function purchaseAddonDemo(
+  addonId: PaidAddonOption["id"],
+  target?: { targetType?: string; targetId?: string; targetLabel?: string }
+): { success: boolean; purchase?: AddonDemoPurchase; message: string } {
+  const email = getActiveCorporateEmail();
+  if (!email) return { success: false, message: "No active corporate session." };
+
+  const spec = ADDITIONAL_PAID_ADDONS.find((a) => a.id === addonId);
+  if (!spec) return { success: false, message: "Unknown add-on selected." };
+
+  const purchase: AddonDemoPurchase = {
+    id: `ADD-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+    addonId: spec.id,
+    name: spec.name,
+    priceInr: spec.priceInr,
+    billingUnit: spec.billingUnit,
+    targetType: target?.targetType,
+    targetId: target?.targetId,
+    targetLabel: target?.targetLabel,
+    purchasedAt: new Date().toISOString(),
+    status: "Completed (Demo)",
+  };
+
+  const current = loadAddonPurchases();
+  try {
+    localStorage.setItem(
+      getScopedCorporateKey(CORP_ADDON_PURCHASES_KEY, email),
+      JSON.stringify([purchase, ...current])
+    );
+  } catch {
+    // ignore
+  }
+
+  if (addonId === "extra_listing_slot") {
+    const state = loadSubscriptionState();
+    saveSubscriptionState({
+      ...state,
+      extraListingSlots: (state.extraListingSlots || 0) + 1,
+    });
+  }
+
+  appendCreditLedger({
+    id: `CRD-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`,
+    employerEmail: email,
+    candidateId: target?.targetType === "candidate" ? target.targetId : undefined,
+    actionType: "addon_purchase",
+    creditsDeltaTenths: 0,
+    creditsDisplay: "0.0",
+    timestamp: purchase.purchasedAt,
+    referenceId: purchase.id,
+    status: "Completed",
+    note: `DEMO Add-on: ${spec.name} (₹${spec.priceInr.toLocaleString("en-IN")} ${spec.billingUnit})${
+      target?.targetLabel ? ` • ${target.targetLabel}` : ""
+    }`,
+  });
+
+  window.dispatchEvent(new Event("counselcore_corporate_updated"));
+
+  return {
+    success: true,
+    purchase,
+    message:
+      addonId === "extra_listing_slot"
+        ? "Demo add-on activated: +1 Extra active listing slot added to your quota."
+        : `Demo add-on recorded: ${spec.name}${target?.targetLabel ? ` (${target.targetLabel})` : ""}.`,
+  };
+}
+
+export function getProfessionalContactAssets(pro: CorporateProfessional): {
+  mobile: string | null;
+  email: string | null;
+  resumeName: string | null;
+  resumeUrl: string | null;
+  contactVisibilityDisabled: boolean;
+} {
+  const numericSuffix = pro.id.replace(/\D/g, "").padStart(3, "0").slice(-3);
+  const slug = pro.name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ".")
+    .replace(/^\.+|\.+$/g, "");
+
+  const mobile = pro.mobile !== undefined ? pro.mobile || null : `+91 98401 20${numericSuffix}`;
+  const email = pro.email !== undefined ? pro.email || null : `${slug}@counselcore-demo.in`;
+  // Intentionally leave PRO-108 without a demo resume asset so missing-asset handling can be verified
+  const hasDefaultResume = pro.id !== "PRO-108";
+  const resumeName =
+    pro.resumeName !== undefined
+      ? pro.resumeName || null
+      : hasDefaultResume
+      ? `${pro.name.replace(/\s+/g, "_")}_Resume.pdf`
+      : null;
+  const resumeUrl =
+    pro.resumeUrl !== undefined
+      ? pro.resumeUrl || null
+      : hasDefaultResume
+      ? `demo://resume/${pro.id}/${pro.name.replace(/\s+/g, "_")}_Resume.pdf`
+      : null;
+
+  return {
+    mobile,
+    email,
+    resumeName,
+    resumeUrl,
+    contactVisibilityDisabled: Boolean(pro.contactVisibilityDisabled),
+  };
+}
+
+function loadContactUnlocksMap(): Record<string, ContactUnlockRecord> {
+  if (typeof window === "undefined") return {};
+  const email = getActiveCorporateEmail();
+  if (!email) return {};
+  try {
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_CONTACT_UNLOCKS_KEY, email));
+    return raw ? (JSON.parse(raw) as Record<string, ContactUnlockRecord>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveContactUnlocksMap(map: Record<string, ContactUnlockRecord>): void {
+  if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
+  try {
+    localStorage.setItem(getScopedCorporateKey(CORP_CONTACT_UNLOCKS_KEY, email), JSON.stringify(map));
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function getContactUnlockStatus(
+  candidateId: string,
+  contactType: "mobile" | "email"
+): {
+  isVisible: boolean;
+  previouslyUnlocked: boolean;
+  visibleUntil?: string;
+} {
+  const map = loadContactUnlocksMap();
+  const record = map[`${candidateId}:${contactType}`];
+  if (!record) return { isVisible: false, previouslyUnlocked: false };
+
+  const isVisible = new Date(record.visibleUntil).getTime() > Date.now();
+  return {
+    isVisible,
+    previouslyUnlocked: record.initialCharged,
+    visibleUntil: record.visibleUntil,
+  };
+}
+
+export function unlockCandidateContact(
+  pro: CorporateProfessional,
+  contactType: "mobile" | "email"
+): {
+  allowed: boolean;
+  value?: string;
+  visibleUntil?: string;
+  chargedCredits?: string;
+  restoredWithoutCharge?: boolean;
+  error?: string;
+} {
+  const assets = getProfessionalContactAssets(pro);
+  if (assets.contactVisibilityDisabled) {
+    return {
+      allowed: false,
+      error: "This professional has disabled contact visibility. No credits were deducted.",
+    };
+  }
+
+  const targetValue = contactType === "mobile" ? assets.mobile : assets.email;
+  if (!targetValue) {
+    return {
+      allowed: false,
+      error: `Candidate ${contactType} is unavailable. No credits were deducted.`,
+    };
+  }
+
+  const map = loadContactUnlocksMap();
+  const key = `${pro.id}:${contactType}`;
+  const existing = map[key];
+  const now = Date.now();
+
+  // Already within active 24h visibility window -> no duplicate deduction
+  if (existing && new Date(existing.visibleUntil).getTime() > now) {
+    return {
+      allowed: true,
+      value: targetValue,
+      visibleUntil: existing.visibleUntil,
+      chargedCredits: "0.0",
+      restoredWithoutCharge: true,
+    };
+  }
+
+  const nextVisibleUntil = new Date(now + 24 * 60 * 60 * 1000).toISOString();
+
+  // Previously unlocked by this employer after 24h expiry -> restore 24h window without re-charging
+  if (existing && existing.initialCharged) {
+    map[key] = {
+      ...existing,
+      unlockedAt: new Date(now).toISOString(),
+      visibleUntil: nextVisibleUntil,
+    };
+    saveContactUnlocksMap(map);
+    return {
+      allowed: true,
+      value: targetValue,
+      visibleUntil: nextVisibleUntil,
+      chargedCredits: "0.0",
+      restoredWithoutCharge: true,
+    };
+  }
+
+  const actionType = contactType === "mobile" ? "mobile_unlock" : "email_unlock";
+  const costTenths = CREDIT_COSTS_TENTHS[actionType];
+  const deduction = deductCreditUnits(
+    costTenths,
+    actionType,
+    `${pro.id}:${contactType}`,
+    pro.id,
+    `Unlocked ${contactType} for ${pro.name}`
+  );
+
+  if (!deduction.ok) {
+    return { allowed: false, error: deduction.error };
+  }
+
+  map[key] = {
+    candidateId: pro.id,
+    contactType,
+    unlockedAt: new Date(now).toISOString(),
+    visibleUntil: nextVisibleUntil,
+    initialCharged: true,
+    lastLedgerId: deduction.ledgerId || "",
+  };
+  saveContactUnlocksMap(map);
+
+  return {
+    allowed: true,
+    value: targetValue,
+    visibleUntil: nextVisibleUntil,
+    chargedCredits: formatCredits(costTenths),
+    restoredWithoutCharge: false,
+  };
+}
+
+function loadResumeRequestsMap(): Record<string, ResumeDownloadRequest> {
+  if (typeof window === "undefined") return {};
+  const email = getActiveCorporateEmail();
+  if (!email) return {};
+  try {
+    const raw = localStorage.getItem(getScopedCorporateKey(CORP_RESUME_REQUESTS_KEY, email));
+    return raw ? (JSON.parse(raw) as Record<string, ResumeDownloadRequest>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveResumeRequestsMap(map: Record<string, ResumeDownloadRequest>): void {
+  if (typeof window === "undefined") return;
+  const email = getActiveCorporateEmail();
+  if (!email) return;
+  try {
+    localStorage.setItem(getScopedCorporateKey(CORP_RESUME_REQUESTS_KEY, email), JSON.stringify(map));
+    window.dispatchEvent(new Event("counselcore_corporate_updated"));
+  } catch {
+    // ignore
+  }
+}
+
+export function loadActiveResumeRequest(candidateId: string): ResumeDownloadRequest | null {
+  const map = loadResumeRequestsMap();
+  const now = Date.now();
+  const matches = Object.values(map)
+    .filter((r) => r.candidateId === candidateId)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+  if (matches.length === 0) return null;
+  const latest = matches[0];
+  if (latest.status === "Active" && new Date(latest.expiresAt).getTime() <= now) {
+    return { ...latest, status: "Expired" };
+  }
+  return latest;
+}
+
+export function requestResumeDownload(pro: CorporateProfessional): {
+  allowed: boolean;
+  request?: ResumeDownloadRequest;
+  error?: string;
+} {
+  const email = getActiveCorporateEmail();
+  if (!email) return { allowed: false, error: "No active corporate session." };
+
+  const state = loadSubscriptionState();
+  if (state.planId === "basic") {
+    return {
+      allowed: false,
+      error:
+        "Resume downloads require Standard, Business, or Enterprise plans. Please upgrade on Subscriptions & Billing.",
+    };
+  }
+
+  const assets = getProfessionalContactAssets(pro);
+  if (!assets.resumeUrl || !assets.resumeName) {
+    return {
+      allowed: false,
+      error: "No resume asset is available for this professional. No credits were deducted.",
+    };
+  }
+
+  const reqId = `RSM-${Date.now()}-${Math.random().toString(36).slice(2, 6).toUpperCase()}`;
+  const deduction = deductCreditUnits(
+    CREDIT_COSTS_TENTHS.resume_download,
+    "resume_download",
+    reqId,
+    pro.id,
+    `Resume download request for ${pro.name}`
+  );
+
+  if (!deduction.ok) {
+    return { allowed: false, error: deduction.error };
+  }
+
+  const now = Date.now();
+  const req: ResumeDownloadRequest = {
+    id: reqId,
+    candidateId: pro.id,
+    employerEmail: email,
+    createdAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + 60 * 60 * 1000).toISOString(), // 1 hour
+    status: "Active",
+    resumeName: assets.resumeName,
+  };
+
+  const map = loadResumeRequestsMap();
+  map[reqId] = req;
+  saveResumeRequestsMap(map);
+
+  return { allowed: true, request: req };
+}
+
+export function consumeResumeDownloadLink(requestId: string): {
+  success: boolean;
+  request?: ResumeDownloadRequest;
+  error?: string;
+} {
+  const map = loadResumeRequestsMap();
+  const req = map[requestId];
+  if (!req) return { success: false, error: "Invalid one-time download link." };
+
+  const now = Date.now();
+  if (req.status === "Used" || req.usedAt) {
+    return { success: false, request: req, error: "This one-time download link has already been used." };
+  }
+  if (new Date(req.expiresAt).getTime() <= now || req.status === "Expired") {
+    map[requestId] = { ...req, status: "Expired" };
+    saveResumeRequestsMap(map);
+    return {
+      success: false,
+      request: map[requestId],
+      error: "This one-time download link has expired (1-hour limit).",
+    };
+  }
+
+  const updated: ResumeDownloadRequest = {
+    ...req,
+    status: "Used",
+    usedAt: new Date(now).toISOString(),
+  };
+  map[requestId] = updated;
+  saveResumeRequestsMap(map);
+
+  return { success: true, request: updated };
+}
+
 export function consumeContactCredit(): {
   allowed: boolean;
   remaining: number;
   total: number;
   planName: string;
 } {
-  const state = loadSubscriptionState();
-  const spec = getPlanSpec(state.planId);
-  const baseCredits =
-    state.planId === "enterprise" && state.customConfig
-      ? state.customConfig.contactCreditsPerMonth
-      : spec.contactCreditsPerMonth;
-  const total = baseCredits + state.extraContactCredits;
-  const remaining = Math.max(0, total - state.usedContactCredits);
-
-  if (remaining <= 0) {
-    return { allowed: false, remaining: 0, total, planName: spec.name };
+  const summary = getCreditSummary();
+  if (summary.totalAvailableTenths < CREDIT_UNIT_SCALE) {
+    return {
+      allowed: false,
+      remaining: summary.totalAvailableTenths / CREDIT_UNIT_SCALE,
+      total: (summary.monthlyTotalTenths + summary.purchasedTotalTenths) / CREDIT_UNIT_SCALE,
+      planName: summary.planName,
+    };
   }
 
-  const nextState: CorporateSubscriptionState = {
-    ...state,
-    usedContactCredits: state.usedContactCredits + 1,
+  const res = deductCreditUnits(
+    CREDIT_UNIT_SCALE,
+    "mobile_unlock",
+    `LEGACY-${Date.now()}`,
+    undefined,
+    "Legacy contact credit deduction"
+  );
+  const after = getCreditSummary();
+  return {
+    allowed: res.ok,
+    remaining: after.totalAvailableTenths / CREDIT_UNIT_SCALE,
+    total: (after.monthlyTotalTenths + after.purchasedTotalTenths) / CREDIT_UNIT_SCALE,
+    planName: after.planName,
   };
-  saveSubscriptionState(nextState);
-  return { allowed: true, remaining: remaining - 1, total, planName: spec.name };
 }

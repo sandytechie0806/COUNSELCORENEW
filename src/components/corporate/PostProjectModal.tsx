@@ -2,10 +2,27 @@
 
 import React, { useState, useEffect } from "react";
 import Modal from "@/components/common/Modal";
-import { CorporateProject } from "@/lib/corporateData";
-import { PlusCircle } from "@/components/ui/Icons";
+import { CorporateProject, ProjectMilestone } from "@/lib/corporateData";
+import { PlusCircle, Trash2 } from "@/components/ui/Icons";
 import { useAsyncAction } from "@/hooks/useLoading";
 import ActionButton from "@/components/ui/ActionButton";
+
+interface MilestoneDraft {
+  id: string;
+  title: string;
+  deliverables: string;
+  targetDate: string;
+  budgetAllocation: string;
+}
+
+function parseMaxBudgetInr(budgetRange: string): number | null {
+  const cleaned = budgetRange.replace(/,/g, "");
+  const matches = cleaned.match(/\d+(\.\d+)?/g);
+  if (!matches || matches.length === 0) return null;
+  const nums = matches.map((m) => Number(m)).filter((n) => Number.isFinite(n));
+  if (nums.length === 0) return null;
+  return Math.max(...nums);
+}
 
 function formatDateDDMMMYYYY(date = new Date()): string {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -35,6 +52,8 @@ export default function PostProjectModal({
   const [budgetRange, setBudgetRange] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<"Active" | "Draft">("Active");
+  const [showMilestones, setShowMilestones] = useState(false);
+  const [milestones, setMilestones] = useState<MilestoneDraft[]>([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
@@ -45,6 +64,18 @@ export default function PostProjectModal({
       setBudgetRange(editingProject.budgetRange);
       setDescription(editingProject.description);
       setStatus(editingProject.status === "Draft" ? "Draft" : "Active");
+      const existingMilestones = (editingProject.milestones || []).map((m) => ({
+        id: m.id,
+        title: m.title,
+        deliverables: m.deliverables || "",
+        targetDate: m.targetDate || "",
+        budgetAllocation:
+          m.budgetAllocation !== undefined && m.budgetAllocation !== null
+            ? String(m.budgetAllocation)
+            : "",
+      }));
+      setMilestones(existingMilestones);
+      setShowMilestones(existingMilestones.length > 0);
       setError("");
     } else {
       setTitle("");
@@ -52,13 +83,56 @@ export default function PostProjectModal({
       setBudgetRange("");
       setDescription("");
       setStatus("Active");
+      setMilestones([]);
+      setShowMilestones(false);
       setError("");
     }
   }, [editingProject, isOpen]);
 
+  const handleAddMilestone = () => {
+    setShowMilestones(true);
+    setMilestones((prev) => [
+      ...prev,
+      {
+        id: `MS-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+        title: "",
+        deliverables: "",
+        targetDate: "",
+        budgetAllocation: "",
+      },
+    ]);
+  };
+
+  const handleUpdateMilestoneField = (
+    id: string,
+    field: keyof MilestoneDraft,
+    value: string
+  ) => {
+    setMilestones((prev) =>
+      prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
+    );
+  };
+
+  const handleRemoveMilestone = (id: string) => {
+    setMilestones((prev) => prev.filter((m) => m.id !== id));
+  };
+
   const { run: submitProjectAsync, pending: isSubmitting } = useAsyncAction(
     async () => {
       const formattedDate = formatDateDDMMMYYYY();
+      const parsedMilestones: ProjectMilestone[] | undefined =
+        milestones.length > 0
+          ? milestones.map((m) => ({
+              id: m.id,
+              title: m.title.trim(),
+              deliverables: m.deliverables.trim(),
+              targetDate: m.targetDate,
+              budgetAllocation:
+                m.budgetAllocation.trim() !== ""
+                  ? Number(m.budgetAllocation.trim())
+                  : undefined,
+            }))
+          : undefined;
 
       if (editingProject && onUpdateProject) {
         onUpdateProject({
@@ -76,6 +150,7 @@ export default function PostProjectModal({
             editingProject.status === "Draft" && status === "Active"
               ? `Posted ${formattedDate}`
               : editingProject.postedAt,
+          milestones: parsedMilestones,
         });
         onClose();
         return;
@@ -93,12 +168,15 @@ export default function PostProjectModal({
         proposalsCount: 0,
         unreadProposals: 0,
         proposals: [],
+        milestones: parsedMilestones,
       };
 
       onCreateProject(newProject);
       setTitle("");
       setBudgetRange("");
       setDescription("");
+      setMilestones([]);
+      setShowMilestones(false);
       setError("");
       onClose();
     }
@@ -110,6 +188,41 @@ export default function PostProjectModal({
       setError("Please fill in the project title, budget range, and scope description.");
       return;
     }
+
+    if (milestones.length > 0) {
+      let allocationSum = 0;
+      for (let i = 0; i < milestones.length; i++) {
+        const ms = milestones[i];
+        if (!ms.title.trim()) {
+          setError(`Milestone #${i + 1}: Milestone title is required.`);
+          return;
+        }
+        if (ms.targetDate) {
+          const parsedDate = Date.parse(ms.targetDate);
+          if (Number.isNaN(parsedDate)) {
+            setError(`Milestone #${i + 1}: Please enter a valid target date.`);
+            return;
+          }
+        }
+        if (ms.budgetAllocation.trim() !== "") {
+          const amt = Number(ms.budgetAllocation.trim());
+          if (!Number.isFinite(amt) || amt < 0) {
+            setError(`Milestone #${i + 1}: Budget allocation must be a valid non-negative number.`);
+            return;
+          }
+          allocationSum += amt;
+        }
+      }
+
+      const maxBudget = parseMaxBudgetInr(budgetRange);
+      if (maxBudget !== null && allocationSum > maxBudget) {
+        setError(
+          `Sum of milestone budget allocations (₹${allocationSum.toLocaleString("en-IN")}) cannot exceed the overall project budget (₹${maxBudget.toLocaleString("en-IN")}).`
+        );
+        return;
+      }
+    }
+
     void submitProjectAsync();
   };
 
@@ -184,6 +297,104 @@ export default function PostProjectModal({
             placeholder="Describe key legal milestones, jurisdictions, and required practitioner credentials..."
             className="w-full px-4 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 text-sm text-slate-900 focus:outline-none focus:bg-white focus:border-[#0055F6] resize-none"
           />
+        </div>
+
+        {/* Optional Milestone Breakdown */}
+        <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                Milestone Breakdown (Optional)
+              </p>
+              <p className="text-[11px] text-slate-500">
+                Break the engagement into deliverables, target dates, and optional budget allocations.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={handleAddMilestone}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-blue-200 text-[#0055F6] hover:bg-blue-50 text-xs font-bold shrink-0"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>{showMilestones && milestones.length > 0 ? "+ Add Milestone" : "Add Milestone Breakdown"}</span>
+            </button>
+          </div>
+
+          {showMilestones && milestones.length > 0 && (
+            <div className="space-y-3 max-h-60 overflow-y-auto pr-1">
+              {milestones.map((ms, index) => (
+                <div
+                  key={ms.id}
+                  className="p-3 rounded-xl bg-white border border-slate-200 space-y-2.5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                      Milestone #{index + 1}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveMilestone(ms.id)}
+                      aria-label={`Remove milestone ${index + 1}`}
+                      className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-600 hover:underline"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove</span>
+                    </button>
+                  </div>
+
+                  <input
+                    type="text"
+                    value={ms.title}
+                    onChange={(e) => handleUpdateMilestoneField(ms.id, "title", e.target.value)}
+                    placeholder="Milestone title *"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0055F6]"
+                  />
+
+                  <textarea
+                    rows={2}
+                    value={ms.deliverables}
+                    onChange={(e) =>
+                      handleUpdateMilestoneField(ms.id, "deliverables", e.target.value)
+                    }
+                    placeholder="Description / deliverables"
+                    className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0055F6] resize-none"
+                  />
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        Target Date
+                      </label>
+                      <input
+                        type="date"
+                        value={ms.targetDate}
+                        onChange={(e) =>
+                          handleUpdateMilestoneField(ms.id, "targetDate", e.target.value)
+                        }
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0055F6]"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold uppercase text-slate-400 mb-1">
+                        Budget Allocation (₹ Optional)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        step="1"
+                        value={ms.budgetAllocation}
+                        onChange={(e) =>
+                          handleUpdateMilestoneField(ms.id, "budgetAllocation", e.target.value)
+                        }
+                        placeholder="e.g., 50000"
+                        className="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-900 focus:outline-none focus:bg-white focus:border-[#0055F6]"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="flex items-center justify-between pt-2 border-t border-slate-100">

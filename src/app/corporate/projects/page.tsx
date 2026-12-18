@@ -67,6 +67,25 @@ export default function CorporateProjectsPage() {
   });
   const { run: runPublishDraft, pending: isPublishingDraft } = useAsyncAction(
     async (id: string) => {
+      const targetProj = projects.find((p) => p.id === id);
+      if (!targetProj) {
+        setPublishingProjectId(null);
+        return;
+      }
+
+      if (targetProj.status !== "Active" && targetProj.status !== "Reviewing") {
+        const check = canPostJobOrProject("project");
+        if (!check.allowed) {
+          setPublishingProjectId(null);
+          showToast(
+            check.reason || "Upgrade to Standard plan to unlock Project Posting.",
+            "error"
+          );
+          router.push("/corporate/subscriptions");
+          return;
+        }
+      }
+
       const updated = projects.map((p) =>
         p.id === id
           ? {
@@ -84,6 +103,17 @@ export default function CorporateProjectsPage() {
   );
 
   const handleCreateProject = (newProj: CorporateProject) => {
+    if (newProj.status === "Active" || newProj.status === "Reviewing") {
+      const check = canPostJobOrProject("project");
+      if (!check.allowed) {
+        showToast(
+          check.reason || "Upgrade to Standard plan to unlock Project Posting.",
+          "error"
+        );
+        router.push("/corporate/subscriptions");
+        return;
+      }
+    }
     const updated = [newProj, ...projects];
     setProjects(updated);
     saveCorporateProjects(updated);
@@ -91,6 +121,22 @@ export default function CorporateProjectsPage() {
   };
 
   const handleUpdateProject = (updatedProj: CorporateProject) => {
+    const existingProj = projects.find((p) => p.id === updatedProj.id);
+    const wasCounting =
+      existingProj?.status === "Active" || existingProj?.status === "Reviewing";
+    const willCount =
+      updatedProj.status === "Active" || updatedProj.status === "Reviewing";
+    if (!wasCounting && willCount) {
+      const check = canPostJobOrProject("project");
+      if (!check.allowed) {
+        showToast(
+          check.reason || "Upgrade to Standard plan to unlock Project Posting.",
+          "error"
+        );
+        router.push("/corporate/subscriptions");
+        return;
+      }
+    }
     const updated = projects.map((p) => (p.id === updatedProj.id ? updatedProj : p));
     setProjects(updated);
     saveCorporateProjects(updated);
