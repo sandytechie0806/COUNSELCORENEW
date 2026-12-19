@@ -718,7 +718,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
   {
     id: "enterprise",
     name: "Enterprise",
-    tagline: "Custom scale, multi-user & API access",
+    tagline: "Custom scale & dedicated API access",
     monthlyPrice: null,
     annualPrice: null,
     annualEffectiveMonthly: null,
@@ -726,7 +726,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
     projectPostingAllowed: true,
     applicationsPerMonth: 2000,
     contactCreditsPerMonth: 300,
-    companyUsers: "Custom",
+    companyUsers: "1",
     candidateProfileViewing: "Full",
     candidateSearch: "Advanced",
     applicantFiltering: "Advanced",
@@ -739,7 +739,7 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlanTier[] = [
     features: [
       "30 Active Jobs & Projects (Combined)",
       "2,000 Applications & 300 Contact Credits / mo",
-      "Custom Company Users & Optional API",
+      "1 Company User & Optional API",
       "Dedicated Account Support",
     ],
   },
@@ -1179,7 +1179,7 @@ export const CREDIT_UNIT_SCALE = 10;
 
 export const CREDIT_COSTS_TENTHS = {
   mobile_unlock: 8, // 0.8 credits
-  email_unlock: 9, // 0.9 credits
+  email_unlock: 8, // 0.8 credits
   resume_download: 35, // 3.5 credits
 } as const;
 

@@ -54,7 +54,6 @@ export default function PlanCheckoutModal({
   const [entActivePosts, setEntActivePosts] = useState(30);
   const [entApps, setEntApps] = useState(2000);
   const [entCredits, setEntCredits] = useState(300);
-  const [entUsers, setEntUsers] = useState(10);
   const [entApi, setEntApi] = useState(false);
   const [entSupport, setEntSupport] = useState(true);
 
@@ -106,7 +105,7 @@ export default function PlanCheckoutModal({
           activePostLimit: Math.max(10, Number(entActivePosts) || 30),
           applicationsPerMonth: Math.max(500, Number(entApps) || 2000),
           contactCreditsPerMonth: Math.max(50, Number(entCredits) || 300),
-          companyUsers: Math.max(1, Number(entUsers) || 10),
+          companyUsers: 1,
           apiIntegration: entApi,
           dedicatedSupport: entSupport,
         }
@@ -194,13 +193,6 @@ export default function PlanCheckoutModal({
                 min: 50,
                 onChange: setEntCredits,
               },
-              {
-                label: "Company Users",
-                hint: "Team seats & recruiters",
-                value: entUsers,
-                min: 1,
-                onChange: setEntUsers,
-              },
             ].map((row) => (
               <div
                 key={row.label}
@@ -219,6 +211,15 @@ export default function PlanCheckoutModal({
                 />
               </div>
             ))}
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
+              <div>
+                <p className="text-xs sm:text-sm font-bold text-slate-800">Company Users</p>
+                <p className="text-[11px] text-slate-400">Single-user account allowance</p>
+              </div>
+              <span className="w-24 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-100 text-center text-xs sm:text-sm font-extrabold text-slate-700">
+                1
+              </span>
+            </div>
           </div>
 
           {/* Add-on Toggles + Billing Cycle */}
@@ -344,6 +345,15 @@ export default function PlanCheckoutModal({
                 </span>
               </div>
             ))}
+            <div className="flex items-center justify-between gap-4 px-4 py-3">
+              <div>
+                <p className="text-xs sm:text-sm font-bold text-slate-800">Company Users</p>
+                <p className="text-[11px] text-slate-400">Single-user account allowance</p>
+              </div>
+              <span className="w-24 px-3 py-1.5 rounded-full border border-slate-200 bg-slate-100 text-center text-xs sm:text-sm font-extrabold text-slate-700">
+                1
+              </span>
+            </div>
           </div>
 
           <div className="p-4 rounded-2xl border border-blue-100 bg-blue-50/40 space-y-1.5 text-xs">

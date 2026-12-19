@@ -356,7 +356,7 @@ export default function CandidateProfileModal({
                   Email Address
                 </span>
                 <span className="text-[10px] font-bold text-slate-400">
-                  {emailPrevUnlocked ? "Unlocked (0.0 cr)" : "0.9 Credits"}
+                  {emailPrevUnlocked ? "Unlocked (0.0 cr)" : "0.8 Credits"}
                 </span>
               </div>
               {emailUnlocked ? (

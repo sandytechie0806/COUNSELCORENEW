@@ -203,8 +203,27 @@ function AuthContent() {
           return;
         }
 
-        const resolvedRole =
+        const actualRole =
           user.role === "Corporate" ? "Corporate" : "Professional";
+        const requestedRoleParam = searchParams.get("role")?.toLowerCase();
+        const expectedPortalRole =
+          requestedRoleParam === "corporate"
+            ? "Corporate"
+            : requestedRoleParam === "professional"
+            ? "Professional"
+            : null;
+
+        if (expectedPortalRole && actualRole !== expectedPortalRole) {
+          const mismatchMsg =
+            actualRole === "Professional"
+              ? "This account is registered as a Professional account. Please use Professional Login."
+              : "This account is registered as a Corporate account. Please use Corporate Login.";
+          setErrors({ email: mismatchMsg });
+          showToast(mismatchMsg, "error");
+          return;
+        }
+
+        const resolvedRole = actualRole;
 
         setSession({
           user,
