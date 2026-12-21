@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Calendar,
   Search,
@@ -20,8 +21,8 @@ import {
   Send,
   Check,
 } from "@/components/ui/Icons";
-import { Application } from "@/data/mock";
-import { getApplications, removeApplication } from "@/lib/mockStore";
+import { Application, Project } from "@/data/mock";
+import { getApplications, removeApplication, getProjects } from "@/lib/mockStore";
 import { useToast } from "@/components/ui/Toast";
 import Button from "@/components/ui/Button";
 import Modal from "@/components/ui/Modal";
@@ -36,9 +37,15 @@ import {
 } from "@/components/ui/skeleton";
 
 export default function ProfessionalApplicationsPage() {
+  const router = useRouter();
   const { showToast } = useToast();
   const [applications, setApplications] = useState<Application[]>([]);
+  const [projects, setProjects] = useState<Project[]>([]);
   const [activeTab, setActiveTab] = useState<"job" | "project">("job");
+  const [selectedProjectDetails, setSelectedProjectDetails] = useState<{
+    project: Project | null;
+    app: Application;
+  } | null>(null);
 
   // Filters & Search
   const [searchQuery, setSearchQuery] = useState("");
@@ -55,6 +62,7 @@ export default function ProfessionalApplicationsPage() {
   useEffect(() => {
     function loadData() {
       setApplications(getApplications());
+      setProjects(getProjects());
       setStoreReady(true);
     }
     loadData();
@@ -255,14 +263,25 @@ export default function ProfessionalApplicationsPage() {
           }}
         />
       ) : (
-        <div className="space-y-3.5">
-          {filteredApps.map((app) => (
+        <div className="space-y-3">
+          {filteredApps.map((app) => {
+            const handleCardClick = () => {
+              if (app.type === "job") {
+                router.push(`/professional/jobs/${app.listingId}`);
+              } else {
+                const matched = projects.find((p) => p.id === app.listingId) || null;
+                setSelectedProjectDetails({ project: matched, app });
+              }
+            };
+
+            return (
             <div
               key={app.id}
-              className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0055F6]/40 transition-colors space-y-4"
+              onClick={handleCardClick}
+              className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors space-y-2.5 cursor-pointer"
             >
-              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                <div className="space-y-1.5 min-w-0">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
+                <div className="space-y-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
                     <span className="text-xs font-bold text-[#0055F6] uppercase tracking-wider">
                       {app.type === "job" ? "Corporate Job" : "Fixed-Scope Project"}
@@ -292,20 +311,22 @@ export default function ProfessionalApplicationsPage() {
                   </p>
                 </div>
 
-                <div className="sm:text-right shrink-0 space-y-0.5">
-                  <p className="text-base sm:text-lg font-black text-slate-900 leading-snug">{app.proposedAmount}</p>
-                  <p className="text-xs text-slate-500 font-medium">Proposed / Offered Pay</p>
-                </div>
+                {app.type === "project" && (
+                  <div className="sm:text-right shrink-0 space-y-0.5">
+                    <p className="text-base sm:text-lg font-black text-slate-900 leading-snug">{app.proposedAmount}</p>
+                    <p className="text-xs text-slate-500 font-medium">Proposed / Offered Pay</p>
+                  </div>
+                )}
               </div>
 
               {app.notes && (
-                <p className="text-xs text-slate-500 font-medium bg-slate-50 p-2.5 rounded-xl border border-slate-100 line-clamp-2">
+                <p className="text-xs text-slate-500 font-medium bg-slate-50 px-3 py-2 rounded-xl border border-slate-100 line-clamp-2">
                   {app.notes}
                 </p>
               )}
 
               {/* Bottom Actions */}
-              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div className="pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <span className="text-xs text-slate-500 font-medium flex items-center gap-1.5">
                   <Clock className="w-3.5 h-3.5 text-slate-400" />
                   <span>Applied on {new Date(app.appliedDate).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}</span>
@@ -317,7 +338,10 @@ export default function ProfessionalApplicationsPage() {
                     size="sm"
                     shape="rounded"
                     leftIcon={<Trash2 />}
-                    onClick={() => setAppToWithdraw(app)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setAppToWithdraw(app);
+                    }}
                   >
                     Withdraw
                   </Button>
@@ -327,14 +351,18 @@ export default function ProfessionalApplicationsPage() {
                     size="sm"
                     shape="rounded"
                     leftIcon={<Eye />}
-                    onClick={() => setSelectedAppForStatus(app)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setSelectedAppForStatus(app);
+                    }}
                   >
                     View Status
                   </Button>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -469,6 +497,102 @@ export default function ProfessionalApplicationsPage() {
             </div>
           </div>
         )}
+      </Modal>
+      {/* Project Requirements Modal */}
+      <Modal
+        isOpen={Boolean(selectedProjectDetails)}
+        onClose={() => setSelectedProjectDetails(null)}
+        title={selectedProjectDetails ? selectedProjectDetails.app.title : "Project Requirements"}
+        maxWidth="max-w-xl"
+      >
+        {selectedProjectDetails && (() => {
+          const { project, app } = selectedProjectDetails;
+          return (
+            <div className="space-y-4 text-xs">
+              <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <p className="font-bold text-slate-900 truncate">
+                    {project?.corporateName || project?.company || app.corporateName || app.company}
+                  </p>
+                  <p className="text-slate-500 mt-0.5">
+                    {project?.location || app.location || "Hybrid / Remote"}
+                    {project?.duration ? ` • Duration: ${project.duration}` : ""}
+                  </p>
+                </div>
+                <div className="text-right shrink-0">
+                  <p className="text-sm font-black text-slate-900">
+                    {project?.budget || app.proposedAmount}
+                  </p>
+                  {(project?.category || app.practiceArea) && (
+                    <p className="text-[11px] font-bold text-[#0055F6]">
+                      {project?.category || app.practiceArea}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {project?.description && (
+                <div className="space-y-1">
+                  <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Overview</h4>
+                  <p className="text-slate-600 leading-relaxed">{project.description}</p>
+                </div>
+              )}
+
+              {project?.scopeOfWork && (
+                <div className="space-y-1">
+                  <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Scope of Work</h4>
+                  <p className="text-slate-600 leading-relaxed">{project.scopeOfWork}</p>
+                </div>
+              )}
+
+              {project?.deliverables && project.deliverables.length > 0 && (
+                <div className="space-y-1.5">
+                  <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+                    Key Deliverables ({project.deliverables.length})
+                  </h4>
+                  <ul className="space-y-1 text-slate-600 list-disc pl-4">
+                    {project.deliverables.map((item, idx) => (
+                      <li key={idx} className="leading-snug">{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {app.notes && (
+                <div className="space-y-1">
+                  <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Application Note</h4>
+                  <p className="text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100 leading-relaxed">
+                    {app.notes}
+                  </p>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  shape="rounded"
+                  onClick={() => setSelectedProjectDetails(null)}
+                >
+                  Close
+                </Button>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  shape="rounded"
+                  leftIcon={<Eye />}
+                  onClick={() => {
+                    const current = app;
+                    setSelectedProjectDetails(null);
+                    setSelectedAppForStatus(current);
+                  }}
+                >
+                  View Status
+                </Button>
+              </div>
+            </div>
+          );
+        })()}
       </Modal>
     </div>
   );

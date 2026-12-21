@@ -49,9 +49,9 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
         />
       )}
 
-      {/* The Collapsible Blue Sidebar Menu Card */}
+      {/* The Collapsible White Sidebar Menu Card */}
       <aside
-        className={`h-[100dvh] max-h-[100dvh] bg-gradient-to-b from-[#0055F6] via-[#004CDA] to-[#003EA8] text-white flex flex-col justify-between py-6 shadow-2xl rounded-r-[2.5rem] select-none overflow-hidden overscroll-none 
+        className={`h-[100dvh] max-h-[100dvh] bg-white text-slate-900 border-r border-slate-200 flex flex-col justify-between py-6 shadow-2xl rounded-r-[2.5rem] select-none overflow-hidden overscroll-none 
           fixed inset-y-0 left-0 z-50 w-72 max-w-[80vw] px-4 transition-transform duration-200 ease-out
           lg:relative lg:z-40 lg:max-w-none lg:translate-x-0 lg:pointer-events-auto lg:transition-[width] lg:duration-150 lg:ease-out
           ${
@@ -63,7 +63,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
         <div className="flex flex-col min-h-0">
           {/* Top Header Card Row with Logo (expanded) or Menu Icon (collapsed rail) */}
           <div
-            className={`flex items-start px-2 pt-1 pb-4 mb-3 shrink-0 border-b border-white/10 ${
+            className={`flex items-start px-2 pt-1 pb-4 mb-3 shrink-0 border-b border-slate-200 ${
               isOpen ? "justify-between" : "justify-between lg:justify-center lg:px-0"
             }`}
           >
@@ -72,8 +72,8 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
               title="CounselCore Dashboard"
               className={`flex flex-col min-w-0 pr-2 ${isOpen ? "block" : "block lg:hidden"}`}
             >
-              <Logo variant="white" size="sm" />
-              <span className="text-[11px] text-blue-200 tracking-wider font-semibold block mt-1 pl-9 leading-none">
+              <Logo variant="full" size="sm" />
+              <span className="text-[11px] text-slate-600 tracking-wider font-semibold block mt-1 pl-9 leading-none">
                 Professional Portal
               </span>
             </Link>
@@ -84,7 +84,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
                 onClick={onToggle}
                 title="Open Menu"
                 aria-label="Open Menu"
-                className="hidden lg:flex w-9 h-9 text-white items-center justify-center pointer-events-auto shrink-0 cursor-pointer"
+                className="hidden lg:flex w-9 h-9 text-slate-700 hover:text-slate-900 items-center justify-center pointer-events-auto shrink-0 cursor-pointer"
               >
                 <svg
                   className="w-6 h-6"
@@ -108,7 +108,7 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
               onClick={onToggle}
               title="Close Menu"
               aria-label="Close Menu"
-              className={`w-8 h-8 text-white items-center justify-center pointer-events-auto shrink-0 cursor-pointer ${
+              className={`w-8 h-8 text-slate-700 hover:text-slate-900 items-center justify-center pointer-events-auto shrink-0 cursor-pointer ${
                 isOpen ? "flex" : "hidden"
               }`}
             >
@@ -149,15 +149,15 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
                     !isOpen ? "lg:justify-center lg:px-0" : ""
                   } ${
                     isActive
-                      ? `bg-white text-[#0055F6] font-bold shadow-md shadow-black/10 ${
+                      ? `bg-[#0055F6]/10 text-[#0055F6] font-bold shadow-xs ${
                           isOpen ? "translate-x-1" : "translate-x-1 lg:translate-x-0"
                         }`
-                      : "text-blue-100 hover:bg-white/10 hover:text-white"
+                      : "text-slate-900 hover:bg-slate-100 hover:text-black"
                   }`}
                 >
                   <Icon
                     className={`w-5 h-5 shrink-0 ${
-                      isActive ? "text-[#0055F6]" : "text-blue-200"
+                      isActive ? "text-[#0055F6]" : "text-slate-700"
                     }`}
                   />
                   <span className={`truncate ${!isOpen ? "lg:hidden" : ""}`}>{item.name}</span>
@@ -168,11 +168,11 @@ export default function ProfessionalSidebar({ isOpen, onToggle }: SidebarProps) 
         </div>
 
         {/* Logout button fixed at bottom */}
-        <div className="pt-4 border-t border-white/15 shrink-0 mt-2">
+        <div className="pt-4 border-t border-slate-200 shrink-0 mt-2">
           <button
             onClick={handleLogout}
             title="Logout"
-            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14px] font-medium text-blue-200 hover:bg-red-500/20 hover:text-white transition-all ${
+            className={`w-full flex items-center gap-3.5 px-4 py-3 rounded-2xl text-[14px] font-medium text-slate-700 hover:bg-red-50 hover:text-red-600 transition-all ${
               !isOpen ? "lg:justify-center lg:px-0" : ""
             }`}
           >

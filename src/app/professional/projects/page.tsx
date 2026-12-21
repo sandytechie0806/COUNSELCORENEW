@@ -64,6 +64,9 @@ export default function ProfessionalProjectsPage() {
   const [selectedDuration, setSelectedDuration] = useState("");
   const [selectedBudgetRange, setSelectedBudgetRange] = useState("");
 
+  // Project Details Modal state
+  const [selectedProjectForDetails, setSelectedProjectForDetails] = useState<Project | null>(null);
+
   // Submit Proposal Modal state
   const [selectedProjectForProposal, setSelectedProjectForProposal] = useState<Project | null>(null);
   const [proposedAmount, setProposedAmount] = useState("");
@@ -326,11 +329,12 @@ export default function ProfessionalProjectsPage() {
   return (
                   <div
                     key={project.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-4"
+                    onClick={() => setSelectedProjectForDetails(project)}
+                    className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between space-y-2.5 cursor-pointer"
                   >
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                       <div className="flex items-start justify-between gap-3">
-                        <div className="space-y-1.5 min-w-0">
+                        <div className="space-y-1 min-w-0">
                           <span className="text-[11px] font-bold text-[#0055F6] uppercase tracking-wider block leading-none">
                             {project.category}
                           </span>
@@ -354,7 +358,7 @@ export default function ProfessionalProjectsPage() {
                         {project.description}
                       </p>
 
-                      <div className="grid grid-cols-3 gap-3 p-3.5 bg-slate-50 rounded-xl text-xs font-medium text-slate-600">
+                      <div className="grid grid-cols-3 gap-2.5 p-2.5 sm:p-3 bg-slate-50 rounded-xl text-xs font-medium text-slate-600">
                         <div className="space-y-0.5">
                           <p className="text-[11px] text-slate-400">Duration</p>
                           <p className="font-bold text-slate-800 truncate">{project.duration}</p>
@@ -370,14 +374,17 @@ export default function ProfessionalProjectsPage() {
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <div className="pt-2.5 border-t border-slate-100 flex items-center justify-between gap-3">
                       <span className="text-xs font-semibold text-slate-500 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         <span>Apply by: {project.applyBy || project.applyByDate}</span>
                       </span>
 
                       {isApplied ? (
-                        <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default">
+                        <span
+                          onClick={(e) => e.stopPropagation()}
+                          className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default"
+                        >
                           <Check className="w-3.5 h-3.5" /> Proposal Submitted
                         </span>
                       ) : (
@@ -386,7 +393,10 @@ export default function ProfessionalProjectsPage() {
                           size="sm"
                           shape="rounded"
                           rightIcon={<ArrowRight />}
-                          onClick={() => handleOpenProposal(project)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleOpenProposal(project);
+                          }}
                         >
                           Submit Proposal
                         </Button>
@@ -534,6 +544,109 @@ export default function ProfessionalProjectsPage() {
         </>
       )}
 
+      {/* Project Requirements / Details Modal */}
+      <Modal
+        isOpen={Boolean(selectedProjectForDetails)}
+        onClose={() => setSelectedProjectForDetails(null)}
+        title={selectedProjectForDetails ? selectedProjectForDetails.title : "Project Details"}
+        maxWidth="max-w-xl"
+      >
+        {selectedProjectForDetails && (
+          <div className="space-y-4 text-xs">
+            <div className="p-3 bg-blue-50/60 rounded-xl border border-blue-100 flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="font-bold text-slate-900 truncate">
+                  {selectedProjectForDetails.corporateName || selectedProjectForDetails.company}
+                </p>
+                <p className="text-slate-500 mt-0.5">
+                  {selectedProjectForDetails.location || "Hybrid / Remote"} • Duration: {selectedProjectForDetails.duration}
+                </p>
+              </div>
+              <div className="text-right shrink-0">
+                <p className="text-sm font-black text-slate-900">{selectedProjectForDetails.budget}</p>
+                <p className="text-[11px] font-bold text-[#0055F6]">{selectedProjectForDetails.category}</p>
+              </div>
+            </div>
+
+            <div className="space-y-1">
+              <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Overview</h4>
+              <p className="text-slate-600 leading-relaxed">{selectedProjectForDetails.description}</p>
+            </div>
+
+            {selectedProjectForDetails.scopeOfWork && (
+              <div className="space-y-1">
+                <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Scope of Work</h4>
+                <p className="text-slate-600 leading-relaxed">{selectedProjectForDetails.scopeOfWork}</p>
+              </div>
+            )}
+
+            {selectedProjectForDetails.deliverables && selectedProjectForDetails.deliverables.length > 0 && (
+              <div className="space-y-1.5">
+                <h4 className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">
+                  Key Deliverables ({selectedProjectForDetails.deliverables.length})
+                </h4>
+                <ul className="space-y-1 text-slate-600 list-disc pl-4">
+                  {selectedProjectForDetails.deliverables.map((item, idx) => (
+                    <li key={idx} className="leading-snug">{item}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <div className="grid grid-cols-3 gap-2.5 p-3 bg-slate-50 rounded-xl text-slate-600">
+              <div>
+                <p className="text-[11px] text-slate-400">Milestones</p>
+                <p className="font-bold text-slate-800">
+                  {selectedProjectForDetails.milestonesCount || selectedProjectForDetails.milestoneCount || 0} stages
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-400">Proposals</p>
+                <p className="font-bold text-slate-800">
+                  {selectedProjectForDetails.proposalsCount || selectedProjectForDetails.proposalsReceived || 0} received
+                </p>
+              </div>
+              <div>
+                <p className="text-[11px] text-slate-400">Apply By</p>
+                <p className="font-bold text-slate-800">
+                  {selectedProjectForDetails.applyBy || selectedProjectForDetails.applyByDate}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+              <Button
+                variant="outline"
+                size="sm"
+                shape="rounded"
+                onClick={() => setSelectedProjectForDetails(null)}
+              >
+                Close
+              </Button>
+              {appliedProjectIds.includes(selectedProjectForDetails.id) ? (
+                <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1">
+                  <Check className="w-3.5 h-3.5" /> Proposal Submitted
+                </span>
+              ) : (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  shape="rounded"
+                  rightIcon={<ArrowRight />}
+                  onClick={() => {
+                    const proj = selectedProjectForDetails;
+                    setSelectedProjectForDetails(null);
+                    handleOpenProposal(proj);
+                  }}
+                >
+                  Submit Proposal
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </Modal>
+
       {/* Submit Proposal Modal */}
       <Modal
         isOpen={Boolean(selectedProjectForProposal)}
@@ -583,48 +696,21 @@ export default function ProfessionalProjectsPage() {
               </div>
             </div>
 
-            {/* Milestone Breakdown */}
+            {/* Milestone Breakdown (Read-only — listed by corporate portal) */}
             <div className="space-y-2 pt-2 border-t border-slate-100">
-              <div className="flex items-center justify-between">
-                <label className="block text-xs font-bold text-slate-800">
-                  Milestone Breakdown ({milestones.length})
-                </label>
-                <button
-                  type="button"
-                  onClick={handleAddMilestone}
-                  className="text-xs font-bold text-[#0055F6] hover:underline flex items-center gap-1"
-                >
-                  <Plus className="w-3 h-3" /> Add Stage
-                </button>
-              </div>
+              <label className="block text-xs font-bold text-slate-800">
+                Milestone Breakdown ({milestones.length})
+              </label>
 
               <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                 {milestones.map((m, idx) => (
-                  <div key={idx} className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      value={m.title}
-                      onChange={(e) => handleMilestoneChange(idx, "title", e.target.value)}
-                      placeholder={`Stage ${idx + 1} Deliverable`}
-                      required
-                      className="flex-1 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#0055F6]"
-                    />
-                    <input
-                      type="text"
-                      value={m.amount}
-                      onChange={(e) => handleMilestoneChange(idx, "amount", e.target.value)}
-                      placeholder="₹ Amount"
-                      required
-                      className="w-28 px-3 py-1.5 bg-slate-50 rounded-lg border border-slate-200 text-xs focus:outline-none focus:border-[#0055F6]"
-                    />
-                    {milestones.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveMilestone(idx)}
-                        className="text-slate-400 hover:text-red-600 p-1"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between gap-3 px-3 py-2 bg-slate-50 rounded-lg border border-slate-200/80 text-xs"
+                  >
+                    <span className="font-medium text-slate-800 truncate">{m.title}</span>
+                    {m.amount && (
+                      <span className="font-bold text-slate-900 shrink-0">{m.amount}</span>
                     )}
                   </div>
                 ))}

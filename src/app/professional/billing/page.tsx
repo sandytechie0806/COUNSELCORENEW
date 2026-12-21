@@ -33,6 +33,7 @@ import {
   getSession,
 } from "@/lib/mockStore";
 import { calcSettlement } from "@/lib/settlement";
+import { formatDateDDMMMYYYY } from "@/lib/dateUtils";
 import { useToast } from "@/components/ui/Toast";
 import Modal from "@/components/ui/Modal";
 import PageHeader from "@/components/ui/PageHeader";
@@ -195,46 +196,53 @@ export default function ProfessionalBillingPage() {
       />
 
       {/* 4 Summary Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Earned (Net)</p>
-          <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-            {summary.formattedTotalEarnedNet}
-          </p>
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <CheckCircle2 className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Total Earned (Net)</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
+              {summary.formattedTotalEarnedNet}
+            </p>
+          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">In Escrow (Net)</p>
-          <p className="text-2xl sm:text-3xl font-black text-[#0055F6] tracking-tight">
-            {summary.formattedInEscrowNet}
-          </p>
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-blue-50 text-[#0055F6] flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">In Escrow (Net)</p>
+            <p className="text-xl sm:text-2xl font-black text-[#0055F6] tracking-tight truncate">
+              {summary.formattedInEscrowNet}
+            </p>
+          </div>
         </div>
 
-        <div className="bg-white rounded-2xl p-5 border border-slate-200/90 shadow-xs space-y-1">
-          <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pending Clearance</p>
-          <p className="text-2xl sm:text-3xl font-black text-amber-600 tracking-tight">
-            {summary.formattedPendingClearanceNet}
-          </p>
+        <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/90 shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+            <Clock className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-slate-500 uppercase tracking-wider truncate">Pending Clearance</p>
+            <p className="text-xl sm:text-2xl font-black text-amber-600 tracking-tight truncate">
+              {summary.formattedPendingClearanceNet}
+            </p>
+          </div>
         </div>
 
-        <div className="bg-blue-50/60 rounded-2xl p-5 border border-blue-200/80 shadow-xs space-y-3 flex flex-col justify-between">
-          <div className="space-y-1">
-            <p className="text-xs font-bold text-[#0055F6] uppercase tracking-wider">Available for Payout</p>
-            <p className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+        <div className="bg-blue-50/60 rounded-2xl p-4 sm:p-5 border border-blue-200/80 shadow-xs flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-xl bg-white text-[#0055F6] border border-blue-100 flex items-center justify-center shrink-0">
+            <CreditCard className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold text-[#0055F6] uppercase tracking-wider truncate">Available for Payout</p>
+            <p className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight truncate">
               {summary.formattedAvailableForPayoutNet}
             </p>
           </div>
-
-          <Button
-            variant="primary"
-            size="md"
-            shape="rounded"
-            fullWidth
-            leftIcon={<Send />}
-            onClick={handleOpenPayout}
-          >
-            Request Payout
-          </Button>
         </div>
       </div>
 
@@ -315,13 +323,14 @@ export default function ProfessionalBillingPage() {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50/80 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-100">
               <tr>
-                <th className="py-3 px-4">Date & ID</th>
-                <th className="py-3 px-4">Project / Corporate</th>
-                <th className="py-3 px-4 text-right">Gross Amount</th>
-                <th className="py-3 px-4 text-right">Platform Fee (3%)</th>
-                <th className="py-3 px-4 text-right">Net Payout</th>
-                <th className="py-3 px-4 text-center">Status</th>
-                <th className="py-3 px-4 text-right">Invoice</th>
+                <th className="py-3 px-2.5 sm:px-3">Date &amp; ID</th>
+                <th className="py-3 px-2.5 sm:px-3">Project / Corporate</th>
+                <th className="py-3 px-2.5 sm:px-3 text-right whitespace-nowrap">Gross Amount</th>
+                <th className="py-3 px-2.5 sm:px-3 text-right whitespace-nowrap">Platform Fee (3%)</th>
+                <th className="py-3 px-2.5 sm:px-3 text-right whitespace-nowrap">Net Payout</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center">Status</th>
+                <th className="py-3 px-2.5 sm:px-3 text-center whitespace-nowrap">Payment Date</th>
+                <th className="py-3 px-2.5 sm:px-3 text-right">Invoice</th>
               </tr>
             </thead>
             {isFilteringTxns ? (
@@ -330,54 +339,70 @@ export default function ProfessionalBillingPage() {
             <tbody className="divide-y divide-slate-100 font-medium text-slate-700">
               {filteredTransactions.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-400">
+                  <td colSpan={8} className="py-8 text-center text-slate-400">
                     No transactions match your query.
                   </td>
                 </tr>
               ) : (
-                filteredTransactions.map((txn) => (
+                filteredTransactions.map((txn) => {
+                  const isPaid = txn.status === "Paid";
+                  const paymentDateText = formatDateDDMMMYYYY(txn.date);
+                  return (
                   <tr key={txn.id} className="hover:bg-slate-50/50 transition-colors">
-                    <td className="py-3.5 px-4">
+                    <td className="py-3 px-2.5 sm:px-3 whitespace-nowrap">
                       <p className="font-bold text-slate-900">{txn.date}</p>
                       <p className="font-mono text-[11px] text-slate-400">{txn.id}</p>
                     </td>
 
-                    <td className="py-3.5 px-4 min-w-[200px]">
+                    <td className="py-3 px-2.5 sm:px-3 min-w-[160px] max-w-[240px]">
                       <p className="font-bold text-slate-900 line-clamp-1">{txn.projectTitle}</p>
                       <p className="text-xs text-slate-500 flex items-center gap-1">
-                        <Building2 className="w-3 h-3 text-slate-400" />
-                        <span>{txn.clientCompany}</span>
+                        <Building2 className="w-3 h-3 text-slate-400 shrink-0" />
+                        <span className="truncate">{txn.clientCompany}</span>
                       </p>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-mono font-bold text-slate-800">
+                    <td className="py-3 px-2.5 sm:px-3 text-right font-mono font-bold text-slate-800 whitespace-nowrap">
                       {txn.formattedGross}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-mono text-red-600">
+                    <td className="py-3 px-2.5 sm:px-3 text-right font-mono text-red-600 whitespace-nowrap">
                       -{txn.formattedPlatformFee}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right font-mono font-bold text-emerald-700">
+                    <td className="py-3 px-2.5 sm:px-3 text-right font-mono font-bold text-emerald-700 whitespace-nowrap">
                       {txn.formattedNet}
                     </td>
 
-                    <td className="py-3.5 px-4 text-center">
+                    <td className="py-3 px-2.5 sm:px-3 text-center whitespace-nowrap">
                       <StatusBadge status={txn.status} />
                     </td>
 
-                    <td className="py-3.5 px-4 text-right">
+                    <td className="py-3 px-2.5 sm:px-3 text-center whitespace-nowrap">
+                      <span
+                        className={`inline-block font-mono text-[11px] font-bold px-2.5 py-1 rounded-full border ${
+                          isPaid
+                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                            : "bg-blue-50 text-[#0055F6] border-blue-200"
+                        }`}
+                      >
+                        {paymentDateText}
+                      </span>
+                    </td>
+
+                    <td className="py-3 px-2.5 sm:px-3 text-right whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => setSelectedTxnForInvoice(txn)}
-                        className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full border border-slate-200 hover:border-[#0055F6] text-slate-700 hover:text-[#0055F6] text-xs font-semibold hover:bg-blue-50/50 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full border border-slate-200 hover:border-[#0055F6] text-slate-700 hover:text-[#0055F6] text-xs font-semibold hover:bg-blue-50/50 transition-colors"
                       >
                         <ArrowDownToLine className="w-3.5 h-3.5" />
                         <span>Invoice</span>
                       </button>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               )}
             </tbody>
             )}

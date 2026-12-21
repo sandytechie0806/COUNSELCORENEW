@@ -2,6 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   MapPin,
@@ -70,6 +71,7 @@ const EXPERIENCE_LEVELS = [
 ];
 
 export default function JobsPage() {
+  const router = useRouter();
   const { showToast } = useToast();
   const [jobs, setJobs] = useState<Job[]>([]);
   const [savedJobIds, setSavedJobIds] = useState<string[]>([]);
@@ -504,7 +506,8 @@ export default function JobsPage() {
                 return (
                   <div
                     key={job.id}
-                    className="bg-white rounded-2xl border border-slate-200/90 p-5 sm:p-6 shadow-xs hover:border-[#0055F6]/40 transition-colors group"
+                    onClick={() => router.push(`/professional/jobs/${job.id}`)}
+                    className="bg-white rounded-2xl border border-slate-200/90 p-4 sm:p-5 shadow-xs hover:border-[#0055F6]/40 transition-colors group cursor-pointer"
                   >
                     <div className="flex items-start justify-between gap-4">
                       {/* Logo and Titles */}
@@ -512,9 +515,10 @@ export default function JobsPage() {
                         <div className="w-11 h-11 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center font-black text-[#0055F6] text-sm shrink-0">
                           {(job.corporateName || job.company).substring(0, 2).toUpperCase()}
                         </div>
-                        <div className="min-w-0 space-y-1.5">
+                        <div className="min-w-0 space-y-1">
                           <Link
                             href={`/professional/jobs/${job.id}`}
+                            onClick={(e) => e.stopPropagation()}
                             className="block text-base sm:text-lg font-bold text-slate-900 leading-snug group-hover:text-[#0055F6] transition-colors line-clamp-1"
                           >
                             {job.title}
@@ -545,32 +549,32 @@ export default function JobsPage() {
                     </div>
 
                     {/* Excerpt */}
-                    <p className="text-xs sm:text-sm text-slate-600 font-medium mt-3 line-clamp-2 leading-relaxed">
+                    <p className="text-xs sm:text-sm text-slate-600 font-medium mt-2 line-clamp-2 leading-relaxed">
                       {job.description}
                     </p>
 
-                    {/* Meta Highlights Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-3.5 border-t border-slate-100 text-xs">
+                    {/* Meta Highlights Row */}
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-2.5 pt-2.5 border-t border-slate-100 text-xs">
                       <div className="flex items-center gap-1.5 text-slate-700 font-semibold">
                         <DollarSign className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span className="truncate">{job.salaryRange}</span>
+                        <span>{job.salaryRange}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-slate-700 font-medium">
                         <Briefcase className="w-3.5 h-3.5 text-blue-600 shrink-0" />
-                        <span className="truncate">{job.experience}</span>
+                        <span>{job.experience}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-slate-700 font-medium">
                         <MapPin className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span className="truncate">{job.location}</span>
+                        <span>{job.location}</span>
                       </div>
                       <div className="flex items-center gap-1.5 text-slate-500 font-medium">
                         <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="truncate">Posted {job.postedDate}</span>
+                        <span>Posted {job.postedDate}</span>
                       </div>
                     </div>
 
                     {/* Tags and CTA */}
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="mt-2.5 pt-2.5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                       <div className="flex items-center gap-1.5 flex-wrap">
                         <span className="text-[11px] font-bold text-[#0055F6] bg-blue-50 border border-blue-100 px-2.5 py-0.5 rounded-full">
                           {job.practiceArea}
@@ -586,13 +590,17 @@ export default function JobsPage() {
                       <div className="flex items-center gap-2 shrink-0">
                         <Link
                           href={`/professional/jobs/${job.id}`}
+                          onClick={(e) => e.stopPropagation()}
                           className="px-4 py-1.5 rounded-full border border-slate-200 hover:border-slate-300 text-slate-700 text-xs font-semibold hover:bg-slate-50 transition-colors"
                         >
                           View Details
                         </Link>
 
                         {isApplied ? (
-                          <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default">
+                          <span
+                            onClick={(e) => e.stopPropagation()}
+                            className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold flex items-center gap-1 cursor-default"
+                          >
                             <Check className="w-3.5 h-3.5" /> Applied
                           </span>
                         ) : (
@@ -601,7 +609,10 @@ export default function JobsPage() {
                             size="sm"
                             shape="rounded"
                             rightIcon={<ArrowRight />}
-                            onClick={(e) => handleOpenApply(job, e)}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleOpenApply(job, e);
+                            }}
                           >
                             Easy Apply
                           </Button>
