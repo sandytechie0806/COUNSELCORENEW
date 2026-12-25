@@ -63,6 +63,8 @@ export default function ProfessionalProjectsPage() {
   const [selectedPracticeArea, setSelectedPracticeArea] = useState("");
   const [selectedDuration, setSelectedDuration] = useState("");
   const [selectedBudgetRange, setSelectedBudgetRange] = useState("");
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [draftPracticeArea, setDraftPracticeArea] = useState("");
 
   // Project Details Modal state
   const [selectedProjectForDetails, setSelectedProjectForDetails] = useState<Project | null>(null);
@@ -254,23 +256,42 @@ export default function ProfessionalProjectsPage() {
       {activeTab === "browse" && (
         <div className="space-y-6">
           {/* Search & Filters */}
-          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 space-y-3">
+          <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4 space-y-3">
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search projects by title, corporate name, or practice area..."
-                  className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#0055F6] focus:bg-white"
-                />
+              <div className="flex items-center gap-2.5 flex-1">
+                <div className="relative flex-1 min-w-0">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search projects by title, corporate name, or practice area..."
+                    className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200/80 rounded-xl text-xs sm:text-sm focus:outline-none focus:border-[#0055F6] focus:bg-white"
+                  />
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftPracticeArea(selectedPracticeArea);
+                    setIsMobileFilterOpen(true);
+                  }}
+                  title="Filters"
+                  aria-label="Filters"
+                  className={`sm:hidden w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                    selectedPracticeArea
+                      ? "bg-blue-50 border-[#0055F6] text-[#0055F6]"
+                      : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#0055F6]"
+                  }`}
+                >
+                  <Filter className="w-4 h-4" />
+                </button>
               </div>
 
               <select
                 value={selectedPracticeArea}
                 onChange={(e) => setSelectedPracticeArea(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#0055F6]"
+                className="hidden sm:block px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-700 focus:outline-none focus:border-[#0055F6]"
               >
                 <option value="">All Practice Areas</option>
                 <option value="Corporate Law">Corporate Law</option>
@@ -290,7 +311,7 @@ export default function ProfessionalProjectsPage() {
                     setSearchQuery("");
                     setSelectedPracticeArea("");
                   }}
-                  className="text-xs font-semibold text-red-600 hover:underline px-2"
+                  className="hidden sm:inline-block text-xs font-semibold text-red-600 hover:underline px-2"
                 >
                   Clear filters
                 </button>
@@ -815,6 +836,85 @@ export default function ProfessionalProjectsPage() {
             </div>
           </form>
         )}
+      </Modal>
+      {/* Mobile Filters Modal (matching Flutter app) */}
+      <Modal
+        isOpen={isMobileFilterOpen}
+        onClose={() => setIsMobileFilterOpen(false)}
+        title="Filters"
+        maxWidth="max-w-sm"
+      >
+        <div className="space-y-5 text-sm">
+          <div className="space-y-2.5">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Practice Area</p>
+            <div className="space-y-1.5 max-h-72 overflow-y-auto pr-1">
+              {[
+                { label: "All Practice Areas", value: "" },
+                { label: "Corporate Law", value: "Corporate Law" },
+                { label: "Contracts", value: "Contracts" },
+                { label: "GST & Tax", value: "GST & Tax" },
+                { label: "Audit & Tax", value: "Audit & Tax" },
+                { label: "ROC & Secretarial", value: "ROC & Secretarial" },
+                { label: "Compliance", value: "Compliance" },
+                { label: "Intellectual Property", value: "Intellectual Property" },
+                { label: "Labour Law", value: "Labour Law" },
+              ].map((opt) => {
+                const selected = draftPracticeArea === opt.value;
+                return (
+                  <button
+                    key={opt.value || "all"}
+                    type="button"
+                    onClick={() => setDraftPracticeArea(opt.value)}
+                    className="w-full flex items-center gap-3 py-1.5 text-left cursor-pointer"
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        selected ? "border-[#0055F6]" : "border-slate-300"
+                      }`}
+                    >
+                      {selected && <span className="w-2.5 h-2.5 rounded-full bg-[#0055F6]" />}
+                    </span>
+                    <span
+                      className={`text-sm ${
+                        selected ? "font-bold text-[#0055F6]" : "font-medium text-slate-800"
+                      }`}
+                    >
+                      {opt.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+            <Button
+              variant="primary"
+              size="md"
+              shape="rounded"
+              fullWidth
+              onClick={() => {
+                setSelectedPracticeArea(draftPracticeArea);
+                setIsMobileFilterOpen(false);
+              }}
+            >
+              Apply
+            </Button>
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
+              fullWidth
+              onClick={() => {
+                setDraftPracticeArea("");
+                setSelectedPracticeArea("");
+                setIsMobileFilterOpen(false);
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );

@@ -94,8 +94,8 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
 
   return (
     <header className="w-full flex items-center justify-between py-2.5 sm:py-3.5 px-3 sm:px-6 lg:px-8 border-b border-slate-100 bg-white/90 backdrop-blur-md sticky top-0 z-20 shrink-0">
-      {/* Left side: Toggle button + Logo */}
-      <div className="flex items-center gap-4 sm:gap-5 shrink-0">
+      {/* Left side: Toggle button + Logo (centered between menu & bell on mobile) */}
+      <div className="flex items-center gap-3 sm:gap-5 flex-1 lg:flex-none min-w-0">
         {onToggleSidebar && (
           <>
           <button
@@ -125,7 +125,7 @@ export default function ProfessionalHeader({ isSidebarOpen = true, onToggleSideb
           />
         </>
         )}
-        <div className="flex items-center">
+        <div className="flex-1 flex items-center justify-center lg:flex-none lg:justify-start min-w-0">
           <Logo size="sm" />
         </div>
       </div>

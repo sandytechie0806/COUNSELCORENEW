@@ -20,6 +20,7 @@ import {
   ArrowRight,
   Send,
   Check,
+  Filter,
 } from "@/components/ui/Icons";
 import { Application, Project } from "@/data/mock";
 import { getApplications, removeApplication, getProjects } from "@/lib/mockStore";
@@ -51,6 +52,9 @@ export default function ProfessionalApplicationsPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("All");
   const [sortBy, setSortBy] = useState<"newest" | "oldest">("newest");
+  const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false);
+  const [draftStatus, setDraftStatus] = useState<string>("All");
+  const [draftSort, setDraftSort] = useState<"newest" | "oldest">("newest");
 
   // Status Stepper Modal
   const [selectedAppForStatus, setSelectedAppForStatus] = useState<Application | null>(null);
@@ -95,7 +99,15 @@ export default function ProfessionalApplicationsPage() {
   const filteredApps = useMemo(() => {
     return currentTabApps
       .filter((app) => {
-        if (statusFilter !== "All" && app.status !== statusFilter) return false;
+        if (statusFilter === "Review") {
+          if (app.status !== "Applied" && app.status !== "Under Review") return false;
+        } else if (statusFilter === "Offered / Closed") {
+          if (app.status !== "Accepted" && app.status !== "Rejected") {
+            return false;
+          }
+        } else if (statusFilter !== "All" && app.status !== statusFilter) {
+          return false;
+        }
         if (searchQuery.trim()) {
           const q = searchQuery.toLowerCase();
           const matchTitle = app.title.toLowerCase().includes(q);
@@ -185,22 +197,42 @@ export default function ProfessionalApplicationsPage() {
       </div>
 
       {/* Search & Filter Bar */}
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4">
+      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm p-3.5 sm:p-4">
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-          {/* Search Box */}
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={`Search ${activeTab === "job" ? "job" : "project"} applications...`}
-              className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0055F6] focus:bg-white"
-            />
+          {/* Search Box + Mobile Filter Icon */}
+          <div className="flex items-center gap-2.5 flex-1 max-w-md">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={`Search ${activeTab === "job" ? "job" : "project"} applications...`}
+                className="w-full pl-10 pr-4 py-2.5 rounded-full border border-slate-200 bg-slate-50 text-xs sm:text-sm text-slate-800 focus:outline-none focus:border-[#0055F6] focus:bg-white"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setDraftStatus(statusFilter);
+                setDraftSort(sortBy);
+                setIsMobileFilterOpen(true);
+              }}
+              title="Filters"
+              aria-label="Filters"
+              className={`sm:hidden w-10 h-10 rounded-full border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
+                statusFilter !== "All" || sortBy !== "newest"
+                  ? "bg-blue-50 border-[#0055F6] text-[#0055F6]"
+                  : "bg-slate-50 border-slate-200 text-slate-700 hover:border-[#0055F6]"
+              }`}
+            >
+              <Filter className="w-4 h-4" />
+            </button>
           </div>
 
-          {/* Status Dropdown Filter + Sort */}
-          <div className="flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
+          {/* Desktop Status Dropdown Filter + Sort */}
+          <div className="hidden sm:flex items-center gap-2.5 self-end sm:self-auto flex-wrap">
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
@@ -593,6 +625,121 @@ export default function ProfessionalApplicationsPage() {
             </div>
           );
         })()}
+      </Modal>
+      {/* Mobile Filters Modal (matching Flutter app) */}
+      <Modal
+        isOpen={isMobileFilterOpen}
+        onClose={() => setIsMobileFilterOpen(false)}
+        title="Filters"
+        maxWidth="max-w-sm"
+      >
+        <div className="space-y-5 text-sm">
+          {/* Status */}
+          <div className="space-y-2.5">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Status</p>
+            <div className="space-y-2">
+              {[
+                { label: "All statuses", value: "All" },
+                { label: "Review", value: "Review" },
+                { label: "Shortlisted", value: "Shortlisted" },
+                { label: "Offered / Closed", value: "Offered / Closed" },
+              ].map((opt) => {
+                const selected = draftStatus === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDraftStatus(opt.value)}
+                    className="w-full flex items-center gap-3 py-1.5 text-left cursor-pointer"
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        selected ? "border-[#0055F6]" : "border-slate-300"
+                      }`}
+                    >
+                      {selected && <span className="w-2.5 h-2.5 rounded-full bg-[#0055F6]" />}
+                    </span>
+                    <span
+                      className={`text-sm ${
+                        selected ? "font-bold text-[#0055F6]" : "font-medium text-slate-800"
+                      }`}
+                    >
+                      {opt.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Sort */}
+          <div className="space-y-2.5 pt-4 border-t border-slate-100">
+            <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Sort</p>
+            <div className="space-y-2">
+              {[
+                { label: "Most Recent", value: "newest" as const },
+                { label: "Oldest", value: "oldest" as const },
+              ].map((opt) => {
+                const selected = draftSort === opt.value;
+                return (
+                  <button
+                    key={opt.value}
+                    type="button"
+                    onClick={() => setDraftSort(opt.value)}
+                    className="w-full flex items-center gap-3 py-1.5 text-left cursor-pointer"
+                  >
+                    <span
+                      className={`w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                        selected ? "border-[#0055F6]" : "border-slate-300"
+                      }`}
+                    >
+                      {selected && <span className="w-2.5 h-2.5 rounded-full bg-[#0055F6]" />}
+                    </span>
+                    <span
+                      className={`text-sm ${
+                        selected ? "font-bold text-[#0055F6]" : "font-medium text-slate-800"
+                      }`}
+                    >
+                      {opt.label}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <Button
+              variant="primary"
+              size="md"
+              shape="rounded"
+              fullWidth
+              onClick={() => {
+                setStatusFilter(draftStatus);
+                setSortBy(draftSort);
+                setIsMobileFilterOpen(false);
+              }}
+            >
+              Apply
+            </Button>
+            <Button
+              variant="outline"
+              size="md"
+              shape="rounded"
+              fullWidth
+              onClick={() => {
+                setDraftStatus("All");
+                setDraftSort("newest");
+                setStatusFilter("All");
+                setSortBy("newest");
+                setIsMobileFilterOpen(false);
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        </div>
       </Modal>
     </div>
   );
