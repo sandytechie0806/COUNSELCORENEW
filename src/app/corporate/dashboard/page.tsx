@@ -5,8 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Briefcase,
-  Bookmark,
-  Calendar,
   Search,
   ArrowRight,
   ChevronRight,
@@ -33,6 +31,68 @@ import { useToast } from "@/components/common/Toast";
 import Button from "@/components/ui/Button";
 import CandidateProfileModal from "@/components/corporate/CandidateProfileModal";
 import PostProjectModal from "@/components/corporate/PostProjectModal";
+
+function ProjectsKpiIcon({ className = "w-8 h-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M13 8V6.5A2.5 2.5 0 0 1 15.5 4h5A2.5 2.5 0 0 1 23 6.5V8"
+        stroke="#2563EB"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+      />
+      <rect x="4" y="8" width="28" height="22" rx="4.5" fill="#3B82F6" />
+      <path d="M18 8h9.5A4.5 4.5 0 0 1 32 12.5v13a4.5 4.5 0 0 1-4.5 4.5H18V8Z" fill="#2563EB" />
+      <path
+        d="M4 16.2c4.5 2 9.2 3 14 3s9.5-1 14-3v2.3c-4.5 2-9.2 3-14 3s-9.5-1-14-3v-2.3Z"
+        fill="#DBEAFE"
+      />
+      <path
+        d="M15.4 16.2h5.2v4a2.6 2.6 0 0 1-5.2 0v-4Z"
+        fill="#EFF6FF"
+      />
+      <rect x="16.8" y="17.5" width="2.4" height="3.2" rx="1.1" fill="#2563EB" />
+    </svg>
+  );
+}
+
+function ShortlistedKpiIcon({ className = "w-8 h-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M9 6.5A3.5 3.5 0 0 1 12.5 3h11A3.5 3.5 0 0 1 27 6.5v25.2a1.2 1.2 0 0 1-1.9.95L18 27.3l-7.1 5.35A1.2 1.2 0 0 1 9 31.7V6.5Z"
+        fill="#3B82F6"
+      />
+      <path
+        d="M18 3h5.5A3.5 3.5 0 0 1 27 6.5v25.2a1.2 1.2 0 0 1-1.9.95L18 27.3V3Z"
+        fill="#2563EB"
+      />
+      <rect x="11.5" y="6.2" width="1.9" height="2.4" rx="0.95" fill="#EFF6FF" />
+      <rect x="11.5" y="10.4" width="1.9" height="16.8" rx="0.95" fill="#EFF6FF" />
+      <rect x="22.6" y="6.2" width="1.9" height="16.8" rx="0.95" fill="#EFF6FF" />
+      <rect x="22.6" y="24.8" width="1.9" height="2.4" rx="0.95" fill="#EFF6FF" />
+    </svg>
+  );
+}
+
+function InterviewsKpiIcon({ className = "w-8 h-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <rect x="4" y="6" width="28" height="26" rx="4.5" fill="#3B82F6" />
+      <path d="M18 6h9.5A4.5 4.5 0 0 1 32 10.5v17a4.5 4.5 0 0 1-4.5 4.5H18V6Z" fill="#2563EB" />
+      <rect x="7" y="9.2" width="22" height="5.2" rx="1.5" fill="#EFF6FF" />
+      <rect x="11" y="3.5" width="2.8" height="5.5" rx="1.4" fill="#2563EB" />
+      <rect x="22.2" y="3.5" width="2.8" height="5.5" rx="1.4" fill="#2563EB" />
+      <rect x="15.8" y="18.2" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+      <rect x="22.6" y="18.2" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+      <rect x="9" y="22.3" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+      <rect x="15.8" y="22.3" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+      <rect x="22.6" y="22.3" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+      <rect x="9" y="26.4" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+      <rect x="15.8" y="26.4" width="4.4" height="2.3" rx="1.15" fill="#EFF6FF" />
+    </svg>
+  );
+}
 import PostJobModal from "@/components/corporate/PostJobModal";
 import { useSimulatedLoading, useLoadingOnChange } from "@/hooks/useLoading";
 import { FILTER_LOAD_MS } from "@/lib/loading";
@@ -143,19 +203,19 @@ export default function CorporateDashboardPage() {
     {
       title: "Active Projects",
       value: String(activeProjectsList.length).padStart(2, "0"),
-      icon: Briefcase,
+      icon: ProjectsKpiIcon,
       href: "/corporate/projects",
     },
     {
       title: "Shortlisted Candidates",
       value: String(shortlistedList.length).padStart(2, "0"),
-      icon: Bookmark,
+      icon: ShortlistedKpiIcon,
       href: "/corporate/shortlisted",
     },
     {
       title: "Upcoming Interviews",
       value: String(interviewsCount).padStart(2, "0"),
-      icon: Calendar,
+      icon: InterviewsKpiIcon,
       href: "/corporate/shortlisted",
     },
   ];
@@ -232,8 +292,8 @@ export default function CorporateDashboardPage() {
               className="group bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between"
             >
               <div className="flex items-start justify-between gap-2 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-[#0055F6]">
-                  <Icon className="w-5 h-5" strokeWidth={1.9} />
+                <div className="w-9 h-9 flex items-center justify-start shrink-0">
+                  <Icon className="w-8 h-8" />
                 </div>
                 <svg
                   className="w-4 h-4 text-slate-400 group-hover:text-[#0055F6] transition-colors shrink-0"
