@@ -8,10 +8,7 @@ import {
   ArrowRight,
   User,
   Send,
-  FileText,
   Briefcase,
-  Users,
-  CreditCard,
   Bookmark,
   BookmarkCheck,
   MapPin,
@@ -33,6 +30,77 @@ import {
 import { validateDynamicProfile } from "@/lib/validation";
 import { useSimulatedLoading } from "@/hooks/useLoading";
 import { ProfessionalDashboardSkeleton } from "@/components/ui/skeleton";
+
+function ApplicationsKpiIcon({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <path d="M8 5a3 3 0 0 1 3-3h10l7 7v22a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V5Z" fill="#3B82F6" />
+      <path d="M18 2h3l7 7v22a3 3 0 0 1-3 3h-7V2Z" fill="#2563EB" />
+      <path d="M21 2v5a2 2 0 0 0 2 2h5l-7-7Z" fill="#BFDBFE" />
+      <rect x="12" y="14" width="12" height="2.4" rx="1.2" fill="#EFF6FF" />
+      <rect x="12" y="18.6" width="12" height="2.4" rx="1.2" fill="#EFF6FF" />
+      <rect x="12" y="23.2" width="12" height="2.4" rx="1.2" fill="#EFF6FF" />
+      <rect x="12" y="27.8" width="7.5" height="2.4" rx="1.2" fill="#EFF6FF" />
+    </svg>
+  );
+}
+
+function ProjectsKpiIcon({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M13 8V6.5A2.5 2.5 0 0 1 15.5 4h5A2.5 2.5 0 0 1 23 6.5V8"
+        stroke="#2563EB"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+      />
+      <rect x="4" y="8" width="28" height="22" rx="4" fill="#3B82F6" />
+      <path d="M18 8h10a4 4 0 0 1 4 4v14a4 4 0 0 1-4 4H18V8Z" fill="#2563EB" />
+      <path
+        d="M4 16.5c4.5 2 9.2 3 14 3s9.5-1 14-3v2.3c-4.5 2-9.2 3-14 3s-9.5-1-14-3v-2.3Z"
+        fill="#DBEAFE"
+      />
+      <rect x="15.5" y="16" width="5" height="6.5" rx="2" fill="#EFF6FF" />
+    </svg>
+  );
+}
+
+function EarnedKpiIcon({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <rect x="3" y="7" width="30" height="22" rx="3.5" fill="#3B82F6" />
+      <path d="M18 7h11.5A3.5 3.5 0 0 1 33 10.5v15a3.5 3.5 0 0 1-3.5 3.5H18V7Z" fill="#2563EB" />
+      <rect x="3" y="11.5" width="30" height="3.2" fill="#DBEAFE" />
+      <rect x="6.5" y="20.5" width="6.5" height="2.2" rx="1.1" fill="#EFF6FF" />
+      <rect x="6.5" y="24.2" width="4.5" height="2.2" rx="1.1" fill="#EFF6FF" />
+      <circle cx="25.5" cy="21.8" r="4.6" fill="#EFF6FF" />
+      <path
+        d="M23.7 19.3h3.6M23.7 21.1h3.6M25.6 19.3c.9 0 1.4.5 1.4 1.3s-.5 1.3-1.4 1.3h-1.7l2.5 2.8"
+        stroke="#2563EB"
+        strokeWidth="1.25"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function InquiriesKpiIcon({ className = "w-6 h-6" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 36 36" fill="none" className={className} aria-hidden="true">
+      <circle cx="13" cy="21" r="10" fill="#3B82F6" />
+      <path d="M13 11a10 10 0 0 1 0 20V11Z" fill="#2563EB" />
+      <circle cx="13" cy="17.8" r="3.1" fill="#EFF6FF" />
+      <path d="M7.4 27.6a6.4 6.4 0 0 1 11.2 0A9.9 9.9 0 0 1 13 31a9.9 9.9 0 0 1-5.6-3.4Z" fill="#DBEAFE" />
+      <path
+        d="M17 6.5A2.5 2.5 0 0 1 19.5 4h11A2.5 2.5 0 0 1 33 6.5v7A2.5 2.5 0 0 1 30.5 16h-6.8l-3.4 2.7a.5.5 0 0 1-.8-.4V16H19.5A2.5 2.5 0 0 1 17 13.5v-7Z"
+        fill="#3B82F6"
+      />
+      <rect x="20.5" y="7.8" width="9" height="2.1" rx="1.05" fill="#EFF6FF" />
+      <rect x="20.5" y="11.2" width="6" height="2.1" rx="1.05" fill="#DBEAFE" />
+    </svg>
+  );
+}
 import ImageWithSkeleton from "@/components/ui/ImageWithSkeleton";
 import { getButtonClasses } from "@/components/ui/Button";
 
@@ -113,29 +181,25 @@ export default function ProfessionalDashboard() {
       title: "Active Applications",
       value: activeApplicationsCount.toString(),
       href: "/professional/applications",
-      icon: FileText,
-      iconBg: "bg-blue-50 text-[#0055F6]",
+      icon: ApplicationsKpiIcon,
     },
     {
       title: "Active Projects",
       value: ongoingProjectsCount.toString(),
       href: "/professional/projects",
-      icon: Briefcase,
-      iconBg: "bg-purple-50 text-purple-600",
+      icon: ProjectsKpiIcon,
     },
     {
       title: "Total Earned (Net)",
       value: billingSummary.formattedTotalEarnedNet,
       href: "/professional/billing",
-      icon: CreditCard,
-      iconBg: "bg-emerald-50 text-emerald-600",
+      icon: EarnedKpiIcon,
     },
     {
       title: "Profile Inquiries",
       value: profileInquiriesCount.toString(),
       href: "/professional/profile",
-      icon: Users,
-      iconBg: "bg-amber-50 text-amber-600",
+      icon: InquiriesKpiIcon,
     },
   ];
 
@@ -295,8 +359,8 @@ export default function ProfessionalDashboard() {
                 className="group bg-white rounded-2xl p-3.5 sm:p-4 border border-slate-200/90 shadow-xs hover:border-[#0055F6]/40 transition-colors flex flex-col justify-between gap-2.5 min-w-0"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 ${stat.iconBg}`}>
-                    <StatIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-start shrink-0">
+                    <StatIcon className="w-7 h-7 sm:w-8 sm:h-8" />
                   </div>
                   <svg
                     className="hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-[#0055F6] transition-colors shrink-0 mt-0.5"
