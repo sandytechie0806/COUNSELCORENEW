@@ -529,7 +529,7 @@ export default function CorporateSubscriptionsPage() {
             href="#additional-credit-packs"
             className="w-full py-2.5 px-4 rounded-full bg-white text-[#0055F6] hover:bg-blue-50 text-xs font-extrabold transition-colors text-center"
           >
-            + Buy Credit Packs (Demo)
+            + Buy Credit Packs
           </a>
         </div>
       </div>
@@ -693,12 +693,7 @@ export default function CorporateSubscriptionsPage() {
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-lg font-extrabold text-slate-900">Additional Credit Packs</h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200 text-[10px] font-extrabold uppercase">
-                Demo Purchase
-              </span>
-            </div>
+            <h2 className="text-lg font-extrabold text-slate-900">Additional Credit Packs</h2>
             <p className="text-xs text-slate-500 mt-1 font-medium">
               Top up contact &amp; resume unlock credits anytime. Purchased credits remain valid for <strong>12 months</strong> from purchase and do not alter your subscription plan.
             </p>
@@ -735,7 +730,7 @@ export default function CorporateSubscriptionsPage() {
                 fullWidth
                 onClick={() => setConfirmPack(pack)}
               >
-                Buy Pack (Demo)
+                Buy Pack
               </Button>
             </div>
           ))}
@@ -780,7 +775,7 @@ export default function CorporateSubscriptionsPage() {
 
             <div className="space-y-2">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Demo Credit Ledger ({creditLedger.length})
+                Credit Ledger ({creditLedger.length})
               </h3>
               {creditLedger.length === 0 ? (
                 <p className="text-xs text-slate-400">No credit activity recorded yet.</p>
@@ -822,14 +817,9 @@ export default function CorporateSubscriptionsPage() {
       {/* A2. Additional Paid Add-ons */}
       <div className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-100 shadow-xs space-y-5">
         <div>
-          <div className="flex items-center gap-2">
-            <h2 className="text-lg font-extrabold text-slate-900">Additional Paid Add-ons</h2>
-            <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-extrabold uppercase">
-              Demo Catalogue
-            </span>
-          </div>
+          <h2 className="text-lg font-extrabold text-slate-900">Additional Paid Add-ons</h2>
           <p className="text-xs text-slate-500 mt-1 font-medium">
-            Optional per-item upgrades. Demo selections are recorded separately from payment invoices and do not modify your base subscription plan.
+            Optional per-item upgrades. Add-on selections are recorded separately from payment invoices and do not modify your base subscription plan.
           </p>
         </div>
 
@@ -858,7 +848,7 @@ export default function CorporateSubscriptionsPage() {
                 fullWidth
                 onClick={() => handleOpenAddonConfirm(addon)}
               >
-                Select Add-on (Demo)
+                Select Add-on
               </Button>
             </div>
           ))}
@@ -867,7 +857,7 @@ export default function CorporateSubscriptionsPage() {
         {addonPurchases.length > 0 && (
           <div className="pt-3 border-t border-slate-100 space-y-2">
             <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-              Demo Add-on Selections ({addonPurchases.length})
+              Add-on Selections ({addonPurchases.length})
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {addonPurchases.slice(0, 6).map((item) => (
@@ -946,17 +936,17 @@ export default function CorporateSubscriptionsPage() {
         </div>
       </div>
 
-      {/* Demo Credit Pack Confirmation Modal */}
+      {/* Credit Pack Confirmation Modal */}
       <Modal
         isOpen={Boolean(confirmPack)}
         onClose={() => setConfirmPack(null)}
-        title="Confirm Demo Credit Pack Purchase"
+        title="Confirm Credit Pack Purchase"
         maxWidth="max-w-md"
       >
         {confirmPack && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
-              DEMO PURCHASE: No real payment is collected. This simulates adding purchased credits (valid for 12 months) to your Corporate account.
+            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-800 font-semibold">
+              Purchased credits are valid for 12 months and will be added directly to your Corporate account balance.
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
               <div className="flex justify-between">
@@ -964,7 +954,7 @@ export default function CorporateSubscriptionsPage() {
                 <span className="font-bold text-slate-900">{confirmPack.label}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Demo Price</span>
+                <span className="text-slate-500">Price</span>
                 <span className="font-black text-[#0055F6]">
                   ₹{confirmPack.priceInr.toLocaleString("en-IN")}
                 </span>
@@ -984,27 +974,27 @@ export default function CorporateSubscriptionsPage() {
                 shape="rounded"
                 onClick={handleConfirmDemoPackPurchase}
               >
-                Confirm Demo Purchase
+                Confirm Purchase
               </Button>
             </div>
           </div>
         )}
       </Modal>
 
-      {/* Demo Paid Add-on Confirmation Modal */}
+      {/* Paid Add-on Confirmation Modal */}
       <Modal
         isOpen={Boolean(confirmAddon)}
         onClose={() => setConfirmAddon(null)}
-        title="Confirm Demo Add-on Selection"
+        title="Confirm Add-on Selection"
         maxWidth="max-w-md"
       >
         {confirmAddon && (
           <div className="space-y-4">
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
-              DEMO ACTION: No real payment is processed and your subscription plan will not change.
+            <div className="p-4 rounded-2xl bg-blue-50 border border-blue-200 text-xs text-blue-800 font-semibold">
+              Your base subscription plan will not change.
               {(confirmAddon.id === "candidate_verification" ||
                 confirmAddon.id === "employer_verification") &&
-                " Selecting a verification add-on records a demo request only and does not mark the profile as verified."}
+                " Selecting a verification add-on records a verification request for review."}
             </div>
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-sm">
               <div className="flex justify-between">
@@ -1086,7 +1076,7 @@ export default function CorporateSubscriptionsPage() {
                 shape="rounded"
                 onClick={handleConfirmDemoAddonPurchase}
               >
-                Record Demo Add-on
+                Confirm Add-on
               </Button>
             </div>
           </div>
