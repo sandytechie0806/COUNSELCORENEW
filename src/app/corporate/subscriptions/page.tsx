@@ -10,6 +10,7 @@ import {
   Printer,
   Mail,
   AlertCircle,
+  ChevronDown,
 } from "@/components/ui/Icons";
 import { Logo } from "@/components/ui/Logo";
 import Button from "@/components/ui/Button";
@@ -84,6 +85,7 @@ export default function CorporateSubscriptionsPage() {
   const [addonTargetId, setAddonTargetId] = useState("");
   const [checkoutPlan, setCheckoutPlan] = useState<SubscriptionPlanTier | null>(null);
   const [selectedInvoice, setSelectedInvoice] = useState<CorporateInvoice | null>(null);
+  const [showPlanDetails, setShowPlanDetails] = useState(false);
   const [corpDetails, setCorpDetails] = useState({
     companyName: "Waydart Private Limited",
     authName: "Kiruthika R",
@@ -319,58 +321,174 @@ export default function CorporateSubscriptionsPage() {
       {/* Top Row: Active Plan + Battery Usage UI & Quick Credits */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Current Active Plan Card */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3.5">
-              <div className="w-11 h-11 rounded-2xl bg-[#0055F6] text-white flex items-center justify-center shrink-0">
-                <Star className="w-5 h-5 fill-white" />
-              </div>
-              <div>
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-xl font-extrabold text-slate-900">
-                    {currentPlan.name} Plan
-                  </h2>
-                  <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0055F6] border border-blue-200 text-[11px] font-bold uppercase">
-                    Active • {subState.billingCycle}
-                  </span>
+        <div className="lg:col-span-2 bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between gap-4">
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3.5">
+                <div className="w-11 h-11 rounded-2xl bg-[#0055F6] text-white flex items-center justify-center shrink-0">
+                  <Star className="w-5 h-5 fill-white" />
                 </div>
-                <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-                  {currentPlan.tagline}
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h2 className="text-xl font-extrabold text-slate-900">
+                      {currentPlan.name} Plan
+                    </h2>
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 text-[#0055F6] border border-blue-200 text-[11px] font-bold uppercase">
+                      Active • {subState.billingCycle}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
+                    {currentPlan.tagline}
+                  </p>
+                </div>
+              </div>
+
+              <div className="text-left sm:text-right shrink-0">
+                <p className="text-2xl font-black text-slate-900">
+                  {currentPlan.monthlyPrice === null
+                    ? "Custom"
+                    : currentPlan.monthlyPrice === 0
+                    ? "Free"
+                    : subState.billingCycle === "annual"
+                    ? `₹${currentPlan.annualPrice?.toLocaleString("en-IN")}/yr`
+                    : `₹${currentPlan.monthlyPrice.toLocaleString("en-IN")}/mo`}
+                </p>
+                <p className="text-[11px] font-semibold text-slate-400">
+                  {currentPlan.monthlyPrice && currentPlan.monthlyPrice > 0
+                    ? "+ 18% GST additional"
+                    : "Default starter tier"}
                 </p>
               </div>
             </div>
 
-            <div className="text-left sm:text-right shrink-0">
-              <p className="text-2xl font-black text-slate-900">
-                {currentPlan.monthlyPrice === null
-                  ? "Custom"
-                  : currentPlan.monthlyPrice === 0
-                  ? "Free"
-                  : subState.billingCycle === "annual"
-                  ? `₹${currentPlan.annualPrice?.toLocaleString("en-IN")}/yr`
-                  : `₹${currentPlan.monthlyPrice.toLocaleString("en-IN")}/mo`}
-              </p>
-              <p className="text-[11px] font-semibold text-slate-400">
-                {currentPlan.monthlyPrice && currentPlan.monthlyPrice > 0
-                  ? "+ 18% GST additional"
-                  : "Default starter tier"}
-              </p>
+            <div className="flex flex-wrap gap-2 text-xs text-slate-600 font-semibold">
+              <span className="px-3 py-1 rounded-full bg-slate-100">
+                Project Posting: {currentPlan.projectPostingAllowed ? "Enabled" : "Locked"}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-slate-100">
+                Profile View: {currentPlan.candidateProfileViewing}
+              </span>
+              <span className="px-3 py-1 rounded-full bg-slate-100">
+                Apps Limit: {effectiveAppsLimit.toLocaleString("en-IN")}/mo
+              </span>
+              <span className="px-3 py-1 rounded-full bg-slate-100">
+                Support: {currentPlan.customerSupport}
+              </span>
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-2 text-xs text-slate-600 font-semibold">
-            <span className="px-3 py-1 rounded-full bg-slate-100">
-              Project Posting: {currentPlan.projectPostingAllowed ? "Enabled" : "Locked"}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-slate-100">
-              Profile View: {currentPlan.candidateProfileViewing}
-            </span>
-            <span className="px-3 py-1 rounded-full bg-slate-100">
-              Apps Limit: {effectiveAppsLimit.toLocaleString("en-IN")}/mo
-            </span>
-            <span className="px-3 py-1 rounded-full bg-slate-100">
-              Support: {currentPlan.customerSupport}
-            </span>
+          <div className="flex-1 flex flex-col justify-between p-4 rounded-2xl bg-slate-50/80 border border-slate-200/80 space-y-3">
+            <button
+              type="button"
+              onClick={() => setShowPlanDetails((prev) => !prev)}
+              aria-expanded={showPlanDetails}
+              className="w-full flex items-center justify-between gap-3 text-left group"
+            >
+              <div>
+                <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-[#0055F6] transition-colors">
+                  Complete Plan Details
+                </p>
+                <p className="text-[11px] text-slate-500 font-medium">
+                  {showPlanDetails
+                    ? "Hide full quotas and capabilities breakdown"
+                    : "Click the dropdown icon to view full quotas & capabilities"}
+                </p>
+              </div>
+              <span className="w-8 h-8 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-600 shrink-0 shadow-2xs group-hover:border-[#0055F6]/40 transition-colors">
+                <ChevronDown
+                  className={`w-4 h-4 transition-transform duration-200 ${
+                    showPlanDetails ? "rotate-180 text-[#0055F6]" : ""
+                  }`}
+                />
+              </span>
+            </button>
+
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-medium text-slate-700 pt-2 border-t border-slate-200/70">
+              {currentPlan.features.map((feat) => (
+                <li key={feat} className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-[#0055F6] shrink-0 mt-0.5" />
+                  <span>{feat}</span>
+                </li>
+              ))}
+            </ul>
+
+            {showPlanDetails && (
+              <div className="pt-3 border-t border-slate-200/70">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2.5">
+                  Plan Quotas &amp; Capabilities
+                </p>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs">
+                  {[
+                    {
+                      label: "Active Job & Project Slots",
+                      value: `${effectiveActivePostLimit} Combined`,
+                    },
+                    {
+                      label: "Monthly Contact Credits",
+                      value: `${effectiveContactCredits} / mo`,
+                    },
+                    {
+                      label: "Monthly Applications Cap",
+                      value: `${effectiveAppsLimit.toLocaleString("en-IN")} / mo`,
+                    },
+                    {
+                      label: "Company Users",
+                      value: currentPlan.companyUsers,
+                    },
+                    {
+                      label: "Project Posting",
+                      value: currentPlan.projectPostingAllowed ? "Enabled" : "Locked",
+                    },
+                    {
+                      label: "Profile Viewing",
+                      value: currentPlan.candidateProfileViewing,
+                    },
+                    {
+                      label: "Candidate Search",
+                      value: currentPlan.candidateSearch,
+                    },
+                    {
+                      label: "Applicant Filtering",
+                      value: currentPlan.applicantFiltering,
+                    },
+                    {
+                      label: "Candidate Shortlisting",
+                      value: currentPlan.candidateShortlisting ? "Included" : "Not Included",
+                    },
+                    {
+                      label: "Hiring Analytics",
+                      value: currentPlan.hiringAnalytics,
+                    },
+                    {
+                      label: "Downloadable Reports",
+                      value: currentPlan.downloadableReports,
+                    },
+                    {
+                      label: "Featured Listings",
+                      value: currentPlan.featuredListings,
+                    },
+                    {
+                      label: "API Integration",
+                      value: currentPlan.apiIntegration,
+                    },
+                    {
+                      label: "Customer Support",
+                      value: currentPlan.customerSupport,
+                    },
+                  ].map((item) => (
+                    <div
+                      key={item.label}
+                      className="px-3 py-2 rounded-xl bg-white border border-slate-200/70 flex items-center justify-between gap-2"
+                    >
+                      <span className="text-slate-500 font-medium">{item.label}</span>
+                      <span className="font-bold text-slate-900 text-right shrink-0">
+                        {item.value}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 
